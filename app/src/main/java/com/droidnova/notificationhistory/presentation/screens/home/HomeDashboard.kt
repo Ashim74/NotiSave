@@ -57,6 +57,7 @@ import com.droidnova.notificationhistory.data_shared.SettingState
 import com.droidnova.notificationhistory.presentation.components.AnimatedText
 import com.droidnova.notificationhistory.presentation.components.AppCard
 import com.droidnova.notificationhistory.presentation.components.AppCardDefaults
+import com.droidnova.notificationhistory.presentation.components.CrownBadge
 import com.droidnova.notificationhistory.presentation.components.IconBadge
 import com.droidnova.notificationhistory.presentation.components.ListRow
 import com.droidnova.notificationhistory.presentation.components.ProBadge
@@ -204,8 +205,20 @@ internal fun HomeDashboard(
                 } else {
                     stringResource(R.string.home_saved_media_none)
                 },
-                leading = { IconBadge(Icons.Outlined.PermMedia, accent = AccentColors.Teal, size = 38.dp) },
-                trailing = if (isPremium) null else ({ ProBadge() }),
+                leading = {
+                    // Free accounts see the Premium crown on the icon's corner, as elsewhere.
+                    Box {
+                        IconBadge(Icons.Outlined.PermMedia, accent = AccentColors.Teal, size = 38.dp)
+                        if (!isPremium) {
+                            CrownBadge(
+                                Modifier
+                                    .align(Alignment.TopEnd)
+                                    .offset(x = 5.dp, y = (-5).dp),
+                                size = 18.dp
+                            )
+                        }
+                    }
+                },
                 onClick = onSavedMedia
             )
         }

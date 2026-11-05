@@ -265,7 +265,10 @@ fun HomeScreen(
             showAutoReconnectOffer = offerAutoReconnect,
             onTurnOnAutoReconnect = { turnOnAutoReconnect(ListenerWatchdog.SOURCE_HOME) },
             savedMediaCount = savedMedia?.size ?: 0,
-            onSavedMedia = { navController.navigate(Screens.SavedMedia.route) }
+            // Free accounts get the Premium sheet straight away; the gallery would be empty.
+            onSavedMedia = {
+                if (isPremium) navController.navigate(Screens.SavedMedia.route) else openPurchaseSheet()
+            }
         )
     }
 
