@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.presentation.screens.app_settings
 
+import android.content.Context
 import android.app.Activity
 import android.widget.Toast
 import androidx.compose.ui.res.vectorResource
@@ -454,7 +455,7 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                         title = stringResource(R.string.settings_backup),
                         value = busyValue,
                         locked = !isPremium,
-                        onClick = { if (isPremium) backupLauncher.launch(backupFileName("json")) else onRemoveAds() }
+                        onClick = { if (isPremium) backupLauncher.launch(backupFileName(context, "json")) else onRemoveAds() }
                     )
                     SettingRow(
                         icon = Icons.Outlined.SettingsBackupRestore,
@@ -468,7 +469,7 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                         accent = AccentColors.Teal,
                         title = stringResource(R.string.settings_export_csv),
                         locked = !isPremium,
-                        onClick = { if (isPremium) csvLauncher.launch(backupFileName("csv")) else onRemoveAds() }
+                        onClick = { if (isPremium) csvLauncher.launch(backupFileName(context, "csv")) else onRemoveAds() }
                     )
                 }
             }
@@ -754,8 +755,8 @@ private fun SettingRow(
 private val BACKUP_MIME_TYPES = arrayOf("application/json", "application/octet-stream", "text/plain")
 
 /** e.g. NotiSave-2026-10-03.json */
-private fun backupFileName(extension: String): String =
-    "NotiSave-${LocalDate.now()}.$extension"
+private fun backupFileName(context: Context, extension: String): String =
+    context.getString(R.string.backup_file_name, LocalDate.now().toString(), extension)
 
 /** 0 means "never delete"; see the retention gate in the listener and MainViewModel. */
 private val RETENTION_OPTIONS_DAYS = listOf(7, 14, 30, 90, 365, 0)

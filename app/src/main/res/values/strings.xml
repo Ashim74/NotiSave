@@ -566,6 +566,9 @@ Find “Notification History” → Turn ON access.
     <string name="media_storage_keep">Keep saving</string>
     <string name="media_storage_deleted">Photos deleted. %1$s freed.</string>
     <string name="message_edited_time">Edited · %1$s</string>
+    <!-- Formats, not translated -->
+    <string name="duration_minutes_seconds" translatable="false">%1$d:%2$02d</string>
+    <string name="backup_file_name" translatable="false">NotiSave-%1$s.%2$s</string>
     <string name="message_edited_original">Original message</string>
     <string name="message_edited_locked">Unlock Premium to see what they wrote before editing</string>
     <string name="premium_sheet_benefit_edited">See edited messages</string>

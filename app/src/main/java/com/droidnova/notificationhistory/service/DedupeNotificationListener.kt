@@ -216,9 +216,6 @@ class NotificationListener : NotificationListenerService() {
         // Our own alerts must never be captured or matched (see shouldCaptureNotification).
         if (packageName == applicationContext.packageName) return
 
-        // Debug-only feasibility probe (no-op stub in release).
-        NotificationProbe.posted(applicationContext, sbn)
-
         // Before any filter or dedupe: even a duplicate re-post carries a fresh reply intent.
         rememberReplyTarget(sbn)
 
@@ -610,7 +607,6 @@ class NotificationListener : NotificationListenerService() {
     )
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
-        NotificationProbe.removed(sbn)
         sbn.key?.let(activeContent::onRemoved)
         sbn.key?.let(ReplyTargetStore::forgetNotification)
     }

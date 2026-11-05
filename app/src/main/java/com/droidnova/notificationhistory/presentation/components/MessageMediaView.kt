@@ -315,9 +315,10 @@ private fun VoiceNotePlayer(file: File, modifier: Modifier) {
     }
 }
 
+@Composable
 private fun formatDuration(ms: Int): String {
     val totalSeconds = (ms / 1000).coerceAtLeast(0)
-    return "%d:%02d".format(totalSeconds / 60, totalSeconds % 60)
+    return stringResource(R.string.duration_minutes_seconds, totalSeconds / 60, totalSeconds % 60)
 }
 
 private const val THUMBNAIL_SIDE = 720

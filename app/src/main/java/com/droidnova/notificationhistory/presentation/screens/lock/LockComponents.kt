@@ -79,7 +79,6 @@ import com.droidnova.notificationhistory.presentation.components.IconBadge
 import com.droidnova.notificationhistory.presentation.components.floating
 import com.droidnova.notificationhistory.presentation.components.pressScale
 import com.droidnova.notificationhistory.presentation.components.tintedCardColor
-import java.util.Locale
 
 /**
  * Four dots and a number pad. The PIN submits itself on the last digit — there is no confirm
@@ -311,9 +310,10 @@ fun ErrorLine(text: String, modifier: Modifier = Modifier) {
     )
 }
 
+@Composable
 fun formatCountdown(ms: Long): String {
     val totalSeconds = (ms + 999) / 1000
-    return String.format(Locale.getDefault(), "%d:%02d", totalSeconds / 60, totalSeconds % 60)
+    return stringResource(R.string.duration_minutes_seconds, totalSeconds / 60, totalSeconds % 60)
 }
 
 /** A big softly floating badge over a bold title and one short line. */
