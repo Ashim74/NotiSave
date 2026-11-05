@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Button
@@ -50,7 +49,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -59,14 +57,12 @@ import com.droidnova.notificationhistory.data_shared.SettingState
 import com.droidnova.notificationhistory.presentation.components.AnimatedText
 import com.droidnova.notificationhistory.presentation.components.AppCard
 import com.droidnova.notificationhistory.presentation.components.AppCardDefaults
-import com.droidnova.notificationhistory.presentation.components.HistoryAppIcon
 import com.droidnova.notificationhistory.presentation.components.IconBadge
 import com.droidnova.notificationhistory.presentation.components.ListRow
 import com.droidnova.notificationhistory.presentation.components.ProBadge
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.PermMedia
 import androidx.compose.ui.res.pluralStringResource
-import com.droidnova.notificationhistory.presentation.components.SectionHeader
 import com.droidnova.notificationhistory.presentation.components.appearIn
 import com.droidnova.notificationhistory.presentation.components.fitToWidth
 import com.droidnova.notificationhistory.presentation.components.pulsing
@@ -175,20 +171,12 @@ internal fun HomeDashboard(
             }
         }
 
-        item(key = "today") {
-            Column(side.padding(top = 14.dp)) {
-                SectionHeader(
-                    text = stringResource(R.string.date_today),
-                    first = true,
-                    modifier = Modifier.padding(bottom = 6.dp)
-                )
-                TodayTiles(summary = todaySummary, onClick = onInsights)
-            }
-        }
         item(key = "shortcuts") {
             ShortcutTiles(
-                modifier = side.padding(top = 8.dp),
+                modifier = side.padding(top = 12.dp),
+                todayCount = todaySummary.total,
                 selectedApps = state.selectedAppsCount,
+                onToday = onInsights,
                 onManageApps = onManageApps,
                 onTrash = onTrash
             )
@@ -437,107 +425,28 @@ private fun ReliabilityStep(text: String, action: String, onAction: () -> Unit) 
     }
 }
 
-/** Today's numbers as three tiles: count, apps, and the busiest app's icon. */
-@Composable
-private fun TodayTiles(summary: HomeTodaySummary, onClick: () -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatTile(
-            modifier = Modifier.weight(1f).appearIn(1),
-            label = stringResource(R.string.home_stat_notifications),
-            icon = Icons.Outlined.Notifications,
-            accent = AccentColors.Blue,
-            onClick = onClick
-        ) {
-            AnimatedText(
-                text = summary.total.toString(),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-        }
-        StatTile(
-            modifier = Modifier.weight(1f).appearIn(2),
-            label = stringResource(R.string.home_stat_apps),
-            icon = Icons.Outlined.Apps,
-            accent = AccentColors.Teal,
-            onClick = onClick
-        ) {
-            AnimatedText(
-                text = summary.activeApps.toString(),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-        }
-        StatTile(
-            modifier = Modifier.weight(1f).appearIn(3),
-            label = stringResource(R.string.home_stat_top_app),
-            icon = null,
-            accent = AccentColors.Purple,
-            onClick = onClick
-        ) {
-            val topPackage = summary.topAppPackage
-            if (topPackage != null) {
-                HistoryAppIcon(
-                    packageName = topPackage,
-                    size = 30.dp,
-                    contentDescription = summary.topAppLabel
-                )
-            } else {
-                Text(
-                    stringResource(R.string.insights_none),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun StatTile(
-    modifier: Modifier,
-    label: String,
-    icon: ImageVector?,
-    accent: Color,
-    onClick: () -> Unit,
-    value: @Composable () -> Unit
-) {
-    AppCard(modifier = modifier.semantics(mergeDescendants = true) {}, onClick = onClick) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (icon != null) {
-                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                }
-                Box(modifier = Modifier.height(34.dp), contentAlignment = Alignment.Center) { value() }
-            }
-            Text(
-                text = label,
-                modifier = Modifier.padding(horizontal = 2.dp),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                autoSize = fitToWidth(MaterialTheme.typography.labelMedium.fontSize)
-            )
-        }
-    }
-}
-
-/** History, Insights, Apps and Trash as four colored tiles, like the vault's categories. */
+/**
+ * Today, Apps and Trash as one row of colored tiles. Today's count rides on the bell like an
+ * app-icon badge and opens Insights for the breakdown.
+ */
 @Composable
 private fun ShortcutTiles(
     modifier: Modifier,
+    todayCount: Int,
     selectedApps: Int,
+    onToday: () -> Unit,
     onManageApps: () -> Unit,
     onTrash: () -> Unit
 ) {
-    // History and Insights are bottom-bar tabs, so Home doesn't repeat them as tiles.
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ShortcutTile(
+            Modifier.weight(1f).appearIn(3),
+            Icons.Outlined.Notifications,
+            stringResource(R.string.date_today),
+            AccentColors.Blue,
+            onToday,
+            badge = todayCount
+        )
         ShortcutTile(
             Modifier.weight(1f).appearIn(4),
             ImageVector.vectorResource(R.drawable.ic_nh_apps_saved),
