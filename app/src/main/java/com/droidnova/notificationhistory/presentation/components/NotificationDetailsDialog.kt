@@ -59,7 +59,7 @@ import java.util.regex.Pattern
 fun NotificationDetailsDialog(
     notification: NotificationModel,
     onDismiss: () -> Unit,
-    /** Opens the upgrade sheet if reading an edited message's original is ever made Premium. */
+    /** Opens the upgrade sheet from an edited message's locked original (free accounts). */
     mainViewModel: MainViewModel? = null
 ) {
     val context = LocalContext.current
@@ -266,7 +266,7 @@ private fun lerp(a: Color, b: Color, t: Float): Color {
 }
 
 /**
- * Whether reading an edited message's original text needs Premium. Free for now; set true to
- * lock it (the locked line and upgrade sheet are already wired).
+ * Whether reading an edited message's original text needs Premium (it does); false makes it
+ * free for everyone.
  */
-private const val EDITED_ORIGINAL_IS_PREMIUM = false
+private const val EDITED_ORIGINAL_IS_PREMIUM = true

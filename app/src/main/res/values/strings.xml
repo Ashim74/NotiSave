@@ -568,6 +568,7 @@ Find “Notification History” → Turn ON access.
     <string name="message_edited_time">Edited · %1$s</string>
     <string name="message_edited_original">Original message</string>
     <string name="message_edited_locked">Unlock Premium to see what they wrote before editing</string>
+    <string name="premium_sheet_benefit_edited">See edited messages</string>
     <string name="saved_media_title">Photos &amp; voice notes</string>
     <string name="saved_media_intro">Photos and voice notes people send you on WhatsApp are kept here, even if they delete them later.</string>
     <string name="saved_media_empty_title">No saved photos yet</string>

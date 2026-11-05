@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.PermMedia
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -269,6 +270,7 @@ private class Benefit(val icon: ImageVector, @StringRes val label: Int, val acce
 @Composable
 private fun premiumBenefits(): List<Benefit> = listOf(
     Benefit(Icons.Outlined.DeleteForever, R.string.premium_sheet_benefit_deleted, AccentColors.Purple),
+    Benefit(Icons.Outlined.EditNote, R.string.premium_sheet_benefit_edited, AccentColors.Orange),
     Benefit(Icons.Outlined.PermMedia, R.string.premium_sheet_benefit_media, AccentColors.Blue),
     Benefit(Icons.Outlined.AllInclusive, R.string.premium_sheet_benefit_forever, AccentColors.Teal),
     Benefit(Icons.Outlined.CloudUpload, R.string.premium_sheet_benefit_backup, AccentColors.Blue),
