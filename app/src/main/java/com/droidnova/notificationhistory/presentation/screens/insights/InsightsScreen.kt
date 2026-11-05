@@ -47,7 +47,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import android.os.Build
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.Button
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextAlign
+import com.droidnova.notificationhistory.presentation.components.ProBadge
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -150,10 +157,10 @@ fun InsightsScreen(
                     selected = state.range,
                     onSelected = viewModel::selectRange,
                     lockedRanges = if (isPremium) emptySet() else PRO_RANGES,
-                    onLocked = { showPremium = true },
                     modifier = Modifier.listItemPadding()
                 )
             }
+            val locked = !isPremium && state.range in PRO_RANGES
             when {
                 state.hasError -> item(key = "error") {
                     EmptyState(
@@ -165,6 +172,27 @@ fun InsightsScreen(
                 }
                 state.data == null -> item(key = "loading") {
                     HistoryLoadingState(Modifier.padding(vertical = 48.dp))
+                }
+                locked -> {
+                    val data = checkNotNull(state.data)
+                    item(key = "locked") {
+                        LockedPreview(
+                            onUnlock = { showPremium = true },
+                            modifier = Modifier.animateItem()
+                        ) {
+                            Column {
+                                SummaryTiles(data, modifier = Modifier.listItemPadding())
+                                if (data.totalNotifications > 0) {
+                                    ActivityChartCard(data, modifier = sectionPadding)
+                                    TopAppsCard(
+                                        apps = data.topApps,
+                                        onAppClick = {},
+                                        modifier = sectionPadding
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
                 else -> {
                     val data = checkNotNull(state.data)
@@ -215,13 +243,81 @@ fun InsightsScreen(
     PremiumUpsell(mainViewModel, visible = showPremium, onDismiss = { showPremium = false })
 }
 
-/** The ranges as pills in one line; Pro ones carry a lock until Premium. */
+/**
+ * The real stats for a Pro range, blurred, with a lock card on top. Every tap goes to Premium.
+ * Blur needs Android 12+; older phones get a near-opaque scrim so the numbers stay unreadable.
+ */
+@Composable
+private fun LockedPreview(
+    onUnlock: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    LaunchedEffect(Unit) { Analytics.log(Analytics.INSIGHTS_LOCKED_SHOWN) }
+    val colors = MaterialTheme.colorScheme
+    val canBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    Box(modifier = modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier
+                .blur(16.dp)
+                .clearAndSetSemantics {}
+        ) { content() }
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(colors.background.copy(alpha = if (canBlur) 0.35f else 0.88f))
+                .clickable(interactionSource = null, indication = null, onClick = onUnlock)
+        )
+        Column(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .padding(horizontal = 32.dp, vertical = 24.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(colors.surfaceContainerHigh)
+                .padding(horizontal = 20.dp, vertical = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(colors.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Lock,
+                    contentDescription = null,
+                    tint = colors.onPrimaryContainer,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+            ProBadge()
+            Text(
+                text = stringResource(R.string.insights_locked_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = stringResource(R.string.insights_locked_description),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+            Button(onClick = onUnlock, modifier = Modifier.padding(top = 4.dp)) {
+                Text(stringResource(R.string.insights_locked_button))
+            }
+        }
+    }
+}
+
+/** The ranges as pills in one line; Pro ones carry a lock and open a blurred preview. */
 @Composable
 private fun RangeSelector(
     selected: InsightsRange,
     onSelected: (InsightsRange) -> Unit,
     lockedRanges: Set<InsightsRange>,
-    onLocked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -231,12 +327,11 @@ private fun RangeSelector(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         InsightsRange.entries.forEach { range ->
-            val locked = range in lockedRanges
             ChoicePill(
                 label = range.shortLabel(),
                 selected = selected == range,
-                locked = locked,
-                onClick = { if (locked) onLocked() else onSelected(range) }
+                locked = range in lockedRanges,
+                onClick = { onSelected(range) }
             )
         }
     }

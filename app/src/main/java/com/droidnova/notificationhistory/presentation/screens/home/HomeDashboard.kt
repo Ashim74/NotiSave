@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -101,7 +102,10 @@ internal fun HomeDashboard(
     onBatteryAction: () -> Unit,
     onOemAction: () -> Unit,
     onOpenSetup: () -> Unit,
-    onReliabilityDone: (() -> Unit)?
+    onReliabilityDone: (() -> Unit)?,
+    /** Saving has stopped and Auto-reconnect is off: offer to turn it on, right under status. */
+    showAutoReconnectOffer: Boolean = false,
+    onTurnOnAutoReconnect: () -> Unit = {}
 ) {
     val side = Modifier.padding(horizontal = Dimens.ScreenHorizontal)
     val noAppsSelected = state.userToggleTracking && state.selectedAppsCount == 0
@@ -120,6 +124,17 @@ internal fun HomeDashboard(
                 onPermissionAction = onPermissionAction,
                 onReconnect = onReconnect
             )
+        }
+        if (showAutoReconnectOffer) {
+            item(key = "auto-reconnect") {
+                WarningRow(
+                    modifier = Modifier.animateItem().then(side).padding(top = 8.dp),
+                    icon = Icons.Outlined.Autorenew,
+                    title = stringResource(R.string.home_auto_reconnect_offer),
+                    action = stringResource(R.string.auto_reconnect_turn_on),
+                    onAction = onTurnOnAutoReconnect
+                )
+            }
         }
         if (noAppsSelected) {
             item(key = "no-apps") {
@@ -170,8 +185,6 @@ internal fun HomeDashboard(
             ShortcutTiles(
                 modifier = side.padding(top = 8.dp),
                 selectedApps = state.selectedAppsCount,
-                onHistory = onSeeAllHistory,
-                onInsights = onInsights,
                 onManageApps = onManageApps,
                 onTrash = onTrash
             )
@@ -502,28 +515,13 @@ private fun StatTile(
 private fun ShortcutTiles(
     modifier: Modifier,
     selectedApps: Int,
-    onHistory: () -> Unit,
-    onInsights: () -> Unit,
     onManageApps: () -> Unit,
     onTrash: () -> Unit
 ) {
+    // History and Insights are bottom-bar tabs, so Home doesn't repeat them as tiles.
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ShortcutTile(
             Modifier.weight(1f).appearIn(4),
-            ImageVector.vectorResource(R.drawable.ic_nh_history),
-            stringResource(R.string.history_title),
-            AccentColors.Blue,
-            onHistory
-        )
-        ShortcutTile(
-            Modifier.weight(1f).appearIn(5),
-            ImageVector.vectorResource(R.drawable.ic_nh_insights),
-            stringResource(R.string.insights_title),
-            AccentColors.Orange,
-            onInsights
-        )
-        ShortcutTile(
-            Modifier.weight(1f).appearIn(6),
             ImageVector.vectorResource(R.drawable.ic_nh_apps_saved),
             stringResource(R.string.home_stat_apps),
             AccentColors.Green,
@@ -531,7 +529,7 @@ private fun ShortcutTiles(
             badge = selectedApps
         )
         ShortcutTile(
-            Modifier.weight(1f).appearIn(7),
+            Modifier.weight(1f).appearIn(5),
             Icons.Default.Delete,
             stringResource(R.string.trash_title),
             AccentColors.Rose,

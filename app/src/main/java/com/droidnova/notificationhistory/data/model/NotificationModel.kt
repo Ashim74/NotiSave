@@ -14,5 +14,7 @@ data class NotificationModel(
     /** When the sender deleted it; null while the message stands. */
     val deletedAtEpoch: Long? = null,
     /** The chat this message belongs to; null for non-messaging notifications. */
-    val conversationKey: String? = null
+    val conversationKey: String? = null,
+    val isArchived: Boolean = false,
+    val isPinned: Boolean = false
 )

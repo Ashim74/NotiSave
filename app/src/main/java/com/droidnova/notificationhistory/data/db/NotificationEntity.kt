@@ -47,5 +47,9 @@ data class NotificationEntity(
     /** Display name of the conversation/contact/group at capture time. */
     val conversationName: String? = null,
     /** When the sender deleted this message ("This message was deleted"); null while it stands. */
-    val deletedAt: Long? = null
+    val deletedAt: Long? = null,
+    /** Archived by the user: hidden from the History list (shown under Archived) and kept past retention. */
+    @ColumnInfo(defaultValue = "0") val isArchived: Boolean = false,
+    /** Pinned by the user: shown at the top of History and kept past retention. */
+    @ColumnInfo(defaultValue = "0") val isPinned: Boolean = false
 )

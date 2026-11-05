@@ -1,6 +1,8 @@
 package com.droidnova.notificationhistory.service
 
+import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -21,6 +23,10 @@ import kotlinx.coroutines.flow.first
  * Background recovery for the notification listener. Without it, recovery only ran when the
  * user opened the app: a listener the system (or an OEM battery manager) dropped while the app
  * was in the background stayed dead, and a killed process never even raised the alert.
+ *
+ * Opt-in: off by default, so a phone where capture already works runs no periodic work and no
+ * boot receiver, exactly like 1.24. Users whose capture keeps stopping turn it on in Settings
+ * ("Auto-reconnect in background") or from the Keep capture running screen.
  */
 object ListenerWatchdog {
 
@@ -42,9 +48,98 @@ object ListenerWatchdog {
     private val ALERT_INTERVAL_MS = TimeUnit.HOURS.toMillis(6)
     private const val PREFS_NAME = "listener_watchdog"
     private const val KEY_LAST_ALERT_AT = "last_alert_at"
+    private const val KEY_ENABLED = "background_recovery_enabled"
+    private const val KEY_PROMPT_SHOWN_AT = "prompt_shown_at"
+    private val PROMPT_INTERVAL_MS = TimeUnit.DAYS.toMillis(3)
 
-    /** Idempotent: an already scheduled watchdog keeps its timing. */
+    const val SOURCE_SETTINGS = "settings"
+    const val SOURCE_SETUP = "setup"
+    const val SOURCE_HOME = "home"
+    const val SOURCE_POPUP = "popup"
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    /** Whether the user turned background recovery on. Off by default. */
+    fun isEnabled(context: Context): Boolean =
+        runCatching { prefs(context).getBoolean(KEY_ENABLED, false) }.getOrDefault(false)
+
+    /**
+     * Whether Home may show the "saving stopped" popup now. At most once every
+     * [PROMPT_INTERVAL_MS], so a user who taps Not now isn't asked again on every open.
+     */
+    fun canShowPrompt(context: Context): Boolean {
+        val lastShownAt = runCatching { prefs(context).getLong(KEY_PROMPT_SHOWN_AT, 0L) }.getOrDefault(0L)
+        val now = System.currentTimeMillis()
+        return lastShownAt !in (now - PROMPT_INTERVAL_MS + 1)..now
+    }
+
+    fun markPromptShown(context: Context) {
+        runCatching {
+            prefs(context).edit().putLong(KEY_PROMPT_SHOWN_AT, System.currentTimeMillis()).apply()
+        }.onFailure(CrashReporter::record)
+        Analytics.log(context, Analytics.AUTO_RECONNECT_PROMPT_SHOWN)
+    }
+
+    /**
+     * The switch (Settings card, setup screen, Home, popup): saves the choice, then starts or
+     * stops every background piece. [source] says where it was flipped, for analytics.
+     */
+    fun setEnabled(context: Context, enabled: Boolean, source: String = SOURCE_SETTINGS) {
+        val appContext = context.applicationContext
+        runCatching { prefs(appContext).edit().putBoolean(KEY_ENABLED, enabled).commit() }
+            .onFailure(CrashReporter::record)
+        sync(appContext)
+        if (enabled) checkSoon(appContext, 0L)
+        Analytics.log(
+            appContext,
+            Analytics.BACKGROUND_RECOVERY_TOGGLED,
+            Bundle().apply {
+                putLong(Analytics.PARAM_ENABLED, if (enabled) 1L else 0L)
+                putString(Analytics.PARAM_SOURCE, source)
+            }
+        )
+    }
+
+    /**
+     * Brings the scheduled work and the boot receiver in line with the switch. Called on every
+     * process start, so users who updated from a build that armed the watchdog for everyone
+     * get it cancelled until they turn it on themselves.
+     */
+    fun sync(context: Context) {
+        val enabled = isEnabled(context)
+        setBootReceiverEnabled(context, enabled)
+        if (enabled) schedule(context) else cancel(context)
+    }
+
+    private fun cancel(context: Context) {
+        runCatching {
+            WorkManager.getInstance(context).apply {
+                cancelUniqueWork(PERIODIC_WORK)
+                cancelUniqueWork(ONE_SHOT_WORK)
+            }
+        }.onFailure(CrashReporter::record)
+    }
+
+    /** The receiver ships disabled in the manifest; only the switch turns it on. */
+    private fun setBootReceiverEnabled(context: Context, enabled: Boolean) {
+        runCatching {
+            val component = ComponentName(context, ListenerBootReceiver::class.java)
+            val wanted = if (enabled) {
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            } else {
+                PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+            }
+            val pm = context.packageManager
+            if (pm.getComponentEnabledSetting(component) != wanted) {
+                pm.setComponentEnabledSetting(component, wanted, PackageManager.DONT_KILL_APP)
+            }
+        }.onFailure(CrashReporter::record)
+    }
+
+    /** Idempotent: an already scheduled watchdog keeps its timing. No-op while switched off. */
     fun schedule(context: Context) {
+        if (!isEnabled(context)) return
         runCatching {
             val request = PeriodicWorkRequestBuilder<ListenerWatchdogWorker>(
                 PERIOD_MINUTES,
@@ -63,6 +158,7 @@ object ListenerWatchdog {
      * Not expedited: WorkManager rejects expedited work that has an initial delay.
      */
     fun checkSoon(context: Context, delayMs: Long) {
+        if (!isEnabled(context)) return
         runCatching {
             val request = OneTimeWorkRequestBuilder<ListenerWatchdogWorker>()
                 .setInitialDelay(delayMs, TimeUnit.MILLISECONDS)
@@ -84,6 +180,8 @@ object ListenerWatchdog {
     }
 
     internal suspend fun runCheck(context: Context) {
+        // Work queued before the user switched it off (or by an older build) does nothing.
+        if (!isEnabled(context)) return
         val prefs = UserPreferences(context)
         val hasPermission = NotificationAccessChecker.hasNotificationAccessPermission(context)
         val trackingEnabled = prefs.settingFlow.first().userToggleTracking
@@ -134,7 +232,7 @@ object ListenerWatchdog {
     }
 
     private fun maybeAlert(context: Context) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = prefs(context)
         val now = System.currentTimeMillis()
         val lastAlertAt = prefs.getLong(KEY_LAST_ALERT_AT, 0L)
         if (lastAlertAt in (now - ALERT_INTERVAL_MS + 1)..now) return

@@ -337,6 +337,15 @@ internal class ConversationHistoryController(
         }
     }
 
+    /** Updates one loaded message in place (Archive), without reloading the conversation. */
+    fun updateMessage(id: Long, transform: (NotificationModel) -> NotificationModel) {
+        detailStates.values.forEach { stateFlow ->
+            stateFlow.update { state ->
+                state.copy(messages = state.messages.map { if (it.id == id) transform(it) else it })
+            }
+        }
+    }
+
     /** Clear All History moved every active row to Trash. */
     fun clearAll() {
         listState.update { it.copy(conversations = emptyList(), endReached = true) }

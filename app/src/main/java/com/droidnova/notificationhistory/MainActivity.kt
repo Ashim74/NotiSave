@@ -178,6 +178,8 @@ class MainActivity : FragmentActivity() {
         // Recover a listener binding the system dropped; no-op while healthy.
         val action = ListenerReconnector.ensureConnected(applicationContext)
         ListenerWatchdog.followUp(applicationContext, action)
+        // Opened today, so no evening reminder (and a shown one goes away).
+        com.droidnova.notificationhistory.service.DailyReminder.markOpened(applicationContext)
     }
 
     override fun onDestroy() {

@@ -75,7 +75,7 @@ class NotificationDaoTest {
             val page = dao.getHistoryPage(
                 packageName = null, excludedPackages = emptyList(), searchQuery = "",
                 startInclusive = Long.MIN_VALUE, endExclusive = Long.MAX_VALUE,
-                cursorReceivedAt = cursorAt, cursorId = cursorId, limit = 3
+                cursorReceivedAt = cursorAt, cursorId = cursorId, limit = 3, archived = false
             )
             if (page.isEmpty()) break
             seen += page.map { it.id }
@@ -95,7 +95,7 @@ class NotificationDaoTest {
         val page = dao.getHistoryPage(
             packageName = "com.a", excludedPackages = emptyList(), searchQuery = "hello",
             startInclusive = 50, endExclusive = 250,
-            cursorReceivedAt = null, cursorId = null, limit = 10
+            cursorReceivedAt = null, cursorId = null, limit = 10, archived = false
         )
         assertEquals(listOf("Hello world"), page.map { it.title })
     }
@@ -114,6 +114,56 @@ class NotificationDaoTest {
         val purged = dao.deleteTrashedBefore(threshold = 2_000)
         assertEquals(1, purged)
         assertEquals(listOf("new trash"), dao.observeTrash().first().map { it.title })
+    }
+
+    @Test
+    fun archivedFilterAndRetentionKeepsArchived() = runBlocking {
+        insert("com.a", "plain", 100)
+        insert("com.a", "important", 200)
+        val important = dao.getAllApps().first { it.title == "important" }
+        dao.setArchived(important.id, true)
+
+        val archived = dao.getHistoryPage(
+            packageName = null, excludedPackages = emptyList(), searchQuery = "",
+            startInclusive = Long.MIN_VALUE, endExclusive = Long.MAX_VALUE,
+            cursorReceivedAt = null, cursorId = null, limit = 10, archived = true
+        )
+        assertEquals(listOf("important"), archived.map { it.title })
+
+        val main = dao.getHistoryPage(
+            packageName = null, excludedPackages = emptyList(), searchQuery = "",
+            startInclusive = Long.MIN_VALUE, endExclusive = Long.MAX_VALUE,
+            cursorReceivedAt = null, cursorId = null, limit = 10, archived = false
+        )
+        assertEquals(listOf("plain"), main.map { it.title })
+
+        dao.deleteActiveNotificationsOlderThan(threshold = 1_000)
+        assertEquals(listOf("important"), dao.getAllApps().map { it.title })
+    }
+
+    @Test
+    fun pinnedRowsSplitFromListUnpinOnArchiveAndOutliveRetention() = runBlocking {
+        insert("com.a", "plain", 100)
+        insert("com.a", "pinned", 200)
+        val pinned = dao.getAllApps().first { it.title == "pinned" }
+        dao.setPinned(pinned.id, true)
+
+        fun page(pinnedOnly: Boolean) = runBlocking {
+            dao.getHistoryPage(
+                packageName = null, excludedPackages = emptyList(), searchQuery = "",
+                startInclusive = Long.MIN_VALUE, endExclusive = Long.MAX_VALUE,
+                cursorReceivedAt = null, cursorId = null, limit = 10, archived = false,
+                pinned = pinnedOnly
+            ).map { it.title }
+        }
+        assertEquals(listOf("pinned"), page(pinnedOnly = true))
+        assertEquals(listOf("plain"), page(pinnedOnly = false))
+
+        dao.deleteActiveNotificationsOlderThan(threshold = 1_000)
+        assertEquals(listOf("pinned"), dao.getAllApps().map { it.title })
+
+        dao.setArchived(pinned.id, true)
+        assertEquals(false, dao.getAllApps().single().isPinned)
     }
 
     @Test
@@ -151,7 +201,7 @@ class NotificationDaoTest {
         val page = dao.getHistoryPage(
             packageName = null, excludedPackages = listOf("com.secret"), searchQuery = "",
             startInclusive = Long.MIN_VALUE, endExclusive = Long.MAX_VALUE,
-            cursorReceivedAt = null, cursorId = null, limit = 10
+            cursorReceivedAt = null, cursorId = null, limit = 10, archived = false
         )
         assertEquals(listOf("visible"), page.map { it.title })
         assertEquals(

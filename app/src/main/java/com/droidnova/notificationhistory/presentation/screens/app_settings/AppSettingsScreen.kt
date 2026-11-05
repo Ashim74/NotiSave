@@ -18,6 +18,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -37,6 +41,7 @@ import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.AutoDelete
+import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.BrightnessAuto
@@ -113,6 +118,15 @@ import com.droidnova.notificationhistory.presentation.ui.theme.AccentColors
 import com.droidnova.notificationhistory.presentation.ui.theme.Dimens
 import com.droidnova.notificationhistory.presentation.ui.theme.isDark
 import com.droidnova.notificationhistory.presentation.ui.theme.scheme
+import com.droidnova.notificationhistory.service.ListenerWatchdog
+import com.droidnova.notificationhistory.service.DailyReminder
+import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import com.droidnova.notificationhistory.utils.about_utils.IntentUtil
 import java.time.LocalDate
 
@@ -139,6 +153,10 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
         ?.formattedPrice
     val batteryOptimization = rememberBatteryOptimizationState()
     val oemStep = remember { oemReliabilityStep(context) }
+    var backgroundRecovery by remember { mutableStateOf(ListenerWatchdog.isEnabled(context)) }
+    var dailyReminder by remember { mutableStateOf(DailyReminder.isEnabled(context)) }
+    var reminderTime by remember { mutableStateOf(DailyReminder.reminderTime(context)) }
+    var showReminderTimePicker by remember { mutableStateOf(false) }
     var showClearConfirmation by remember { mutableStateOf(false) }
     var showPurchaseSheet by remember { mutableStateOf(false) }
     val consentManager = remember { AdsConsentManager.getInstance(context) }
@@ -216,6 +234,19 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
             contentPadding = PaddingValues(start = Dimens.ScreenHorizontal, end = Dimens.ScreenHorizontal, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            // First thing on the screen, so users whose saving keeps stopping find the opt-in
+            // switch without scrolling.
+            item(key = "background-recovery") {
+                BackgroundRecoveryCard(
+                    modifier = Modifier.appearIn(0),
+                    enabled = backgroundRecovery,
+                    onToggle = {
+                        backgroundRecovery = !backgroundRecovery
+                        ListenerWatchdog.setEnabled(context, backgroundRecovery)
+                    }
+                )
+            }
+
             item(key = "general") {
                 SettingsGroup(stringResource(R.string.settings_general_section), Modifier.appearIn(0)) {
                     SettingRow(
@@ -463,6 +494,29 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                             if (isPremium) navController.navigate(Screens.KeywordAlerts.route) else onRemoveAds()
                         }
                     )
+                    // Free and on by default: one nudge a day, at the user's time, on days the
+                    // app wasn't opened.
+                    SettingRow(
+                        icon = Icons.Outlined.Alarm,
+                        accent = AccentColors.Blue,
+                        title = stringResource(R.string.settings_daily_reminder),
+                        trailing = { Switch(checked = dailyReminder, onCheckedChange = null) },
+                        onClick = {
+                            dailyReminder = !dailyReminder
+                            DailyReminder.setEnabled(context, dailyReminder)
+                        }
+                    )
+                    if (dailyReminder) {
+                        SettingRow(
+                            icon = Icons.Outlined.Schedule,
+                            accent = AccentColors.Blue,
+                            title = stringResource(R.string.settings_reminder_time),
+                            value = reminderTime.format(
+                                DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+                            ),
+                            onClick = { showReminderTimePicker = true }
+                        )
+                    }
                 }
             }
 
@@ -499,6 +553,18 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                 }
             }
         }
+    }
+
+    if (showReminderTimePicker) {
+        ReminderTimeDialog(
+            initial = reminderTime,
+            onConfirm = { hour, minute ->
+                showReminderTimePicker = false
+                DailyReminder.setReminderTime(context, hour, minute)
+                reminderTime = DailyReminder.reminderTime(context)
+            },
+            onDismiss = { showReminderTimePicker = false }
+        )
     }
 
     if (showClearConfirmation) {
@@ -593,6 +659,72 @@ private fun TrackingRow(
         },
         trailing = { Switch(checked = checked, onCheckedChange = null) }
     )
+}
+
+/** Picks the daily reminder time; follows the phone's 12/24-hour setting. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ReminderTimeDialog(
+    initial: LocalTime,
+    onConfirm: (hour: Int, minute: Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val pickerState = rememberTimePickerState(
+        initialHour = initial.hour,
+        initialMinute = initial.minute,
+        is24Hour = android.text.format.DateFormat.is24HourFormat(context)
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_reminder_time)) },
+        text = { TimePicker(state = pickerState) },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(pickerState.hour, pickerState.minute) }) {
+                Text(stringResource(R.string.reminder_time_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        }
+    )
+}
+
+/**
+ * "Notifications not saving?" with the opt-in background recovery switch. Background recovery
+ * is off by default; this card is how users who need it turn it on (or off again).
+ */
+@Composable
+private fun BackgroundRecoveryCard(modifier: Modifier, enabled: Boolean, onToggle: () -> Unit) {
+    AppCard(modifier = modifier.fillMaxWidth(), onClick = onToggle) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconBadge(
+                Icons.Outlined.Autorenew,
+                accent = if (enabled) AccentColors.Green else AccentColors.Amber,
+                modifier = Modifier.size(38.dp)
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.settings_background_recovery_card_title),
+                    style = MaterialTheme.typography.titleSmall
+                )
+                Text(
+                    text = stringResource(
+                        if (enabled) R.string.settings_background_recovery_card_on
+                        else R.string.settings_background_recovery_card_off
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Switch(checked = enabled, onCheckedChange = null)
+        }
+    }
 }
 
 /** A small uppercase label over one tinted card that holds a group of rows. */

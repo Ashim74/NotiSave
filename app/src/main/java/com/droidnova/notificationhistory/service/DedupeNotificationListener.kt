@@ -163,7 +163,8 @@ class NotificationListener : NotificationListenerService() {
         isConnected = false
         CrashReporter.setCustomKey("listener_connected", false)
         persistConnectedState(false)
-        // Gentle recovery attempt; the watchdog escalates in the background if this fails.
+        // Gentle recovery attempt. If this fails, the watchdog escalates in the background, but
+        // only when the user turned it on; otherwise the next app open does.
         runCatching {
             requestRebind(ComponentName(this, NotificationListener::class.java))
         }.onFailure(CrashReporter::record)

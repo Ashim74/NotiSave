@@ -51,6 +51,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.semantics.Role
+import com.droidnova.notificationhistory.presentation.components.CrownBadge
+import com.droidnova.notificationhistory.presentation.components.ProBadge
+import com.droidnova.notificationhistory.presentation.dialogs.PremiumUpsell
 import androidx.navigation.NavController
 import com.droidnova.notificationhistory.MainViewModel
 import com.droidnova.notificationhistory.R
@@ -339,8 +343,10 @@ fun ConversationDetailScreen(
     val replyTarget by remember(conversationKey) {
         mainViewModel.conversationReplyTarget(conversationKey)
     }.collectAsStateWithLifecycle(initialValue = null)
-    // Free for now; gating on Premium later only means adding `&& isPremium` here.
-    val canReply = replyTarget != null
+    // Replying from the app is Premium; free users get a crowned bar that opens the Premium sheet.
+    val isPremium by mainViewModel.isPremium.collectAsStateWithLifecycle()
+    var showPremium by remember { mutableStateOf(false) }
+    val canReply = replyTarget != null && isPremium
     var replyText by rememberSaveable(conversationKey) { mutableStateOf("") }
     var isSending by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -399,13 +405,22 @@ fun ConversationDetailScreen(
             )
         },
         bottomBar = {
-            ReplyBar(
-                text = replyText,
-                onTextChange = { replyText = it },
-                enabled = canReply,
-                isSending = isSending,
-                onSend = sendReply
-            )
+            if (isPremium) {
+                ReplyBar(
+                    text = replyText,
+                    onTextChange = { replyText = it },
+                    enabled = canReply,
+                    isSending = isSending,
+                    onSend = sendReply
+                )
+            } else {
+                LockedReplyBar(
+                    onClick = {
+                        logReplyLocked(context, REPLY_SOURCE_CHAT)
+                        showPremium = true
+                    }
+                )
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background,
@@ -447,6 +462,8 @@ fun ConversationDetailScreen(
             }
         }
     }
+
+    PremiumUpsell(mainViewModel, visible = showPremium, onDismiss = { showPremium = false })
 
     showDetailsDialog?.let { notification ->
         NotificationDetailsDialog(
@@ -495,7 +512,12 @@ fun ConversationDetailScreen(
                 showDeleteConfirmDialog = notification
                 selectedNotification = null
             },
-            onDismiss = { selectedNotification = null }
+            onDismiss = { selectedNotification = null },
+            onToggleArchive = {
+                mainViewModel.setArchived(notification, !notification.isArchived)
+                selectedNotification = null
+            },
+            isArchived = notification.isArchived
         )
     }
 }
@@ -660,6 +682,38 @@ private fun ReplyBar(
             }
         }
     )
+}
+
+/**
+ * The reply bar for free users: same place and shape as [ReplyBar], but one tap target with a
+ * crown that opens the Premium sheet instead of a text field.
+ */
+@Composable
+private fun LockedReplyBar(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            .navigationBarsPadding()
+            .padding(horizontal = Dimens.ScreenHorizontal, vertical = 8.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(tintedCardColor())
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        CrownBadge(size = 24.dp)
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = stringResource(R.string.conversation_reply_premium),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        ProBadge()
+    }
 }
 
 private fun Long.toLocalDate(zoneId: ZoneId): LocalDate =

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.PlayCircle
@@ -60,6 +61,7 @@ import com.droidnova.notificationhistory.presentation.components.rememberBattery
 import com.droidnova.notificationhistory.presentation.screens.home.HomeViewModel
 import com.droidnova.notificationhistory.presentation.ui.theme.AccentColors
 import com.droidnova.notificationhistory.presentation.ui.theme.Dimens
+import com.droidnova.notificationhistory.service.ListenerWatchdog
 
 /**
  * "Keep capture running": every permission and setting the listener needs to survive in the
@@ -82,6 +84,7 @@ fun ReliabilitySetupScreen(
     val oemConfirmed by homeViewModel.oemGuidanceDismissed.collectAsState()
     var oemOpened by rememberSaveable { mutableStateOf(false) }
     var alertsEnabled by remember { mutableStateOf(areAlertsEnabled(context)) }
+    var backgroundRecovery by remember { mutableStateOf(ListenerWatchdog.isEnabled(context)) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -151,6 +154,23 @@ fun ReliabilitySetupScreen(
                 )
             )
         }
+        // Opt-in background recovery; not part of reliabilitySetupPending, so it never reopens
+        // the setup on its own.
+        add(
+            SetupStep(
+                key = "recovery",
+                icon = Icons.Outlined.Autorenew,
+                accent = AccentColors.Teal,
+                title = R.string.reliability_setup_recovery_title,
+                description = R.string.reliability_setup_recovery_desc,
+                done = backgroundRecovery,
+                action = R.string.reliability_setup_recovery_action,
+                onAction = {
+                    backgroundRecovery = true
+                    ListenerWatchdog.setEnabled(context, true, ListenerWatchdog.SOURCE_SETUP)
+                }
+            )
+        )
         add(
             SetupStep(
                 key = "alerts",

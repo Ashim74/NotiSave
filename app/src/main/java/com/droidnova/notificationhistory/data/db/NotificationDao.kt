@@ -113,6 +113,8 @@ interface NotificationDao {
           )
           AND receivedAt >= :startInclusive
           AND receivedAt < :endExclusive
+          AND (:archived IS NULL OR isArchived = :archived)
+          AND (:pinned IS NULL OR isPinned = :pinned)
           AND (
               :cursorReceivedAt IS NULL
               OR receivedAt < :cursorReceivedAt
@@ -131,8 +133,26 @@ interface NotificationDao {
         endExclusive: Long,
         cursorReceivedAt: Long?,
         cursorId: Long?,
-        limit: Int
+        limit: Int,
+        /** true: only archived rows (Archived chip); false: only unarchived (History list); null: both. */
+        archived: Boolean?,
+        /** true: only pinned rows (History's Pinned section); false: only unpinned; null: both. */
+        pinned: Boolean? = null
     ): List<NotificationEntity>
+
+    /** Active notifications saved in [startInclusive, endExclusive), e.g. today for the reminder. */
+    @Query("SELECT COUNT(*) FROM apps WHERE isTrashed = 0 AND receivedAt >= :startInclusive AND receivedAt < :endExclusive")
+    suspend fun countActiveBetween(startInclusive: Long, endExclusive: Long): Int
+
+    // Archiving unpins, WhatsApp style: an archived message has no place at the top of History.
+    @Query(
+        "UPDATE apps SET isArchived = :archived, " +
+            "isPinned = CASE WHEN :archived THEN 0 ELSE isPinned END WHERE id = :notificationId"
+    )
+    suspend fun setArchived(notificationId: Long, archived: Boolean): Int
+
+    @Query("UPDATE apps SET isPinned = :pinned WHERE id = :notificationId")
+    suspend fun setPinned(notificationId: Long, pinned: Boolean): Int
 
     // Fetch notifications for a specific package, newest first
     @Query("SELECT * FROM apps WHERE packageName = :packageName AND isTrashed = 0 ORDER BY receivedAt DESC")
@@ -176,7 +196,8 @@ interface NotificationDao {
     @Query("UPDATE apps SET isTrashed = 1, trashedAt = :trashedAt WHERE isTrashed = 0")
     suspend fun moveAllActiveToTrash(trashedAt: Long): Int
 
-    @Query("DELETE FROM apps WHERE isTrashed = 0 AND receivedAt < :threshold")
+    /** Retention cleanup. Archived and pinned rows are kept: the user chose to keep them. */
+    @Query("DELETE FROM apps WHERE isTrashed = 0 AND isArchived = 0 AND isPinned = 0 AND receivedAt < :threshold")
     suspend fun deleteActiveNotificationsOlderThan(threshold: Long): Int
 
     @Query("SELECT * FROM apps WHERE isTrashed = 1 ORDER BY trashedAt DESC, id DESC")

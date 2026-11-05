@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import com.droidnova.notificationhistory.presentation.ui.theme.AccentColors
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -63,7 +64,8 @@ fun NotificationHistoryCard(
     onLongClick: (() -> Unit)? = null,
     selected: Boolean = false,
     shape: Shape = MaterialTheme.shapes.medium,
-    spacing: Dp = 8.dp
+    spacing: Dp = 8.dp,
+    horizontalPadding: Dp = Dimens.ScreenHorizontal
 ) {
     val appName = notification.appName.ifBlank { notification.packageName }
     val title = notification.title.ifBlank { appName }
@@ -76,7 +78,7 @@ fun NotificationHistoryCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.ScreenHorizontal, vertical = spacing / 2)
+            .padding(horizontal = horizontalPadding, vertical = spacing / 2)
             .pressScale(interaction, 0.98f)
             .clip(shape)
             .combinedClickable(

@@ -17,7 +17,9 @@ data class HistoryFilterState(
     val packageName: String? = null,
     val dateFilter: HistoryDateFilter = HistoryDateFilter.AllTime,
     val customStartDate: LocalDate? = null,
-    val customEndDate: LocalDate? = null
+    val customEndDate: LocalDate? = null,
+    /** The "Archived" chip: show archived messages instead of the normal list. Not a filter. */
+    val showArchived: Boolean = false
 ) {
     val hasActiveFilters: Boolean
         get() = packageName != null || dateFilter != HistoryDateFilter.AllTime

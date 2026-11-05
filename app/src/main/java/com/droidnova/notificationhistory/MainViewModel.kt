@@ -34,6 +34,7 @@ import com.droidnova.notificationhistory.presentation.screens.select_app.AppInfo
 import com.droidnova.notificationhistory.service.NotificationListener
 import com.droidnova.notificationhistory.service.ReplyTarget
 import com.droidnova.notificationhistory.service.ReplyTargetStore
+import com.droidnova.notificationhistory.utils.Analytics
 import com.droidnova.notificationhistory.utils.CrashReporter
 import com.droidnova.notificationhistory.utils.getInstalledApps
 import kotlinx.coroutines.Dispatchers
@@ -91,6 +92,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _history = MutableStateFlow<List<NotificationModel>>(emptyList())
     val history: StateFlow<List<NotificationModel>> = _history.asStateFlow()
+
+    /** Pinned messages for the top of History, newest first; empty while Archived is open. */
+    private val _pinnedHistory = MutableStateFlow<List<NotificationModel>>(emptyList())
+    val pinnedHistory: StateFlow<List<NotificationModel>> = _pinnedHistory.asStateFlow()
 
     data class HistoryLoadState(
         val isLoadingMore: Boolean = false,
@@ -325,7 +330,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val searchQuery: String = "",
         val startInclusive: Long = Long.MIN_VALUE,
         val endExclusive: Long = Long.MAX_VALUE,
-        val excludedPackages: List<String> = emptyList()
+        val excludedPackages: List<String> = emptyList(),
+        /** See [HistoryFilterState.showArchived]. */
+        val showArchived: Boolean = false
     )
 
 
@@ -571,6 +578,36 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         resetHistoryAndLoad()
     }
 
+    /** The Archived chip: swaps the History list for archived messages; filters stay as they are. */
+    fun setHistoryShowArchived(showArchived: Boolean) {
+        if (_historyFilters.value.showArchived == showArchived) return
+        _historyFilters.update { it.copy(showArchived = showArchived) }
+        resetHistoryAndLoad()
+        if (showArchived) Analytics.log(Analytics.HISTORY_ARCHIVED_OPEN)
+    }
+
+    /**
+     * Archive or unarchive one message, WhatsApp style: it leaves the list it is in (History or
+     * Archived) at once, the database follows.
+     */
+    fun setArchived(notification: NotificationModel, archived: Boolean) {
+        val id = notification.id
+        fun List<NotificationModel>.withArchived() = map { if (it.id == id) it.copy(isArchived = archived, isPinned = it.isPinned && !archived) else it }
+        // History shows either only archived or only unarchived rows, so a change always moves it out.
+        _pinnedHistory.update { current -> current.filterNot { it.id == id } }
+        _history.update { current -> current.filterNot { it.id == id } }
+        appHistoryStates.values.forEach { state ->
+            state.update { it.copy(notifications = it.notifications.withArchived()) }
+        }
+        conversations.updateMessage(id) { it.copy(isArchived = archived, isPinned = it.isPinned && !archived) }
+        Analytics.log(
+            if (archived) Analytics.NOTIFICATION_ARCHIVED else Analytics.NOTIFICATION_UNARCHIVED
+        )
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching { dao.setArchived(id, archived) }.onFailure(CrashReporter::record)
+        }
+    }
+
     private fun refreshHistory(retentionDays: Int) {
         val sanitizedDays = retentionDays.coerceAtLeast(0)
         _isHistoryRefreshing.value = true
@@ -604,7 +641,69 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _historyLoadState.value = HistoryLoadState()
         _isHistoryRefreshing.value = true
         loadMoreHistory()
+        loadPinnedHistory(activeHistoryQuery, historyLoadGeneration)
     }
+
+    /** Pinned rows sit above the paged list and follow the same app, date and search filters. */
+    private fun loadPinnedHistory(query: HistoryPageQuery, generation: Int) {
+        if (query.showArchived) {
+            _pinnedHistory.value = emptyList()
+            return
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            val models = runCatching {
+                dao.getHistoryPage(
+                    packageName = query.packageName,
+                    excludedPackages = query.excludedPackages,
+                    searchQuery = query.searchQuery,
+                    startInclusive = query.startInclusive,
+                    endExclusive = query.endExclusive,
+                    cursorReceivedAt = null,
+                    cursorId = null,
+                    limit = MAX_LOADED_PINNED,
+                    archived = false,
+                    pinned = true
+                ).map { convertEntityToModel(getApplication(), it) }
+            }.onFailure(CrashReporter::record).getOrDefault(emptyList())
+            if (generation == historyLoadGeneration) _pinnedHistory.value = models
+        }
+    }
+
+    /**
+     * Pin or unpin one message. It moves between the Pinned section and the list below at once;
+     * an unpinned message older than what is loaded comes back with paging.
+     */
+    fun setPinned(notification: NotificationModel, pinned: Boolean) {
+        val id = notification.id
+        val updated = notification.copy(isPinned = pinned)
+        if (pinned) {
+            _history.update { current -> current.filterNot { it.id == id } }
+            _pinnedHistory.update { current ->
+                (current.filterNot { it.id == id } + updated).sortedWith(newestFirst)
+            }
+        } else {
+            _pinnedHistory.update { current -> current.filterNot { it.id == id } }
+            _history.update { current ->
+                val oldestLoaded = current.lastOrNull()
+                val belongsInLoaded = endReached || oldestLoaded == null ||
+                    newestFirst.compare(updated, oldestLoaded) <= 0
+                if (belongsInLoaded) (current.filterNot { it.id == id } + updated).sortedWith(newestFirst)
+                else current
+            }
+        }
+        fun List<NotificationModel>.withPinned() = map { if (it.id == id) it.copy(isPinned = pinned) else it }
+        appHistoryStates.values.forEach { state ->
+            state.update { it.copy(notifications = it.notifications.withPinned()) }
+        }
+        conversations.updateMessage(id) { it.copy(isPinned = pinned) }
+        Analytics.log(if (pinned) Analytics.NOTIFICATION_PINNED else Analytics.NOTIFICATION_UNPINNED)
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching { dao.setPinned(id, pinned) }.onFailure(CrashReporter::record)
+        }
+    }
+
+    private val newestFirst: Comparator<NotificationModel> =
+        compareByDescending<NotificationModel> { it.receivedAtEpoch }.thenByDescending { it.id }
 
     fun loadMoreHistory() {
         if (endReached || _historyLoadState.value.isLoadingMore) return
@@ -624,7 +723,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     endExclusive = query.endExclusive,
                     cursorReceivedAt = cursor?.receivedAt,
                     cursorId = cursor?.id,
-                    limit = pageSize
+                    limit = pageSize,
+                    archived = query.showArchived,
+                    // Pinned rows have their own section above; in Archived nothing is pinned.
+                    pinned = if (query.showArchived) null else false
                 )
                 val models = entities.map { convertEntityToModel(getApplication(), it) }
                 if (generation != historyLoadGeneration) {
@@ -671,6 +773,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         historyCursor = null
         endReached = true
         _history.value = emptyList()
+        _pinnedHistory.value = emptyList()
         _historyLoadState.value = HistoryLoadState(endReached = true)
         _isHistoryRefreshing.value = false
         _appSummaries.value = emptyList()
@@ -766,6 +869,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 cursorReceivedAt = current.cursorReceivedAt,
                 cursorId = current.cursorId,
                 limit = pageSize,
+                // An app's own screen lists everything, archived included.
+                archived = null,
             )
             val models = entities.map { convertEntityToModel(getApplication(), it) }
             withContext(Dispatchers.Main) {
@@ -941,6 +1046,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun removeNotificationFromUi(notificationId: Long) {
         _history.update { current -> current.filterNot { it.id == notificationId } }
+        _pinnedHistory.update { current -> current.filterNot { it.id == notificationId } }
         _appSummaries.update { current -> current.filterNot { it.id == notificationId } }
         conversations.removeNotifications(setOf(notificationId))
         appHistoryStates.values.forEach { stateFlow ->
@@ -955,6 +1061,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun removeTrashedNotificationsFromActiveUi(trashedIds: Set<Long>) {
         if (trashedIds.isEmpty()) return
         _history.update { current -> current.filterNot { it.id in trashedIds } }
+        _pinnedHistory.update { current -> current.filterNot { it.id in trashedIds } }
         _appSummaries.update { current -> current.filterNot { it.id in trashedIds } }
         conversations.removeNotifications(trashedIds)
         appHistoryStates.values.forEach { stateFlow ->
@@ -1003,7 +1110,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             searchQuery = searchQuery,
             startInclusive = bounds.startInclusive,
             endExclusive = bounds.endExclusive,
-            excludedPackages = hiddenPackages
+            excludedPackages = hiddenPackages,
+            showArchived = showArchived
         )
     }
 
@@ -1031,6 +1139,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         const val LISTENER_STARTUP_GRACE_MS = 5_000L
         /** Upper bound on rows held in memory for the flat history list (30 pages of 100). */
         const val MAX_LOADED_HISTORY = 3_000
+        /** Pins are few by nature; this only bounds one query. */
+        const val MAX_LOADED_PINNED = 200
 
         /** Stays well under SQLite's 999 bound-variable limit. */
         const val TRASH_BATCH_SIZE = 500

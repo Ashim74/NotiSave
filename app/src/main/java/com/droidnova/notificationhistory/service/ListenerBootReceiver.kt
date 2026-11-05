@@ -14,6 +14,8 @@ class ListenerBootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in HANDLED_ACTIONS) return
+        // Disabled in the manifest and enabled only by the switch; this guards a stale state.
+        if (!ListenerWatchdog.isEnabled(context)) return
         val appContext = context.applicationContext
         ListenerWatchdog.schedule(appContext)
         runCatching { ListenerReconnector.ensureConnected(appContext) }

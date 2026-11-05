@@ -32,6 +32,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.WorkspacePremium
+import androidx.compose.foundation.layout.offset
+import com.droidnova.notificationhistory.presentation.ui.theme.AccentColors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -312,7 +315,9 @@ fun ActionTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     accent: Color? = null,
-    destructive: Boolean = false
+    destructive: Boolean = false,
+    /** A Premium feature the user doesn't have: a crown sits on the icon's corner. */
+    premiumLocked: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
@@ -325,21 +330,49 @@ fun ActionTile(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        when {
-            destructive -> IconBadge(
-                icon,
-                containerColor = colors.errorContainer.copy(alpha = 0.4f),
-                contentColor = colors.error,
-                size = 48.dp
-            )
-            accent != null -> IconBadge(icon, accent = accent, size = 48.dp)
-            else -> IconBadge(icon, containerColor = tintedCardColor(), size = 48.dp)
+        Box {
+            when {
+                destructive -> IconBadge(
+                    icon,
+                    containerColor = colors.errorContainer.copy(alpha = 0.4f),
+                    contentColor = colors.error,
+                    size = 48.dp
+                )
+                accent != null -> IconBadge(icon, accent = accent, size = 48.dp)
+                else -> IconBadge(icon, containerColor = tintedCardColor(), size = 48.dp)
+            }
+            if (premiumLocked) {
+                CrownBadge(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = 5.dp, y = (-5).dp)
+                )
+            }
         }
         Text(
             label,
             style = MaterialTheme.typography.labelMedium,
             color = if (destructive) colors.error else colors.onSurface,
             maxLines = 1
+        )
+    }
+}
+
+/** A small gold crown in a surface-colored circle: marks a Premium feature on free accounts. */
+@Composable
+fun CrownBadge(modifier: Modifier = Modifier, size: Dp = 20.dp) {
+    Box(
+        modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surface),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            Icons.Filled.WorkspacePremium,
+            contentDescription = stringResource(R.string.premium_feature_badge),
+            tint = AccentColors.Amber,
+            modifier = Modifier.size(size - 5.dp)
         )
     }
 }

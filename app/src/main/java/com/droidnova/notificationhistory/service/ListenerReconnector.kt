@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.service.notification.NotificationListenerService
 import com.droidnova.notificationhistory.core.permission.NotificationAccessChecker
+import com.droidnova.notificationhistory.utils.Analytics
 import com.droidnova.notificationhistory.utils.CrashReporter
 import java.util.concurrent.TimeUnit
 
@@ -72,20 +73,48 @@ object ListenerReconnector {
             val component = ComponentName(context, NotificationListener::class.java)
             if (action == ReconnectAction.FORCE_TOGGLE) {
                 val pm = context.packageManager
-                pm.setComponentEnabledSetting(
-                    component,
-                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                    PackageManager.DONT_KILL_APP
-                )
-                pm.setComponentEnabledSetting(
-                    component,
-                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                    PackageManager.DONT_KILL_APP
-                )
+                try {
+                    pm.setComponentEnabledSetting(
+                        component,
+                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                        PackageManager.DONT_KILL_APP
+                    )
+                } finally {
+                    // Never leave the listener disabled, even if the disable call threw.
+                    pm.setComponentEnabledSetting(
+                        component,
+                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                        PackageManager.DONT_KILL_APP
+                    )
+                }
             }
             NotificationListenerService.requestRebind(component)
         }.onFailure(CrashReporter::record)
         return action
+    }
+
+    /**
+     * Safety net for [ReconnectAction.FORCE_TOGGLE]: if the process died between its disable
+     * and enable calls, the listener stays disabled for good. The system then never binds it,
+     * so Home shows "Reconnecting" forever even with every permission granted. Run on every
+     * process start; cheap and a no-op when the component is fine.
+     */
+    fun restoreListenerComponent(context: Context) {
+        runCatching {
+            val appContext = context.applicationContext
+            val component = ComponentName(appContext, NotificationListener::class.java)
+            val pm = appContext.packageManager
+            if (pm.getComponentEnabledSetting(component) !=
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            ) return
+            pm.setComponentEnabledSetting(
+                component,
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                PackageManager.DONT_KILL_APP
+            )
+            NotificationListenerService.requestRebind(component)
+            Analytics.log(appContext, Analytics.LISTENER_COMPONENT_RESTORED)
+        }.onFailure(CrashReporter::record)
     }
 
     private fun prefs(context: Context): SharedPreferences =

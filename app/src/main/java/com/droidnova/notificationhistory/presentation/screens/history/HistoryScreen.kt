@@ -1,6 +1,7 @@
 package com.droidnova.notificationhistory.presentation.screens.history
 
 import android.app.DatePickerDialog
+import android.os.Bundle
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -23,7 +24,14 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Event
@@ -84,6 +92,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -122,6 +132,8 @@ import com.droidnova.notificationhistory.presentation.components.NotificationAct
 import com.droidnova.notificationhistory.presentation.components.NotificationDetailsDialog
 import com.droidnova.notificationhistory.presentation.components.NotificationHistoryCard
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
+import com.droidnova.notificationhistory.presentation.components.SectionHeader
+import androidx.compose.foundation.lazy.LazyItemScope
 import com.droidnova.notificationhistory.presentation.components.fitToWidth
 import com.droidnova.notificationhistory.presentation.navigation.Screens
 import com.droidnova.notificationhistory.presentation.screens.conversations.ConversationListContent
@@ -156,6 +168,7 @@ fun HistoryScreen(
         if (initialPackageFilter != null) mainViewmodel.setHistoryAppFilter(initialPackageFilter)
     }
     val packages = mainViewmodel.history.collectAsState()
+    val pinned by mainViewmodel.pinnedHistory.collectAsState()
     val appSummaries by mainViewmodel.appSummaries.collectAsState()
     val historyFilters by mainViewmodel.historyFilters.collectAsState()
     val isRefreshing by mainViewmodel.isHistoryRefreshing.collectAsState()
@@ -181,8 +194,8 @@ fun HistoryScreen(
         selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
     }
 
-    LaunchedEffect(packages.value) {
-        val loadedIds = packages.value.mapTo(HashSet()) { it.id }
+    LaunchedEffect(packages.value, pinned) {
+        val loadedIds = (pinned + packages.value).mapTo(HashSet()) { it.id }
         selectedIds = selectedIds.filterTo(HashSet()) { it in loadedIds }
     }
     BackHandler(enabled = isSelecting) { selectedIds = emptySet() }
@@ -247,7 +260,7 @@ fun HistoryScreen(
                             },
                             actions = {
                                 TextButton(onClick = {
-                                    selectedIds = packages.value.mapTo(HashSet()) { it.id }
+                                    selectedIds = (pinned + packages.value).mapTo(HashSet()) { it.id }
                                 }) {
                                     Text(stringResource(R.string.history_select_all))
                                 }
@@ -305,7 +318,11 @@ fun HistoryScreen(
                         )
                     }
                 }
-                HistoryViewSelector(selected = view, onSelected = { view = it })
+                HistoryViewSelector(selected = view, onSelected = {
+                    view = it
+                    // Archived is a peek, not a mode: any tab tap leaves it.
+                    mainViewmodel.setHistoryShowArchived(false)
+                })
             }
         }
     ) { innerPadding ->
@@ -317,7 +334,14 @@ fun HistoryScreen(
                     onAppSelected = mainViewmodel::setHistoryAppFilter,
                     onDateSelected = { mainViewmodel.setHistoryDateFilter(it) },
                     onCustomDateRequested = { showCustomDateRange = true },
-                    onClearFilters = mainViewmodel::clearHistoryFilters
+                    onClearFilters = mainViewmodel::clearHistoryFilters,
+                    onLeaveArchived = { mainViewmodel.setHistoryShowArchived(false) },
+                    // Archive belongs to single messages, so the chip lives on the All view only.
+                    onArchivedToggled = if (view == HistoryView.All) {
+                        { mainViewmodel.setHistoryShowArchived(!historyFilters.showArchived) }
+                    } else {
+                        null
+                    }
                 )
             }
             when (view) {
@@ -328,8 +352,10 @@ fun HistoryScreen(
                     canLoadMore = !historyLoadState.endReached,
                     isCapped = historyLoadState.isCapped,
                     packages = packages.value,
+                    pinned = pinned,
                     searchQuery = searchQuery,
                     hasActiveFilters = historyFilters.hasActiveFilters,
+                    showArchived = historyFilters.showArchived,
                     selectedIds = selectedIds,
                     nativeAds = nativeAds,
                     onLoadMore = { mainViewmodel.loadMoreHistory() },
@@ -337,6 +363,15 @@ fun HistoryScreen(
                         if (isSelecting) toggleSelection(it.id) else selectedNotification = it
                     },
                     onItemLongClick = { toggleSelection(it.id) },
+                    // Swipe right: delete (asks first). Swipe left: the same details as the sheet's button.
+                    onSwipeDelete = if (isSelecting) null else { item ->
+                        Analytics.log(Analytics.HISTORY_SWIPE, Bundle().apply { putString(Analytics.PARAM_ACTION, "delete") })
+                        showDeleteConfirmDialog = item
+                    },
+                    onSwipeDetails = if (isSelecting) null else { item ->
+                        Analytics.log(Analytics.HISTORY_SWIPE, Bundle().apply { putString(Analytics.PARAM_ACTION, "details") })
+                        showDetailsDialog = item
+                    },
                     onRefresh = { mainViewmodel.refreshHistory() },
                     onClearSearch = clearSearch,
                     onClearFilters = mainViewmodel::clearHistoryFilters,
@@ -446,12 +481,26 @@ fun HistoryScreen(
                 selectedNotification = null
             },
             onDismiss = { selectedNotification = null },
+            onToggleArchive = {
+                mainViewmodel.setArchived(notification, !notification.isArchived)
+                selectedNotification = null
+            },
+            isArchived = notification.isArchived,
+            // Pinning is for the main list; an archived message is never pinned.
+            onTogglePin = if (notification.isArchived) null else {
+                {
+                    mainViewmodel.setPinned(notification, !notification.isPinned)
+                    selectedNotification = null
+                }
+            },
+            isPinned = notification.isPinned,
             onReply = notification.conversationKey?.let { key ->
                 {
                     selectedNotification = null
                     openChatToReply(key)
                 }
-            }
+            },
+            replyLocked = !isPremium
         )
     }
 }//historyScreen
@@ -467,21 +516,33 @@ fun HistoryScreenContent(
     canLoadMore: Boolean,
     isCapped: Boolean,
     packages: List<NotificationModel>,
+    /** Pinned messages, drawn above [packages] under a "Pinned" header. */
+    pinned: List<NotificationModel> = emptyList(),
     searchQuery: String,
     hasActiveFilters: Boolean,
+    showArchived: Boolean = false,
     selectedIds: Set<Long>,
     nativeAds: List<NativeAd> = emptyList(),
     onLoadMore: () -> Unit,
     onItemClick: (NotificationModel) -> Unit,
     onItemLongClick: (NotificationModel) -> Unit,
+    /** Swipe right; null turns swiping off (e.g. while selecting). */
+    onSwipeDelete: ((NotificationModel) -> Unit)? = null,
+    /** Swipe left. */
+    onSwipeDetails: ((NotificationModel) -> Unit)? = null,
     onRefresh: () -> Unit,
     onClearSearch: () -> Unit,
     onClearFilters: () -> Unit,
     onManageApps: () -> Unit
 ) {
+    // A pin racing a reload could list a row twice, and duplicate keys crash a lazy list.
+    val pinnedIds = remember(pinned) { pinned.mapTo(HashSet()) { it.id } }
+    val packages = remember(packages, pinnedIds) {
+        if (pinnedIds.isEmpty()) packages else packages.filterNot { it.id in pinnedIds }
+    }
     val listState = rememberLazyListState()
     // The first page is still on its way: show a spinner, never a premature "No notifications".
-    val isInitialLoading = packages.isEmpty() && (isRefreshing || isLoadingMore)
+    val isInitialLoading = packages.isEmpty() && pinned.isEmpty() && (isRefreshing || isLoadingMore)
 
     LaunchedEffect(packages, listState, canLoadMore, isLoadingMore) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
@@ -499,7 +560,7 @@ fun HistoryScreenContent(
 
     PullToRefreshBox(isRefreshing = isRefreshing, onRefresh = onRefresh, modifier = modifier) {
         LazyColumn(state = listState, contentPadding = ScreenListContentPadding) {
-            if (packages.isEmpty()) {
+            if (packages.isEmpty() && pinned.isEmpty()) {
                 item(key = "history-state") {
                     // fillParentMaxSize centers the state in the viewport (fillMaxSize is
                     // unbounded inside a lazy list) while keeping pull-to-refresh working.
@@ -513,6 +574,12 @@ fun HistoryScreenContent(
                                 icon = Icons.Default.Search,
                                 actionLabel = stringResource(R.string.content_description_clear_search),
                                 onAction = onClearSearch
+                            )
+                            showArchived -> EmptyState(
+                                title = stringResource(R.string.history_empty_archived),
+                                description = stringResource(R.string.history_empty_archived_hint),
+                                modifier = Modifier.fillParentMaxSize(),
+                                icon = Icons.Outlined.Archive
                             )
                             hasActiveFilters -> EmptyState(
                                 title = stringResource(R.string.history_empty_filters),
@@ -530,6 +597,48 @@ fun HistoryScreenContent(
                     }
                 }
             } else {
+                val row: @Composable LazyItemScope.(NotificationModel, Shape) -> Unit = { item, shape ->
+                    SwipeableHistoryRow(
+                        modifier = Modifier.animateItem(),
+                        shape = shape,
+                        spacing = GroupRowGap,
+                        onSwipeDelete = onSwipeDelete?.let { { it(item) } },
+                        onSwipeDetails = onSwipeDetails?.let { { it(item) } }
+                    ) {
+                        NotificationHistoryCard(
+                            notification = item,
+                            searchQuery = searchQuery,
+                            onClick = { onItemClick(item) },
+                            onLongClick = { onItemLongClick(item) },
+                            selected = item.id in selectedIds,
+                            shape = shape,
+                            // The swipe box around the card owns the outer padding.
+                            spacing = 0.dp,
+                            horizontalPadding = 0.dp
+                        )
+                    }
+                }
+                // Pinned messages first, as one block under their own header.
+                if (pinned.isNotEmpty()) {
+                    item(key = "pinned-header", contentType = "day-header") {
+                        SectionHeader(
+                            text = stringResource(R.string.history_section_pinned),
+                            first = true,
+                            modifier = Modifier
+                                .animateItem()
+                                .padding(
+                                    start = Dimens.ScreenHorizontal,
+                                    end = Dimens.ScreenHorizontal,
+                                    top = 4.dp,
+                                    bottom = 6.dp
+                                )
+                        )
+                    }
+                    itemsIndexed(pinned, key = { _, item -> item.id }, contentType = { _, _ -> "row" }) { index, item ->
+                        row(item, groupedShape(index, pinned.size))
+                    }
+                    item(key = "pinned-gap") { Spacer(Modifier.height(10.dp)) }
+                }
                 dayGroupedItems(
                     items = packages,
                     key = { it.id },
@@ -541,18 +650,7 @@ fun HistoryScreenContent(
                     slot = { slot ->
                         NativeAdCard(nativeAds[slot], Modifier.animateItem())
                     }
-                ) { item, shape ->
-                    NotificationHistoryCard(
-                        modifier = Modifier.animateItem(),
-                        notification = item,
-                        searchQuery = searchQuery,
-                        onClick = { onItemClick(item) },
-                        onLongClick = { onItemLongClick(item) },
-                        selected = item.id in selectedIds,
-                        shape = shape,
-                        spacing = GroupRowGap
-                    )
-                }
+                ) { item, shape -> row(item, shape) }
                 if (isLoadingMore) {
                     item {
                         Box(
@@ -608,7 +706,11 @@ private fun HistoryFilterBar(
     onAppSelected: (String?) -> Unit,
     onDateSelected: (HistoryDateFilter) -> Unit,
     onCustomDateRequested: () -> Unit,
-    onClearFilters: () -> Unit
+    onClearFilters: () -> Unit,
+    /** The "Archived" chip; null hides it. */
+    onArchivedToggled: (() -> Unit)? = null,
+    /** Tapping the app or date chip leaves the Archived view at once. */
+    onLeaveArchived: () -> Unit = {}
 ) {
     var showAppMenu by remember { mutableStateOf(false) }
     var showDateMenu by remember { mutableStateOf(false) }
@@ -630,7 +732,10 @@ private fun HistoryFilterBar(
                 label = appLabel,
                 selected = filters.packageName != null,
                 leadingIcon = Icons.Outlined.Apps,
-                onClick = { showAppMenu = true }
+                onClick = {
+                    onLeaveArchived()
+                    showAppMenu = true
+                }
             )
             DropdownMenu(
                 expanded = showAppMenu,
@@ -669,7 +774,10 @@ private fun HistoryFilterBar(
                 label = filters.dateFilter.displayName(),
                 selected = filters.dateFilter != HistoryDateFilter.AllTime,
                 leadingIcon = Icons.Outlined.DateRange,
-                onClick = { showDateMenu = true }
+                onClick = {
+                    onLeaveArchived()
+                    showDateMenu = true
+                }
             )
             DropdownMenu(
                 expanded = showDateMenu,
@@ -694,6 +802,16 @@ private fun HistoryFilterBar(
                     )
                 }
             }
+        }
+
+        // A view switch, not a filter: it never brings up "Clear filters" and leaves the app chip alone.
+        if (onArchivedToggled != null) {
+            ChoicePill(
+                label = stringResource(R.string.history_filter_archived),
+                selected = filters.showArchived,
+                leadingIcon = if (filters.showArchived) Icons.Filled.Archive else Icons.Outlined.Archive,
+                onClick = onArchivedToggled
+            )
         }
 
         AnimatedVisibility(
@@ -942,6 +1060,80 @@ private fun AppIconTile(packageName: String) {
         contentAlignment = Alignment.Center
     ) {
         HistoryAppIcon(packageName, size = 28.dp)
+    }
+}
+
+/**
+ * A History row with two swipes: right reveals Delete, left reveals Details. Neither removes the
+ * row by itself; it springs back and the callback asks (delete) or shows (details).
+ */
+@Composable
+private fun SwipeableHistoryRow(
+    shape: Shape,
+    spacing: Dp,
+    onSwipeDelete: (() -> Unit)?,
+    onSwipeDetails: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val state = rememberSwipeToDismissBoxState()
+    val scope = rememberCoroutineScope()
+    SwipeToDismissBox(
+        state = state,
+        modifier = modifier
+            .padding(horizontal = Dimens.ScreenHorizontal, vertical = spacing / 2)
+            .clip(shape),
+        enableDismissFromStartToEnd = onSwipeDelete != null,
+        enableDismissFromEndToStart = onSwipeDetails != null,
+        gesturesEnabled = onSwipeDelete != null || onSwipeDetails != null,
+        onDismiss = { value ->
+            when (value) {
+                SwipeToDismissBoxValue.StartToEnd -> onSwipeDelete?.invoke()
+                SwipeToDismissBoxValue.EndToStart -> onSwipeDetails?.invoke()
+                SwipeToDismissBoxValue.Settled -> Unit
+            }
+            scope.launch { state.reset() }
+        },
+        backgroundContent = { SwipeBackground(state.dismissDirection) }
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun SwipeBackground(direction: SwipeToDismissBoxValue) {
+    val colors = MaterialTheme.colorScheme
+    val (container, onContainer) = when (direction) {
+        SwipeToDismissBoxValue.StartToEnd -> colors.errorContainer to colors.onErrorContainer
+        SwipeToDismissBoxValue.EndToStart -> colors.primaryContainer to colors.onPrimaryContainer
+        SwipeToDismissBoxValue.Settled -> Color.Transparent to Color.Transparent
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(container)
+            .padding(horizontal = 20.dp),
+        horizontalArrangement = if (direction == SwipeToDismissBoxValue.EndToStart) {
+            Arrangement.End
+        } else {
+            Arrangement.Start
+        },
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (direction == SwipeToDismissBoxValue.Settled) return@Row
+        val isDelete = direction == SwipeToDismissBoxValue.StartToEnd
+        Icon(
+            imageVector = if (isDelete) Icons.Outlined.DeleteOutline else Icons.Outlined.Info,
+            contentDescription = null,
+            tint = onContainer,
+            modifier = Modifier.size(22.dp)
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = stringResource(if (isDelete) R.string.history_swipe_delete else R.string.history_swipe_details),
+            color = onContainer,
+            style = MaterialTheme.typography.labelLarge
+        )
     }
 }
 

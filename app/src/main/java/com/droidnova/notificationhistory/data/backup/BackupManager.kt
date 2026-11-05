@@ -83,6 +83,8 @@ class BackupManager(private val context: Context) {
                 json.name("conversationKey").value(row.conversationKey)
                 json.name("conversationName").value(row.conversationName)
                 row.deletedAt?.let { json.name("deletedAt").value(it) }
+                if (row.isArchived) json.name("isArchived").value(true)
+                if (row.isPinned) json.name("isPinned").value(true)
                 json.endObject()
                 count++
             }
@@ -177,6 +179,8 @@ class BackupManager(private val context: Context) {
         var conversationKey: String? = null
         var conversationName: String? = null
         var deletedAt: Long? = null
+        var isArchived = false
+        var isPinned = false
         beginObject()
         while (hasNext()) {
             val name = nextName()
@@ -195,6 +199,8 @@ class BackupManager(private val context: Context) {
                 "conversationKey" -> conversationKey = nextString()
                 "conversationName" -> conversationName = nextString()
                 "deletedAt" -> deletedAt = nextLong()
+                "isArchived" -> isArchived = nextBoolean()
+                "isPinned" -> isPinned = nextBoolean()
                 else -> skipValue()
             }
         }
@@ -209,7 +215,9 @@ class BackupManager(private val context: Context) {
             conversationTitle = conversationTitle,
             conversationKey = conversationKey,
             conversationName = conversationName,
-            deletedAt = deletedAt
+            deletedAt = deletedAt,
+            isArchived = isArchived,
+            isPinned = isPinned
         )
     }
 

@@ -57,7 +57,11 @@ import com.droidnova.notificationhistory.service.ListenerWatchdog
 import com.droidnova.notificationhistory.utils.Analytics
 import com.droidnova.notificationhistory.utils.about_utils.IntentUtil
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import com.droidnova.notificationhistory.presentation.components.AutoReconnectSheet
 
+/** How long saving must stay stopped on Home before the Auto-reconnect offer shows. */
+private const val AUTO_RECONNECT_OFFER_DELAY_MS = 8_000L
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -139,12 +143,48 @@ fun HomeScreen(
         }
     }
 
+    // Auto-reconnect is opt-in. When saving has stopped and it is still off, Home offers it: a
+    // row under the status card, and once every few days a popup that explains it simply.
+    var autoReconnectOn by remember { mutableStateOf(ListenerWatchdog.isEnabled(context)) }
+    var showAutoReconnectSheet by remember { mutableStateOf(false) }
+    val captureStopped = hasPermission && state.userToggleTracking && !listenerConnected
+    var captureStoppedConfirmed by remember { mutableStateOf(false) }
+    LaunchedEffect(captureStopped) {
+        captureStoppedConfirmed = false
+        if (captureStopped) {
+            // Opening the app reconnects on its own most of the time; only offer the switch
+            // if saving is still stopped after that has had its chance.
+            delay(AUTO_RECONNECT_OFFER_DELAY_MS)
+            captureStoppedConfirmed = true
+        }
+    }
+    val offerAutoReconnect = captureStoppedConfirmed && !autoReconnectOn
+    LaunchedEffect(offerAutoReconnect) {
+        if (offerAutoReconnect && ListenerWatchdog.canShowPrompt(context)) {
+            ListenerWatchdog.markPromptShown(context)
+            showAutoReconnectSheet = true
+        }
+    }
+    fun turnOnAutoReconnect(source: String) {
+        autoReconnectOn = true
+        showAutoReconnectSheet = false
+        ListenerWatchdog.setEnabled(context, true, source)
+        // Reconnect now too, rather than waiting for the first background check.
+        val action = ListenerReconnector.ensureConnected(context, userInitiated = true)
+        ListenerWatchdog.followUp(context, action)
+        coroutineScope.launch {
+            snackbarHostState.showSnackbar(context.getString(R.string.auto_reconnect_turned_on))
+        }
+    }
+
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 viewmodel.onResume()
                 homeViewModel.refresh()
+                // The switch can change in Settings or the setup screen while Home is away.
+                autoReconnectOn = ListenerWatchdog.isEnabled(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -217,7 +257,16 @@ fun HomeScreen(
             onOemAction = { oemStep?.open(context) },
             onOpenSetup = { navController.navigate(Screens.ReliabilitySetup.route) },
             // Already dismissed: the step is back only because capture is down, so no Done.
-            onReliabilityDone = if (oemGuidanceDismissed) null else homeViewModel::dismissOemGuidance
+            onReliabilityDone = if (oemGuidanceDismissed) null else homeViewModel::dismissOemGuidance,
+            showAutoReconnectOffer = offerAutoReconnect,
+            onTurnOnAutoReconnect = { turnOnAutoReconnect(ListenerWatchdog.SOURCE_HOME) }
+        )
+    }
+
+    if (showAutoReconnectSheet && !autoReconnectOn) {
+        AutoReconnectSheet(
+            onTurnOn = { turnOnAutoReconnect(ListenerWatchdog.SOURCE_POPUP) },
+            onLater = { showAutoReconnectSheet = false }
         )
     }
 

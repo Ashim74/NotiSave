@@ -98,6 +98,7 @@ fun AppHistoryScreen(
     val canLoadMore = !appHistoryState.endReached
     var selectedNotification by remember { mutableStateOf<NotificationModel?>(null) }
     val openChatToReply = rememberOpenChatToReply(mainViewModel, navController)
+    val isPremium by mainViewModel.isPremium.collectAsState()
     var showDetailsDialog by remember { mutableStateOf<NotificationModel?>(null) }
     var showDeleteConfirmDialog by remember { mutableStateOf<NotificationModel?>(null) }
     var searchQuery by rememberSaveable(packageName) {
@@ -376,12 +377,18 @@ fun AppHistoryScreen(
                 selectedNotification = null
             },
             onDismiss = { selectedNotification = null },
+            onToggleArchive = {
+                mainViewModel.setArchived(notification, !notification.isArchived)
+                selectedNotification = null
+            },
+            isArchived = notification.isArchived,
             onReply = notification.conversationKey?.let { key ->
                 {
                     selectedNotification = null
                     openChatToReply(key)
                 }
-            }
+            },
+            replyLocked = !isPremium
         )
     }
 }

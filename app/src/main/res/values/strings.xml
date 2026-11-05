@@ -135,6 +135,18 @@ Find “Notification History” → Turn ON access.
     <string name="reliability_setup_open">Set up</string>
     <string name="settings_background_activity">Background activity</string>
     <string name="settings_background_activity_value">Keep the app awake — tap to open</string>
+    <string name="home_auto_reconnect_offer">Saving stopped. Turn on Auto-reconnect</string>
+    <string name="auto_reconnect_turn_on">Turn on</string>
+    <string name="auto_reconnect_turned_on">Auto-reconnect is on</string>
+    <string name="auto_reconnect_sheet_title">New notifications aren\'t being saved</string>
+    <string name="auto_reconnect_sheet_message">Your phone closed %1$s in the background, so new notifications weren\'t saved to your history.\n\nTurn on Auto-reconnect and %1$s will check every 15 minutes and start saving again on its own. You can turn it off any time in Settings.</string>
+    <string name="auto_reconnect_sheet_later">Not now</string>
+    <string name="settings_background_recovery_card_title">Notifications not saving?</string>
+    <string name="settings_background_recovery_card_off">Turn on auto-reconnect. The app checks every 15 minutes and starts saving again on its own.</string>
+    <string name="settings_background_recovery_card_on">Auto-reconnect is on. The app checks every 15 minutes and starts saving again on its own.</string>
+    <string name="reliability_setup_recovery_title">Auto-reconnect</string>
+    <string name="reliability_setup_recovery_desc">If saving keeps stopping, the app checks every 15 minutes and reconnects on its own</string>
+    <string name="reliability_setup_recovery_action">Turn on</string>
     <string name="billing_unavailable">Billing is not available right now.</string>
     <string name="purchase_unavailable">Unable to start purchase from this screen.</string>
     <string name="settings_tracking_section">Tracking</string>
@@ -291,6 +303,8 @@ Find “Notification History” → Turn ON access.
     <string name="conversation_reply_you">You</string>
     <string name="conversation_reply_hint">Reply</string>
     <string name="conversation_reply_unavailable">Reply here once a new message arrives</string>
+    <string name="conversation_reply_premium">Reply from here with Premium</string>
+    <string name="premium_feature_badge">Premium feature</string>
     <string name="conversation_reply_send">Send reply</string>
     <string name="conversation_reply_failed">Couldn\'t send. Open the app to reply.</string>
 
@@ -331,6 +345,9 @@ Find “Notification History” → Turn ON access.
     <string name="insights_empty">No notifications in this range.</string>
     <string name="insights_error">Insights could not be loaded.</string>
     <string name="insights_retry">Retry</string>
+    <string name="insights_locked_title">Unlock full insights</string>
+    <string name="insights_locked_description">See 30-day and all-time trends and top apps with Premium.</string>
+    <string name="insights_locked_button">Unlock Premium</string>
 
     <!-- History multi-select -->
     <string name="content_description_selected">Selected</string>
@@ -416,6 +433,16 @@ Find “Notification History” → Turn ON access.
     <string name="lock_feature_fingerprint">Fingerprint</string>
     <string name="lock_feature_recovery">Recovery</string>
     <string name="hist_action_reply">Reply</string>
+    <string name="hist_action_archive">Archive</string>
+    <string name="hist_action_unarchive">Unarchive</string>
+    <string name="hist_action_pin">Pin</string>
+    <string name="hist_action_unpin">Unpin</string>
+    <string name="history_section_pinned">Pinned</string>
+    <string name="history_filter_archived">Archived</string>
+    <string name="history_empty_archived">No archived notifications</string>
+    <string name="history_empty_archived_hint">Tap a notification and choose Archive to keep it here, out of your main list.</string>
+    <string name="history_swipe_delete">Delete</string>
+    <string name="history_swipe_details">Details</string>
     <!-- One-time notice before the first in-app reply. -->
     <string name="reply_notice_title">New: reply from here</string>
     <string name="reply_notice_message">This is a new feature and may not work with every app. Give it a try, then open the chat app to check that your reply was sent.</string>
@@ -472,6 +499,16 @@ Find “Notification History” → Turn ON access.
     <string name="settings_alerts_section">Smart alerts</string>
     <string name="settings_deleted_alerts">Deleted message alerts</string>
     <string name="settings_keyword_alerts">Keyword alerts</string>
+    <string name="settings_daily_reminder">Daily reminder</string>
+    <string name="settings_reminder_time">Reminder time</string>
+    <string name="reminder_time_save">Save</string>
+    <string name="daily_reminder_channel_name">Daily reminder</string>
+    <string name="daily_reminder_channel_description">One reminder a day, at the time you choose, on days you haven\'t opened the app</string>
+    <string name="daily_reminder_title">Missed anything today?</string>
+    <plurals name="daily_reminder_text">
+        <item quantity="one">%1$d notification was saved today. Tap to see it.</item>
+        <item quantity="other">%1$d notifications were saved today. Tap to see them.</item>
+    </plurals>
     <string name="settings_hidden_apps">Hidden apps</string>
     <string name="settings_backup_section">Backup &amp; export</string>
     <string name="settings_backup">Back up</string>
