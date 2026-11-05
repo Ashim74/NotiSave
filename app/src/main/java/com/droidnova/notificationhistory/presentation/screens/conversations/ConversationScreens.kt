@@ -469,7 +469,8 @@ fun ConversationDetailScreen(
     showDetailsDialog?.let { notification ->
         NotificationDetailsDialog(
             notification = notification,
-            onDismiss = { showDetailsDialog = null }
+            onDismiss = { showDetailsDialog = null },
+            mainViewModel = mainViewModel
         )
     }
 
@@ -610,7 +611,11 @@ private fun TimelineMessage(
                 color = if (isOutgoing) MaterialTheme.colorScheme.onPrimaryContainer else Color.Unspecified
             )
             Text(
-                text = time,
+                text = if (notification.editedAtEpoch != null) {
+                    stringResource(R.string.message_edited_time, time)
+                } else {
+                    time
+                },
                 modifier = Modifier.align(Alignment.End),
                 style = MaterialTheme.typography.labelSmall,
                 color = if (isOutgoing) {

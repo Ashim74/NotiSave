@@ -420,7 +420,8 @@ fun HistoryScreen(
     showDetailsDialog?.let { notification ->
         NotificationDetailsDialog(
             notification = notification,
-            onDismiss = { showDetailsDialog = null }
+            onDismiss = { showDetailsDialog = null },
+            mainViewModel = mainViewmodel
         )
     }
 

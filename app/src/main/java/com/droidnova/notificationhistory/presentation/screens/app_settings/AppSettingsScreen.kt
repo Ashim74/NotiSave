@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.WorkspacePremium
@@ -46,9 +45,7 @@ import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.BrightnessAuto
 import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.PermMedia
-import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Feedback
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LightMode
@@ -85,7 +82,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -163,7 +159,6 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
     var dailyReminder by remember { mutableStateOf(DailyReminder.isEnabled(context)) }
     var reminderTime by remember { mutableStateOf(DailyReminder.reminderTime(context)) }
     var showReminderTimePicker by remember { mutableStateOf(false) }
-    var showClearConfirmation by remember { mutableStateOf(false) }
     var showPurchaseSheet by remember { mutableStateOf(false) }
     val consentManager = remember { AdsConsentManager.getInstance(context) }
     val privacyOptionsRequired by consentManager.privacyOptionsRequired.collectAsState()
@@ -446,20 +441,7 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                             if (isPremium) mainViewModel.setSaveMediaEnabled(!saveMediaEnabled) else onRemoveAds()
                         }
                     )
-                    SettingRow(
-                        icon = Icons.Outlined.DeleteOutline,
-                        accent = AccentColors.Rose,
-                        title = stringResource(R.string.trash_title),
-                        onClick = { navController.navigate(Screens.Trash.route) }
-                    )
-                    SettingRow(
-                        icon = Icons.Outlined.DeleteSweep,
-                        accent = MaterialTheme.colorScheme.error,
-                        title = stringResource(R.string.settings_clear_history),
-                        titleColor = MaterialTheme.colorScheme.error,
-                        showChevron = false,
-                        onClick = { showClearConfirmation = true }
-                    )
+                    // Trash and clearing history live on Home and in History, not here.
                 }
             }
 
@@ -592,35 +574,6 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
         )
     }
 
-    if (showClearConfirmation) {
-        AlertDialog(
-            onDismissRequest = { showClearConfirmation = false },
-            icon = {
-                IconBadge(
-                    Icons.Default.Delete,
-                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
-                    contentColor = MaterialTheme.colorScheme.error,
-                    size = 52.dp
-                )
-            },
-            title = { Text(stringResource(R.string.clear_history_confirmation_title), textAlign = TextAlign.Center) },
-            text = { Text(stringResource(R.string.clear_history_confirmation)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showClearConfirmation = false
-                        mainViewModel.clearAllHistory()
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                ) { Text(stringResource(R.string.move_to_trash)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showClearConfirmation = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            }
-        )
-    }
     if (showPurchaseSheet && !isPremium) {
         PremiumPurchaseBottomSheet(
             priceLabel = priceLabel,

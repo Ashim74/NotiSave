@@ -27,3 +27,19 @@ data class ConversationChangeSignature(
     /** Photos / voice notes attach to rows that already exist; this makes that a change too. */
     val mediaCount: Int = 0
 )
+
+/** A saved chat message at one time of its thread, compared with a re-post to spot an edit. */
+data class SavedMessageRow(
+    val id: Long,
+    val message: String,
+    val contentFingerprint: String?,
+    val deletedAt: Long?
+)
+
+/** An edited row's current text and its original, to patch lists already on screen. */
+data class EditRow(
+    val id: Long,
+    val message: String,
+    val originalMessage: String?,
+    val editedAt: Long?
+)

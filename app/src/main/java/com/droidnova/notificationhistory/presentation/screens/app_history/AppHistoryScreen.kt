@@ -332,7 +332,8 @@ fun AppHistoryScreen(
     showDetailsDialog?.let { notification ->
         NotificationDetailsDialog(
             notification = notification,
-            onDismiss = { showDetailsDialog = null }
+            onDismiss = { showDetailsDialog = null },
+            mainViewModel = mainViewModel
         )
     }
 

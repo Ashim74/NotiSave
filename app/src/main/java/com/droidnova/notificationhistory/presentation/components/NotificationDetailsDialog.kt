@@ -1,5 +1,20 @@
 package com.droidnova.notificationhistory.presentation.components
 
+import com.droidnova.notificationhistory.presentation.dialogs.PremiumUpsell
+import com.droidnova.notificationhistory.MainViewModel
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -43,7 +58,9 @@ import java.util.regex.Pattern
 @Composable
 fun NotificationDetailsDialog(
     notification: NotificationModel,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** Opens the upgrade sheet if reading an edited message's original is ever made Premium. */
+    mainViewModel: MainViewModel? = null
 ) {
     val context = LocalContext.current
     // Closing a saved notification after reading it is when the app has just helped: a good
@@ -53,6 +70,9 @@ fun NotificationDetailsDialog(
         onDismiss()
         review.onValueMoment()
     }
+
+    val isPremium = mainViewModel?.isPremium?.collectAsState()?.value ?: false
+    var showPremium by remember { mutableStateOf(false) }
 
     val urlPattern = remember {
         Pattern.compile(
@@ -163,12 +183,76 @@ fun NotificationDetailsDialog(
                         )
                     )
                 }
+                val original = notification.originalText
+                if (original != null) {
+                    OriginalMessage(
+                        original = original,
+                        isPremium = isPremium || !EDITED_ORIGINAL_IS_PREMIUM,
+                        onUnlock = { showPremium = true },
+                        modifier = Modifier.padding(top = 10.dp)
+                    )
+                }
             }
         },
         confirmButton = {
             TextButton(onClick = close) { Text(stringResource(R.string.close)) }
         }
     )
+    if (mainViewModel != null) {
+        PremiumUpsell(mainViewModel, visible = showPremium, onDismiss = { showPremium = false })
+    }
+}
+
+/**
+ * What an edited message said first. Premium reads it; free accounts see a locked line that
+ * opens the upgrade, like a deleted message's locked text.
+ */
+@Composable
+private fun OriginalMessage(
+    original: String,
+    isPremium: Boolean,
+    onUnlock: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Dimens.TileCornerRadius))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+            .then(if (isPremium) Modifier else Modifier.clickable(onClick = onUnlock))
+            .padding(14.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = if (isPremium) Icons.Outlined.History else Icons.Filled.Lock,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = stringResource(R.string.message_edited_original),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        Spacer(Modifier.height(4.dp))
+        if (isPremium) {
+            SelectionContainer {
+                Text(
+                    text = original,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            Text(
+                text = stringResource(R.string.message_edited_locked),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
 }
 
 private fun lerp(a: Color, b: Color, t: Float): Color {
@@ -180,3 +264,9 @@ private fun lerp(a: Color, b: Color, t: Float): Color {
         alpha = a.alpha + (b.alpha - a.alpha) * clamped
     )
 }
+
+/**
+ * Whether reading an edited message's original text needs Premium. Free for now; set true to
+ * lock it (the locked line and upgrade sheet are already wired).
+ */
+private const val EDITED_ORIGINAL_IS_PREMIUM = false

@@ -449,6 +449,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 runCatching { patchLoadedMedia() }.onFailure(CrashReporter::record)
             }
         }
+        // A sender's edit rewrites a saved row in place, the same way: patch the text.
+        viewModelScope.launch(Dispatchers.IO) {
+            dao.observeLatestEdit().distinctUntilChanged().drop(1).collectLatest {
+                runCatching { patchLoadedEdits() }.onFailure(CrashReporter::record)
+            }
+        }
         viewModelScope.launch {
             userPrefs.effectiveHiddenApps.collect { hidden ->
                 val sorted = hidden.sorted()
@@ -825,39 +831,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun clearAllHistory() {
-        clearAllHistoryUiState()
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.moveAllActiveToTrash(System.currentTimeMillis())
-        }
-    }
-
-    private fun clearAllHistoryUiState() {
-        historyLoadGeneration++
-        activeHistoryLoadGeneration = null
-        refreshGeneration = null
-        historyCursor = null
-        endReached = true
-        _history.value = emptyList()
-        _pinnedHistory.value = emptyList()
-        _historyLoadState.value = HistoryLoadState(endReached = true)
-        _isHistoryRefreshing.value = false
-        _appSummaries.value = emptyList()
-        conversations.clearAll()
-        appHistoryStates.values.forEach { stateFlow ->
-            val current = stateFlow.value
-            stateFlow.value = current.copy(
-                notifications = emptyList(),
-                isRefreshing = false,
-                isLoadingMore = false,
-                endReached = true,
-                cursorReceivedAt = null,
-                cursorId = null,
-                generation = current.generation + 1
-            )
-        }
-    }
-
     fun updateHistoryRetentionDays(days: Int) {
         val sanitizedDays = days.coerceAtLeast(0)
         if (sanitizedDays == lastRetentionDays) return
@@ -1147,6 +1120,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _pinnedHistory.update { list -> list.map { it.withMedia() } }
         appHistoryStates.values.forEach { state ->
             state.update { it.copy(notifications = it.notifications.map { n -> n.withMedia() }) }
+        }
+    }
+
+    /** Brings the text of edited messages in every loaded list up to date with the database. */
+    private suspend fun patchLoadedEdits() {
+        val loadedIds = buildSet {
+            _history.value.forEach { add(it.id) }
+            _pinnedHistory.value.forEach { add(it.id) }
+            appHistoryStates.values.forEach { state -> state.value.notifications.forEach { add(it.id) } }
+        }
+        if (loadedIds.isEmpty()) return
+        val edits = loadedIds.chunked(MEDIA_PATCH_BATCH_SIZE)
+            .flatMap { dao.getEditsForIds(it) }
+            .associateBy { it.id }
+        if (edits.isEmpty()) return
+        fun NotificationModel.withEdit(): NotificationModel {
+            val row = edits[id] ?: return this
+            return if (row.editedAt == editedAtEpoch && row.message == text) this
+            else copy(text = row.message, originalText = row.originalMessage, editedAtEpoch = row.editedAt)
+        }
+        _history.update { list -> list.map { it.withEdit() } }
+        _pinnedHistory.update { list -> list.map { it.withEdit() } }
+        appHistoryStates.values.forEach { state ->
+            state.update { it.copy(notifications = it.notifications.map { n -> n.withEdit() }) }
         }
     }
 

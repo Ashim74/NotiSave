@@ -11,6 +11,7 @@ import com.droidnova.notificationhistory.data.datastore.UserPreferences
 import com.droidnova.notificationhistory.data.db.AppDatabase
 import com.droidnova.notificationhistory.data.db.NotificationDao
 import com.droidnova.notificationhistory.data.db.NotificationEntity
+import com.droidnova.notificationhistory.data.db.SavedMessageRow
 import com.droidnova.notificationhistory.data.mapper.fetchAppName
 import com.droidnova.notificationhistory.data_shared.SettingState
 import com.droidnova.notificationhistory.utils.CrashReporter
@@ -383,7 +384,12 @@ class NotificationListener : NotificationListenerService() {
                 return@forEach
             }
             if (key != null && messageTime != null) {
-                if (dao.countMessagesAt(key, messageTime) > ordinal) return@forEach
+                val savedAtTime = dao.getMessagesAt(key, messageTime)
+                if (savedAtTime.size > ordinal) {
+                    // Already saved; new text at the same time means the sender edited it.
+                    applyEdit(dao, savedAtTime, ordinal, message, row)
+                    return@forEach
+                }
                 // Deleted for good, yet still unread in the chat app's notification.
                 if (dao.wasMessageDeleted(key, messageTime)) return@forEach
                 // Older than the newest saved row of this thread: captured earlier (rows saved
@@ -422,6 +428,32 @@ class NotificationListener : NotificationListenerService() {
             dao.insertApp(saved)
             outcome.saved += saved
         }
+    }
+
+    /**
+     * WhatsApp shows an edited message by re-posting the thread with that message's time
+     * unchanged and its text replaced; there is no "edited" flag. The row then shows the new
+     * text and keeps the first one in originalMessage.
+     */
+    private suspend fun applyEdit(
+        dao: NotificationDao,
+        savedAtTime: List<SavedMessageRow>,
+        ordinal: Int,
+        message: ExtractedMessage,
+        row: NotificationEntity
+    ) {
+        val fingerprint = message.fingerprint()
+        // Same text as a saved row at this time: a plain re-post, nothing changed.
+        if (savedAtTime.any { it.contentFingerprint == fingerprint }) return
+        val target = savedAtTime[ordinal]
+        // A recovered deleted message keeps the text it was deleted with.
+        if (target.deletedAt != null) return
+        dao.markEdited(
+            id = target.id,
+            message = message.displayText(row.title),
+            contentFingerprint = fingerprint,
+            editedAt = row.receivedAt
+        )
     }
 
     /**

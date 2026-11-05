@@ -247,6 +247,26 @@ class NotificationDaoTest {
     }
 
     @Test
+    fun anEditKeepsTheFirstTextAsTheOriginal() = runBlocking {
+        val id = dao.insertApp(
+            NotificationEntity(
+                packageName = "com.whatsapp", title = "Ali", message = "Edit test",
+                receivedAt = 1000, notificationKey = "thread", contentFingerprint = "fp1", messageTime = 1000
+            )
+        )
+        assertEquals(listOf(id), dao.getMessagesAt("thread", 1000).map { it.id })
+
+        dao.markEdited(id, "Edit test changed", "fp2", editedAt = 2000)
+        dao.markEdited(id, "Edit test changed again", "fp3", editedAt = 3000)
+
+        val edit = dao.getEditsForIds(listOf(id)).single()
+        assertEquals("Edit test changed again", edit.message)
+        assertEquals("Edit test", edit.originalMessage)
+        assertEquals(3000L, edit.editedAt)
+        assertEquals("fp3", dao.getMessagesAt("thread", 1000).single().contentFingerprint)
+    }
+
+    @Test
     fun permanentlyDeletedChatMessagesAreRemembered() = runBlocking {
         val message = NotificationEntity(
             packageName = "com.whatsapp", title = "Ali", message = "Hi",

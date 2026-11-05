@@ -140,7 +140,7 @@ fun SavedMediaScreen(navController: NavController, mainViewModel: MainViewModel)
     }
 
     media?.firstOrNull { it.id == openedId }?.let { opened ->
-        NotificationDetailsDialog(notification = opened, onDismiss = { openedId = null })
+        NotificationDetailsDialog(notification = opened, onDismiss = { openedId = null }, mainViewModel = mainViewModel)
     }
     PremiumUpsell(mainViewModel, visible = showPremium, onDismiss = { showPremium = false })
 }

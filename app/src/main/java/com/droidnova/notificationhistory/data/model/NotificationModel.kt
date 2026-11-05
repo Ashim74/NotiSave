@@ -20,5 +20,8 @@ data class NotificationModel(
     /** Saved photo / voice note file name (resolve with SavedMedia.file); null when none. */
     val mediaPath: String? = null,
     /** "image" or "audio" while [mediaPath] is set. */
-    val mediaType: String? = null
+    val mediaType: String? = null,
+    /** The text before the sender edited it; null when never edited. */
+    val originalText: String? = null,
+    val editedAtEpoch: Long? = null
 )

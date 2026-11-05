@@ -164,9 +164,6 @@ Find “Notification History” → Turn ON access.
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>
     </plurals>
-    <string name="settings_clear_history">Clear all history</string>
-    <string name="clear_history_confirmation">All notifications will be moved to Trash and can be restored later.</string>
-    <string name="clear_history_confirmation_title">Clear all history?</string>
     <string name="settings_battery_optimization">Battery optimization</string>
     <string name="settings_premium_active">Premium active</string>
     <string name="settings_feedback">Feedback and support</string>
@@ -568,6 +565,9 @@ Find “Notification History” → Turn ON access.
     <string name="media_storage_delete">Delete photos</string>
     <string name="media_storage_keep">Keep saving</string>
     <string name="media_storage_deleted">Photos deleted. %1$s freed.</string>
+    <string name="message_edited_time">Edited · %1$s</string>
+    <string name="message_edited_original">Original message</string>
+    <string name="message_edited_locked">Unlock Premium to see what they wrote before editing</string>
     <string name="saved_media_title">Photos &amp; voice notes</string>
     <string name="saved_media_intro">Photos and voice notes people send you on WhatsApp are kept here, even if they delete them later.</string>
     <string name="saved_media_empty_title">No saved photos yet</string>

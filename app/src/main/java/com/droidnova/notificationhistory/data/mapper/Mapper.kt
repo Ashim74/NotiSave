@@ -37,7 +37,9 @@ fun convertEntityToModel(
     isArchived = notificationEntity.isArchived,
     isPinned = notificationEntity.isPinned,
     mediaPath = notificationEntity.mediaPath,
-    mediaType = notificationEntity.mediaType
+    mediaType = notificationEntity.mediaType,
+    originalText = notificationEntity.originalMessage,
+    editedAtEpoch = notificationEntity.editedAt
 )
 
 fun convertConversationRowToModel(

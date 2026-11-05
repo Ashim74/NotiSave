@@ -128,8 +128,14 @@ fun NotificationHistoryCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                    val time = notification.receivedAt.substringAfter(", ")
                     Text(
-                        text = notification.receivedAt.substringAfter(", "),
+                        // "Edited · 1:40 am" when the sender edited it, as chat apps label it.
+                        text = if (notification.editedAtEpoch != null) {
+                            stringResource(R.string.message_edited_time, time)
+                        } else {
+                            time
+                        },
                         modifier = Modifier.padding(start = 8.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

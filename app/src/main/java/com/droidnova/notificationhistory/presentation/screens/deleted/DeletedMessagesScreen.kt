@@ -122,7 +122,7 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
 
     val opened: NotificationModel? = deleted?.firstOrNull { it.id == openedId }
     if (opened != null && isPremium) {
-        NotificationDetailsDialog(notification = opened, onDismiss = { openedId = null })
+        NotificationDetailsDialog(notification = opened, onDismiss = { openedId = null }, mainViewModel = mainViewModel)
     }
     PremiumUpsell(mainViewModel, visible = showPremium, onDismiss = { showPremium = false })
 }

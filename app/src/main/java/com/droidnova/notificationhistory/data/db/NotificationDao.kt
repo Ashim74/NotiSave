@@ -110,6 +110,24 @@ interface NotificationDao {
     @Query("SELECT COUNT(*) FROM apps WHERE notificationKey = :notificationKey AND messageTime = :messageTime")
     suspend fun countMessagesAt(notificationKey: String, messageTime: Long): Int
 
+    /** Saved rows (any state) at this time of the thread, oldest first, to spot an edit. */
+    @Query(
+        "SELECT id, message, contentFingerprint, deletedAt FROM apps " +
+            "WHERE notificationKey = :notificationKey AND messageTime = :messageTime ORDER BY id"
+    )
+    suspend fun getMessagesAt(notificationKey: String, messageTime: Long): List<SavedMessageRow>
+
+    /**
+     * The sender edited this message: show the new text, keep the first one. A second edit
+     * keeps the very first text as the original.
+     */
+    @Query(
+        "UPDATE apps SET originalMessage = COALESCE(originalMessage, message), " +
+            "message = :message, contentFingerprint = :contentFingerprint, editedAt = :editedAt " +
+            "WHERE id = :id"
+    )
+    suspend fun markEdited(id: Long, message: String, contentFingerprint: String, editedAt: Long): Int
+
     /** The user deleted this message for good; a re-post of its thread must not bring it back. */
     @Query("SELECT EXISTS(SELECT 1 FROM deleted_messages WHERE notificationKey = :notificationKey AND messageTime = :messageTime)")
     suspend fun wasMessageDeleted(notificationKey: String, messageTime: Long): Boolean
@@ -237,9 +255,6 @@ interface NotificationDao {
             "WHERE id IN (:notificationIds) AND isTrashed = 0"
     )
     suspend fun moveNotificationsToTrash(notificationIds: List<Long>, trashedAt: Long): Int
-
-    @Query("UPDATE apps SET isTrashed = 1, trashedAt = :trashedAt WHERE isTrashed = 0")
-    suspend fun moveAllActiveToTrash(trashedAt: Long): Int
 
     /** Retention cleanup. Archived and pinned rows are kept: the user chose to keep them. */
     @Query("DELETE FROM apps WHERE isTrashed = 0 AND isArchived = 0 AND isPinned = 0 AND receivedAt < :threshold")
@@ -383,7 +398,8 @@ interface NotificationDao {
         SELECT COUNT(*) AS activeCount,
                COALESCE(MAX(id), 0) AS maxId,
                COALESCE(SUM(id), 0) AS idSum,
-               COUNT(mediaPath) AS mediaCount
+               COUNT(mediaPath) AS mediaCount,
+               COALESCE(MAX(editedAt), 0) AS lastEditedAt
         FROM apps
         WHERE conversationKey IS NOT NULL AND isTrashed = 0
         """
@@ -395,7 +411,8 @@ interface NotificationDao {
         SELECT COUNT(*) AS activeCount,
                COALESCE(MAX(id), 0) AS maxId,
                COALESCE(SUM(id), 0) AS idSum,
-               COUNT(mediaPath) AS mediaCount
+               COUNT(mediaPath) AS mediaCount,
+               COALESCE(MAX(editedAt), 0) AS lastEditedAt
         FROM apps
         WHERE conversationKey = :conversationKey AND isTrashed = 0
         """
@@ -515,6 +532,14 @@ interface NotificationDao {
     /** Current media of these rows (only those that have some). */
     @Query("SELECT id, mediaPath, mediaType FROM apps WHERE id IN (:ids) AND mediaPath IS NOT NULL")
     suspend fun getMediaForIds(ids: List<Long>): List<MediaRow>
+
+    /** Changes whenever a sender edits a saved message, so loaded lists can pick it up. */
+    @Query("SELECT COALESCE(MAX(editedAt), 0) FROM apps")
+    fun observeLatestEdit(): Flow<Long>
+
+    /** Current text and original of these rows (only edited ones). */
+    @Query("SELECT id, message, originalMessage, editedAt FROM apps WHERE id IN (:ids) AND editedAt IS NOT NULL")
+    suspend fun getEditsForIds(ids: List<Long>): List<EditRow>
 
     /** "Delete photos": every message keeps its text, only the saved media goes. */
     @Query("UPDATE apps SET mediaPath = NULL, mediaType = NULL WHERE mediaPath IS NOT NULL")

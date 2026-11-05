@@ -62,5 +62,12 @@ data class NotificationEntity(
      * sender's clock runs ahead), so this is what identifies a message inside its thread.
      * Null for non-chat notifications and rows saved before v7.
      */
-    val messageTime: Long? = null
+    val messageTime: Long? = null,
+    /**
+     * The text this chat message had when first saved, kept when the sender edited it (same
+     * thread and time, new text). Null for messages never edited.
+     */
+    val originalMessage: String? = null,
+    /** When the edit was noticed; null for messages never edited. */
+    val editedAt: Long? = null
 )

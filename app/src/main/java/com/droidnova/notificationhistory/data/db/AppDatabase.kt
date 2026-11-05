@@ -11,7 +11,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 // migrations can be verified with MigrationTestHelper against the real historical schema.
 @Database(
     entities = [NotificationEntity::class, DeletedMessageEntity::class],
-    version = 8,
+    version = 9,
     exportSchema = true
 )
 abstract class AppDatabase: RoomDatabase() {
@@ -26,7 +26,7 @@ abstract class AppDatabase: RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "notification_db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
                     .addCallback(DeletedMessageTrigger)
                     .build()
                     .also { instance = it }
@@ -122,6 +122,13 @@ abstract class AppDatabase: RoomDatabase() {
                         "`deletedAt` INTEGER NOT NULL, " +
                         "PRIMARY KEY(`notificationKey`, `messageTime`))"
                 )
+            }
+        }
+
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `apps` ADD COLUMN `originalMessage` TEXT")
+                db.execSQL("ALTER TABLE `apps` ADD COLUMN `editedAt` INTEGER")
             }
         }
 
