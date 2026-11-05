@@ -64,6 +64,7 @@ import com.droidnova.notificationhistory.presentation.components.IconBadge
 import com.droidnova.notificationhistory.presentation.components.ListRow
 import com.droidnova.notificationhistory.presentation.components.ProBadge
 import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.PermMedia
 import androidx.compose.ui.res.pluralStringResource
 import com.droidnova.notificationhistory.presentation.components.SectionHeader
 import com.droidnova.notificationhistory.presentation.components.appearIn
@@ -105,7 +106,10 @@ internal fun HomeDashboard(
     onReliabilityDone: (() -> Unit)?,
     /** Saving has stopped and Auto-reconnect is off: offer to turn it on, right under status. */
     showAutoReconnectOffer: Boolean = false,
-    onTurnOnAutoReconnect: () -> Unit = {}
+    onTurnOnAutoReconnect: () -> Unit = {},
+    /** Saved photos and voice notes (Premium); the row below "Deleted messages". */
+    savedMediaCount: Int = 0,
+    onSavedMedia: () -> Unit = {}
 ) {
     val side = Modifier.padding(horizontal = Dimens.ScreenHorizontal)
     val noAppsSelected = state.userToggleTracking && state.selectedAppsCount == 0
@@ -201,6 +205,20 @@ internal fun HomeDashboard(
                 leading = { IconBadge(Icons.Outlined.DeleteForever, accent = AccentColors.Purple, size = 38.dp) },
                 trailing = if (isPremium) null else ({ ProBadge() }),
                 onClick = onDeletedMessages
+            )
+        }
+        item(key = "saved-media") {
+            ListRow(
+                modifier = side.padding(top = 8.dp).appearIn(9),
+                title = stringResource(R.string.saved_media_title),
+                value = if (savedMediaCount > 0) {
+                    pluralStringResource(R.plurals.home_saved_media_count, savedMediaCount, savedMediaCount)
+                } else {
+                    stringResource(R.string.home_saved_media_none)
+                },
+                leading = { IconBadge(Icons.Outlined.PermMedia, accent = AccentColors.Teal, size = 38.dp) },
+                trailing = if (isPremium) null else ({ ProBadge() }),
+                onClick = onSavedMedia
             )
         }
 

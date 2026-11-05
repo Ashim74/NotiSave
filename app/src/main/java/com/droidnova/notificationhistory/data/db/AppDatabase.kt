@@ -9,7 +9,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 // Schemas export to app/schemas (see room.schemaLocation in build.gradle.kts) so future
 // migrations can be verified with MigrationTestHelper against the real historical schema.
-@Database(entities = [NotificationEntity::class], version = 6, exportSchema = true)
+@Database(
+    entities = [NotificationEntity::class, DeletedMessageEntity::class],
+    version = 8,
+    exportSchema = true
+)
 abstract class AppDatabase: RoomDatabase() {
     abstract fun notificationDao(): NotificationDao
 
@@ -22,7 +26,8 @@ abstract class AppDatabase: RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "notification_db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+                    .addCallback(DeletedMessageTrigger)
                     .build()
                     .also { instance = it }
             }
@@ -94,6 +99,50 @@ abstract class AppDatabase: RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE `apps` ADD COLUMN `isArchived` INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE `apps` ADD COLUMN `isPinned` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        /**
+         * Adds saved photos / voice notes and each chat message's own time. Existing rows have
+         * neither (NULL) and keep matching by receivedAt as before.
+         */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `apps` ADD COLUMN `mediaPath` TEXT")
+                db.execSQL("ALTER TABLE `apps` ADD COLUMN `mediaType` TEXT")
+                db.execSQL("ALTER TABLE `apps` ADD COLUMN `messageTime` INTEGER")
+            }
+        }
+
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `deleted_messages` (" +
+                        "`notificationKey` TEXT NOT NULL, `messageTime` INTEGER NOT NULL, " +
+                        "`deletedAt` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`notificationKey`, `messageTime`))"
+                )
+            }
+        }
+
+        /**
+         * Remembers every chat message removed from `apps` (Trash emptied, history cleared,
+         * retention) in `deleted_messages`. Room does not create triggers, so this one is
+         * created on every open (IF NOT EXISTS): fresh installs and upgrades both get it.
+         */
+        const val DELETED_MESSAGE_TRIGGER = "apps_remember_deleted_message"
+
+        internal object DeletedMessageTrigger : Callback() {
+            override fun onOpen(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TRIGGER IF NOT EXISTS `$DELETED_MESSAGE_TRIGGER` " +
+                        "AFTER DELETE ON `apps` " +
+                        "WHEN OLD.notificationKey IS NOT NULL AND OLD.messageTime IS NOT NULL " +
+                        "BEGIN INSERT OR REPLACE INTO `deleted_messages` " +
+                        "(notificationKey, messageTime, deletedAt) VALUES " +
+                        "(OLD.notificationKey, OLD.messageTime, " +
+                        "CAST(strftime('%s','now') AS INTEGER) * 1000); END"
+                )
             }
         }
     }

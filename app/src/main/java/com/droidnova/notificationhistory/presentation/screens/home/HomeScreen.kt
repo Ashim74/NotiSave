@@ -41,6 +41,8 @@ import com.droidnova.notificationhistory.MainViewModel
 import com.droidnova.notificationhistory.R
 import com.droidnova.notificationhistory.billing.LocalPremiumBillingManager
 import com.droidnova.notificationhistory.presentation.components.NotificationPermissionBottomSheet
+import com.droidnova.notificationhistory.presentation.components.MediaStorageDialog
+import android.text.format.Formatter
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
 import com.droidnova.notificationhistory.presentation.components.HeaderButton
 import com.droidnova.notificationhistory.presentation.components.oemReliabilityStep
@@ -78,6 +80,7 @@ fun HomeScreen(
     val isPremium by viewmodel.isPremium.collectAsState()
     val showPremiumWelcome by viewmodel.showPremiumWelcome.collectAsState()
     val deletedMessages by viewmodel.deletedMessages.collectAsState()
+    val savedMedia by viewmodel.savedMedia.collectAsState()
     val hasPermission by viewmodel.hasNotificationAccess.collectAsState()
     val listenerConnected by viewmodel.listenerConnected.collectAsState()
     val todaySummary by homeViewModel.todaySummary.collectAsState()
@@ -182,6 +185,7 @@ fun HomeScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 viewmodel.onResume()
+                viewmodel.checkSavedMediaStorage()
                 homeViewModel.refresh()
                 // The switch can change in Settings or the setup screen while Home is away.
                 autoReconnectOn = ListenerWatchdog.isEnabled(context)
@@ -259,7 +263,29 @@ fun HomeScreen(
             // Already dismissed: the step is back only because capture is down, so no Done.
             onReliabilityDone = if (oemGuidanceDismissed) null else homeViewModel::dismissOemGuidance,
             showAutoReconnectOffer = offerAutoReconnect,
-            onTurnOnAutoReconnect = { turnOnAutoReconnect(ListenerWatchdog.SOURCE_HOME) }
+            onTurnOnAutoReconnect = { turnOnAutoReconnect(ListenerWatchdog.SOURCE_HOME) },
+            savedMediaCount = savedMedia?.size ?: 0,
+            onSavedMedia = { navController.navigate(Screens.SavedMedia.route) }
+        )
+    }
+
+    val savedMediaWarning by viewmodel.savedMediaWarning.collectAsState()
+    savedMediaWarning?.let { usedBytes ->
+        MediaStorageDialog(
+            usedBytes = usedBytes,
+            onDelete = {
+                viewmodel.deleteSavedMedia { freed ->
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(
+                            context.getString(
+                                R.string.media_storage_deleted,
+                                Formatter.formatShortFileSize(context, freed)
+                            )
+                        )
+                    }
+                }
+            },
+            onKeepSaving = viewmodel::keepSavingMedia
         )
     }
 

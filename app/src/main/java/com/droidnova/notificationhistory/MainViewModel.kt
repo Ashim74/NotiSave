@@ -34,6 +34,7 @@ import com.droidnova.notificationhistory.presentation.screens.select_app.AppInfo
 import com.droidnova.notificationhistory.service.NotificationListener
 import com.droidnova.notificationhistory.service.ReplyTarget
 import com.droidnova.notificationhistory.service.ReplyTargetStore
+import com.droidnova.notificationhistory.service.SavedMedia
 import com.droidnova.notificationhistory.utils.Analytics
 import com.droidnova.notificationhistory.utils.CrashReporter
 import com.droidnova.notificationhistory.utils.getInstalledApps
@@ -50,6 +51,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -191,6 +194,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             .flowOn(Dispatchers.IO)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** Messages with a saved photo or voice note; the Home row and the gallery screen. */
+    val savedMedia: StateFlow<List<NotificationModel>?> =
+        dao.observeSavedMedia()
+            .map { rows -> rows.map { convertEntityToModel(getApplication(), it) } }
+            .flowOn(Dispatchers.IO)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     val keywordAlerts: StateFlow<Set<String>> =
         userPrefs.keywordAlerts.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
@@ -207,6 +217,53 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setDeletedAlertsEnabled(enabled: Boolean) {
         viewModelScope.launch { userPrefs.setDeletedAlertsEnabled(enabled) }
+    }
+
+    val saveMediaEnabled: StateFlow<Boolean> =
+        userPrefs.saveMediaEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    fun setSaveMediaEnabled(enabled: Boolean) {
+        viewModelScope.launch { userPrefs.setSaveMediaEnabled(enabled) }
+    }
+
+    /** Frees saved photos / voice notes whose rows are gone (Trash emptied, retention, ...). */
+    private suspend fun sweepSavedMedia() = SavedMedia.sweepOrphans(getApplication(), dao)
+
+    private val _savedMediaWarning = MutableStateFlow<Long?>(null)
+
+    /** Bytes used by saved media once they pass the next warning step; null = no popup. */
+    val savedMediaWarning: StateFlow<Long?> = _savedMediaWarning.asStateFlow()
+
+    /** Called when Home shows: one directory listing, so cheap enough on every resume. */
+    fun checkSavedMediaStorage() {
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching {
+                val used = SavedMedia.totalBytes(getApplication())
+                val warnAt = userPrefs.mediaWarnAtBytes.first()
+                _savedMediaWarning.value = used.takeIf { it >= warnAt }
+            }.onFailure(CrashReporter::record)
+        }
+    }
+
+    /** "Delete photos": frees the space, keeps every message, and re-arms the 500 MB popup. */
+    fun deleteSavedMedia(onDone: (freedBytes: Long) -> Unit) {
+        _savedMediaWarning.value = null
+        viewModelScope.launch(Dispatchers.IO) {
+            val freed = runCatching {
+                dao.clearAllMedia()
+                SavedMedia.deleteAll(getApplication()).also {
+                    userPrefs.setMediaWarnAtBytes(SavedMedia.WARN_STEP_BYTES)
+                }
+            }.onFailure(CrashReporter::record).getOrDefault(0L)
+            withContext(Dispatchers.Main) { onDone(freed) }
+        }
+    }
+
+    /** "Keep saving": no popup again until the next 500 MB. */
+    fun keepSavingMedia() {
+        val used = _savedMediaWarning.value ?: return
+        _savedMediaWarning.value = null
+        viewModelScope.launch { userPrefs.setMediaWarnAtBytes(SavedMedia.nextWarnAt(used)) }
     }
 
     /** The user's hidden-app choices (shown in the Hidden apps screen even without Premium). */
@@ -382,6 +439,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 } else if (previous == null && hasLoadedInitialHistory && _history.value.isEmpty()) {
                     resetHistoryAndLoad()
                 }
+            }
+        }
+        // A photo / voice note attaches to its message seconds after the text was saved (and
+        // "Delete photos" clears them all). Neither adds a newer row, so the loaded History and
+        // app lists would keep the old copy; patch just the media fields in place.
+        viewModelScope.launch(Dispatchers.IO) {
+            dao.observeMediaCount().distinctUntilChanged().drop(1).collectLatest {
+                runCatching { patchLoadedMedia() }.onFailure(CrashReporter::record)
             }
         }
         viewModelScope.launch {
@@ -622,6 +687,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val threshold = now - TimeUnit.DAYS.toMillis(sanitizedDays.toLong())
                 dao.deleteActiveNotificationsOlderThan(threshold)
             } else 0
+            sweepSavedMedia()
             withContext(Dispatchers.Main) {
                 resetHistoryAndLoad()
                 if (deletedCount > 0) refreshAllLoadedAppHistories()
@@ -932,6 +998,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _trash.update { current -> current.filterNot { it.id == notification.id } }
         viewModelScope.launch(Dispatchers.IO) {
             dao.permanentlyDeleteNotification(notification.id)
+            // This one row's file can go right away; no need to wait for the sweep's grace.
+            SavedMedia.delete(getApplication(), notification.mediaPath)
         }
     }
 
@@ -951,6 +1019,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _trash.value = emptyList()
         viewModelScope.launch(Dispatchers.IO) {
             dao.emptyTrash()
+            sweepSavedMedia()
         }
     }
 
@@ -1058,6 +1127,29 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Brings the media fields of every loaded list up to date with the database. */
+    private suspend fun patchLoadedMedia() {
+        val loadedIds = buildSet {
+            _history.value.forEach { add(it.id) }
+            _pinnedHistory.value.forEach { add(it.id) }
+            appHistoryStates.values.forEach { state -> state.value.notifications.forEach { add(it.id) } }
+        }
+        if (loadedIds.isEmpty()) return
+        val media = loadedIds.chunked(MEDIA_PATCH_BATCH_SIZE)
+            .flatMap { dao.getMediaForIds(it) }
+            .associateBy { it.id }
+        fun NotificationModel.withMedia(): NotificationModel {
+            val row = media[id]
+            return if (row?.mediaPath == mediaPath && row?.mediaType == mediaType) this
+            else copy(mediaPath = row?.mediaPath, mediaType = row?.mediaType)
+        }
+        _history.update { list -> list.map { it.withMedia() } }
+        _pinnedHistory.update { list -> list.map { it.withMedia() } }
+        appHistoryStates.values.forEach { state ->
+            state.update { it.copy(notifications = it.notifications.map { n -> n.withMedia() }) }
+        }
+    }
+
     private fun removeTrashedNotificationsFromActiveUi(trashedIds: Set<Long>) {
         if (trashedIds.isEmpty()) return
         _history.update { current -> current.filterNot { it.id in trashedIds } }
@@ -1144,6 +1236,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         /** Stays well under SQLite's 999 bound-variable limit. */
         const val TRASH_BATCH_SIZE = 500
+        const val MEDIA_PATCH_BATCH_SIZE = 500
 
         /** Messengers most users want saved; pre-selected during onboarding when installed. */
         val COMMON_MESSAGING_APPS = listOf(

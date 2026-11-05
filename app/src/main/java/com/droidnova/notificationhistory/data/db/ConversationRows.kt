@@ -12,9 +12,18 @@ data class ConversationSummaryRow(
     val messageCount: Int
 )
 
+/** A row's saved photo / voice note, to patch lists already on screen. */
+data class MediaRow(
+    val id: Long,
+    val mediaPath: String,
+    val mediaType: String?
+)
+
 /** Cheap fingerprint of the active conversation rows, used to refresh loaded pages in place. */
 data class ConversationChangeSignature(
     val activeCount: Int,
     val maxId: Long,
-    val idSum: Long
+    val idSum: Long,
+    /** Photos / voice notes attach to rows that already exist; this makes that a change too. */
+    val mediaCount: Int = 0
 )

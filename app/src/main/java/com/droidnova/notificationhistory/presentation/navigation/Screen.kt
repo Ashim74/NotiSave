@@ -19,6 +19,7 @@ sealed class Screens(val route: String) {
    data object AboutScreen : Screens("AboutScreen")
    data object AppLock : Screens("AppLock")
    data object DeletedMessages : Screens("DeletedMessages")
+   data object SavedMedia : Screens("SavedMedia")
    data object KeywordAlerts : Screens("KeywordAlerts")
    data object HiddenApps : Screens("HiddenApps")
    data object ReliabilitySetup : Screens("ReliabilitySetup")

@@ -25,6 +25,7 @@ class NotificationDaoTest {
         val context: Context = ApplicationProvider.getApplicationContext()
         database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
             .allowMainThreadQueries()
+            .addCallback(AppDatabase.Companion.DeletedMessageTrigger)
             .build()
         dao = database.notificationDao()
     }
@@ -211,6 +212,63 @@ class NotificationDaoTest {
     }
 
     @Test
+    fun messagesAreIdentifiedByTheirOwnTimeNotReceivedAt() = runBlocking {
+        // Sender's clock ahead: both rows were clamped to the same post time (1000).
+        val photo = NotificationEntity(
+            packageName = "com.whatsapp", title = "Ali", message = "📷 Photo",
+            receivedAt = 1000, notificationKey = "thread", contentFingerprint = "fp", messageTime = 1500
+        )
+        val photoId = dao.insertApp(photo)
+        val voiceId = dao.insertApp(photo.copy(message = "🎤 Voice", contentFingerprint = "fp2", messageTime = 1600))
+
+        assertEquals(photoId, dao.findMessageMissingMedia("thread", 1500))
+        assertEquals(1, dao.attachMedia(photoId, "a.jpg", "image"))
+        assertEquals(true, dao.hasMediaFor("thread", 1500))
+        assertEquals(false, dao.hasMediaFor("thread", 1600))
+        assertEquals(voiceId, dao.findMessageMissingMedia("thread", 1600))
+        assertEquals(listOf("a.jpg"), dao.allMediaPaths())
+
+        // A second "📷 Photo" in the same thread at another time is a new message...
+        assertEquals(
+            false,
+            dao.hasSameMessageContentBetween("com.whatsapp", "fp", 0, 5000, "thread", messageTime = 1700)
+        )
+        // ...but the same message re-posted, or the same text under another key, is not.
+        assertEquals(
+            true,
+            dao.hasSameMessageContentBetween("com.whatsapp", "fp", 0, 5000, "thread", messageTime = 1500)
+        )
+        assertEquals(
+            true,
+            dao.hasSameMessageContentBetween("com.whatsapp", "fp", 0, 5000, "other", messageTime = 1700)
+        )
+        assertEquals(1, dao.countMessagesAt("thread", 1600))
+        assertEquals(0, dao.countMessagesAt("thread", 1700))
+    }
+
+    @Test
+    fun permanentlyDeletedChatMessagesAreRemembered() = runBlocking {
+        val message = NotificationEntity(
+            packageName = "com.whatsapp", title = "Ali", message = "Hi",
+            receivedAt = 1000, notificationKey = "thread", contentFingerprint = "fp", messageTime = 1000
+        )
+        dao.insertApp(message)
+        dao.insertApp(message.copy(message = "Same second", contentFingerprint = "fp2"))
+        dao.insertApp(message.copy(notificationKey = null, messageTime = null, message = "Plain"))
+        assertEquals(2, dao.countMessagesAt("thread", 1000))
+        assertEquals(false, dao.wasMessageDeleted("thread", 1000))
+
+        dao.deleteAllNotifications()
+
+        assertEquals(0, dao.countMessagesAt("thread", 1000))
+        assertEquals(true, dao.wasMessageDeleted("thread", 1000))
+        assertEquals(false, dao.wasMessageDeleted("thread", 2000))
+        // Old records are let go once the chat app has long dropped the thread.
+        assertEquals(1, dao.forgetDeletedMessagesBefore(Long.MAX_VALUE))
+        assertEquals(false, dao.wasMessageDeleted("thread", 1000))
+    }
+
+    @Test
     fun deletedMessageIsFoundByKeyAndTimeAndMarkedOnce() = runBlocking {
         dao.insertApp(
             NotificationEntity(
@@ -218,10 +276,11 @@ class NotificationDaoTest {
                 receivedAt = 500, notificationKey = "thread"
             )
         )
-        val original = checkNotNull(dao.findStandingMessage("thread", 500))
+        // A row from before v7 (no message time) is still found by receivedAt.
+        val original = checkNotNull(dao.findStandingMessage("thread", messageTime = -1, receivedAt = 500))
         assertEquals(1, dao.markDeleted(original.id, deletedAt = 900))
         // A second re-post of the same deletion finds nothing left to mark.
-        assertEquals(null, dao.findStandingMessage("thread", 500))
+        assertEquals(null, dao.findStandingMessage("thread", messageTime = -1, receivedAt = 500))
         assertEquals(0, dao.markDeleted(original.id, deletedAt = 950))
 
         val deleted = dao.observeDeleted().first()

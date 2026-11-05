@@ -51,5 +51,16 @@ data class NotificationEntity(
     /** Archived by the user: hidden from the History list (shown under Archived) and kept past retention. */
     @ColumnInfo(defaultValue = "0") val isArchived: Boolean = false,
     /** Pinned by the user: shown at the top of History and kept past retention. */
-    @ColumnInfo(defaultValue = "0") val isPinned: Boolean = false
+    @ColumnInfo(defaultValue = "0") val isPinned: Boolean = false,
+    /** File name of a saved photo / voice note under files/media (see SavedMedia); Premium only. */
+    val mediaPath: String? = null,
+    /** "image" or "audio" (MediaKind.storedValue) while [mediaPath] is set. */
+    val mediaType: String? = null,
+    /**
+     * The chat message's own time as the app reports it (MessagingStyle), unchanged across
+     * re-posts. [receivedAt] can differ from it (it is clamped to the post time when the
+     * sender's clock runs ahead), so this is what identifies a message inside its thread.
+     * Null for non-chat notifications and rows saved before v7.
+     */
+    val messageTime: Long? = null
 )

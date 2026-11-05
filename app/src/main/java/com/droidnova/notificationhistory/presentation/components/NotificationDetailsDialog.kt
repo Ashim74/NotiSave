@@ -138,21 +138,31 @@ fun NotificationDetailsDialog(
             }
         },
         text = {
-            // SelectionContainer makes text copyable (long-press to select/copy)
-            SelectionContainer {
-                Text(
-                    text = annotatedText,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(Dimens.TileCornerRadius))
-                        .background(tintedCardColor())
-                        .heightIn(min = 64.dp, max = 360.dp)
-                        .verticalScroll(rememberScrollState())
-                        .padding(14.dp),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+            Column {
+                // Saved photo / voice note (Premium), above the text it came with.
+                MessageMedia(
+                    notification,
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(bottom = 10.dp),
+                    live = true
                 )
+                // SelectionContainer makes text copyable (long-press to select/copy)
+                SelectionContainer {
+                    Text(
+                        text = annotatedText,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(Dimens.TileCornerRadius))
+                            .background(tintedCardColor())
+                            .heightIn(min = 64.dp, max = 360.dp)
+                            .verticalScroll(rememberScrollState())
+                            .padding(14.dp),
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    )
+                }
             }
         },
         confirmButton = {

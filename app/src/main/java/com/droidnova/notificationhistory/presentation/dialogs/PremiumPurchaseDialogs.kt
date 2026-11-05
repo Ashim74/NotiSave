@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.outlined.AllInclusive
+import androidx.compose.material.icons.outlined.PermMedia
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.DeleteForever
@@ -263,6 +264,7 @@ private class Benefit(val icon: ImageVector, @StringRes val label: Int, val acce
 @Composable
 private fun premiumBenefits(): List<Benefit> = listOf(
     Benefit(Icons.Outlined.DeleteForever, R.string.premium_sheet_benefit_deleted, AccentColors.Purple),
+    Benefit(Icons.Outlined.PermMedia, R.string.premium_sheet_benefit_media, AccentColors.Blue),
     Benefit(Icons.Outlined.AllInclusive, R.string.premium_sheet_benefit_forever, AccentColors.Teal),
     Benefit(Icons.Outlined.CloudUpload, R.string.premium_sheet_benefit_backup, AccentColors.Blue),
     Benefit(Icons.Outlined.Sell, R.string.premium_sheet_benefit_keywords, AccentColors.Amber),

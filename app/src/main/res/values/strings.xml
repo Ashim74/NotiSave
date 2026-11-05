@@ -560,6 +560,25 @@ Find “Notification History” → Turn ON access.
 
     <!-- Premium sheet benefits -->
     <string name="premium_sheet_benefit_deleted">Read deleted messages</string>
+    <string name="premium_sheet_benefit_media">Save photos &amp; voice notes</string>
+    <string name="settings_save_media">Save photos &amp; voice notes</string>
+    <string name="media_photo_description">Saved photo</string>
+    <string name="media_play_voice_note">Play voice note</string>
+    <string name="media_pause_voice_note">Pause voice note</string>
+    <string name="media_storage_title">Photos are using %1$s</string>
+    <string name="media_storage_message">Saved photos and voice notes are taking up space on your phone. Delete them to free space? Your messages will stay.</string>
+    <string name="media_storage_delete">Delete photos</string>
+    <string name="media_storage_keep">Keep saving</string>
+    <string name="media_storage_deleted">Photos deleted. %1$s freed.</string>
+    <string name="saved_media_title">Photos &amp; voice notes</string>
+    <string name="saved_media_intro">Photos and voice notes people send you on WhatsApp are kept here, even if they delete them later.</string>
+    <string name="saved_media_empty_title">No saved photos yet</string>
+    <string name="saved_media_locked">Unlock Premium to keep the photos and voice notes people send you</string>
+    <string name="home_saved_media_none">Keep photos people send</string>
+    <plurals name="home_saved_media_count">
+        <item quantity="one">%d saved</item>
+        <item quantity="other">%d saved</item>
+    </plurals>
     <string name="premium_sheet_benefit_forever">Keep history forever</string>
     <string name="premium_sheet_benefit_backup">Backup &amp; export</string>
     <string name="premium_sheet_benefit_keywords">Keyword alerts</string>

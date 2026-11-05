@@ -2,6 +2,7 @@ package com.droidnova.notificationhistory.service
 
 import android.app.Notification
 import android.app.Person
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 
@@ -10,7 +11,13 @@ internal data class StyleMessage(
     val text: CharSequence?,
     /** Null for messages the user sent (apps leave the sender empty for "me"). */
     val sender: CharSequence?,
-    val timestamp: Long
+    val timestamp: Long,
+    /**
+     * Attached media (MessagingStyle's `setData`): WhatsApp puts photos and voice notes here as
+     * a content URI the listener may read only until the notification is next updated.
+     */
+    val dataUri: Uri? = null,
+    val dataMimeType: String? = null
 )
 
 /**
@@ -34,8 +41,19 @@ private fun Bundle.toStyleMessage(): StyleMessage? = runCatching {
     StyleMessage(
         text = getCharSequence(KEY_TEXT),
         sender = platformPersonName() ?: compatPersonName() ?: getCharSequence(KEY_SENDER),
-        timestamp = getLong(KEY_TIMESTAMP)
+        timestamp = getLong(KEY_TIMESTAMP),
+        dataUri = dataUri(),
+        dataMimeType = getString(KEY_DATA_MIME_TYPE)
     )
+}.getOrNull()
+
+private fun Bundle.dataUri(): Uri? = runCatching {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        getParcelable(KEY_DATA_URI, Uri::class.java)
+    } else {
+        @Suppress("DEPRECATION")
+        getParcelable(KEY_DATA_URI) as? Uri
+    }
 }.getOrNull()
 
 private fun Bundle.platformPersonName(): CharSequence? {
@@ -58,3 +76,5 @@ private const val KEY_SENDER = "sender"
 private const val KEY_SENDER_PERSON = "sender_person"
 private const val KEY_COMPAT_PERSON = "person"
 private const val KEY_COMPAT_PERSON_NAME = "name"
+private const val KEY_DATA_URI = "uri"
+private const val KEY_DATA_MIME_TYPE = "type"

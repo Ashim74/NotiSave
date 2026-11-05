@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import com.droidnova.notificationhistory.presentation.components.CountPill
+import com.droidnova.notificationhistory.presentation.components.MessageMedia
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
 import com.droidnova.notificationhistory.presentation.components.appearIn
 import com.droidnova.notificationhistory.presentation.components.pressScale
@@ -602,6 +603,7 @@ private fun TimelineMessage(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+            MessageMedia(notification, Modifier.padding(top = 2.dp, bottom = 4.dp))
             Text(
                 text = notification.text.ifBlank { notification.title },
                 style = MaterialTheme.typography.bodyMedium,

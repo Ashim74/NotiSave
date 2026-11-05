@@ -55,6 +55,27 @@ internal object NotificationContentExtractor {
         }
     }.getOrDefault(emptyList())
 
+    /**
+     * Photos and voice notes attached to the thread's messages, keyed by message time. Uses the
+     * same sender rule as [extractMessages], so media is only collected for messages that get
+     * saved as rows (never the user's own sent photos).
+     */
+    fun extractMedia(notification: Notification): List<ExtractedMedia> = runCatching {
+        val messages = readMessagingStyleMessages(notification.extras)
+        val hasAnySender = messages.any { it.sender != null }
+        messages.mapNotNull { message ->
+            if (hasAnySender && message.sender == null) return@mapNotNull null
+            val uri = message.dataUri ?: return@mapNotNull null
+            val kind = MediaKind.fromMimeType(message.dataMimeType) ?: return@mapNotNull null
+            ExtractedMedia(
+                timestamp = message.timestamp,
+                uri = uri,
+                mimeType = message.dataMimeType.orEmpty(),
+                kind = kind
+            )
+        }
+    }.getOrDefault(emptyList())
+
     private fun extractMessagingStyleMessages(notification: Notification): List<CharSequence?> =
         readMessagingStyleMessages(notification.extras).map { it.text }
 

@@ -31,6 +31,9 @@ object DataStoreKeys {
     // Premium features
     val KEYWORD_ALERTS = stringSetPreferencesKey("keyword_alerts")
     val DELETED_ALERTS = booleanPreferencesKey("deleted_message_alerts")
+    val SAVE_MEDIA = booleanPreferencesKey("save_media")
+    /** Saved-media size (bytes) at which the "photos are using X" popup shows next. */
+    val MEDIA_WARN_AT_BYTES = longPreferencesKey("media_warn_at_bytes")
     val HIDDEN_APPS = stringSetPreferencesKey("hidden_apps")
 
     // In-app review timing (see ReviewPolicy)

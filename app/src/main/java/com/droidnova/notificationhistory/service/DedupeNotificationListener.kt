@@ -14,7 +14,9 @@ import com.droidnova.notificationhistory.data.db.NotificationEntity
 import com.droidnova.notificationhistory.data.mapper.fetchAppName
 import com.droidnova.notificationhistory.data_shared.SettingState
 import com.droidnova.notificationhistory.utils.CrashReporter
+import java.util.Collections
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -71,6 +73,25 @@ class NotificationListener : NotificationListenerService() {
     @Volatile private var blockWords: Map<String, Set<String>> = emptyMap()
     @Volatile private var keywordAlerts: Set<String> = emptySet()
     @Volatile private var deletedAlertsEnabled: Boolean = true
+    @Volatile private var saveMediaEnabled: Boolean = true
+
+    /** "key|receivedAt" slots whose media is being copied right now (rapid re-posts race). */
+    private val mediaInFlight: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    /** Posts in a row whose media found no saved message yet, per slot (see captureMedia). */
+    private val mediaMisses = ConcurrentHashMap<String, Int>()
+
+    /**
+     * Slots already handled: media attached, or no saved row to attach it to after several
+     * posts (a message the dedupe skipped). Re-posts repeat every attachment of the thread, so
+     * without this each new message would copy every earlier photo again. Bounded; oldest drop.
+     */
+    private val mediaSettled: MutableSet<String> = Collections.newSetFromMap(
+        Collections.synchronizedMap(object : LinkedHashMap<String, Boolean>() {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>?) =
+                size > MEDIA_SETTLED_CAPACITY
+        })
+    )
 
     override fun onCreate() {
         super.onCreate()
@@ -84,6 +105,7 @@ class NotificationListener : NotificationListenerService() {
                 historyRetentionDays = state.historyRetentionDays.coerceAtLeast(0)
                 titleFilters = prefs.allTitleFilters.first()
                 isPremium = prefs.isPremium.first()
+                saveMediaEnabled = prefs.saveMediaEnabled.first()
                 blockWords = prefs.allBlockWords.first()
                 // Older builds captured their own keyword alerts in a loop; drop those rows.
                 AppDatabase.getInstance(applicationContext).notificationDao()
@@ -118,6 +140,7 @@ class NotificationListener : NotificationListenerService() {
         serviceScope.launch { prefs.allBlockWords.collect { blockWords = it } }
         serviceScope.launch { prefs.keywordAlerts.collect { keywordAlerts = it } }
         serviceScope.launch { prefs.deletedAlertsEnabled.collect { deletedAlertsEnabled = it } }
+        serviceScope.launch { prefs.saveMediaEnabled.collect { saveMediaEnabled = it } }
     }
 
     override fun onListenerConnected() {
@@ -192,6 +215,9 @@ class NotificationListener : NotificationListenerService() {
         // Our own alerts must never be captured or matched (see shouldCaptureNotification).
         if (packageName == applicationContext.packageName) return
 
+        // Debug-only feasibility probe (no-op stub in release).
+        NotificationProbe.posted(applicationContext, sbn)
+
         // Before any filter or dedupe: even a duplicate re-post carries a fresh reply intent.
         rememberReplyTarget(sbn)
 
@@ -235,17 +261,43 @@ class NotificationListener : NotificationListenerService() {
                 containsBlockedWord(content.title, content.message, blockWords[packageName].orEmpty())
             ) return@launch
 
-            if (!cache.allowAndReserve(notificationKey, content.normalizedForDedupe())) {
+            // Before the dedupe below: a photo's link often arrives only in a later re-post
+            // whose text is unchanged, which the dedupe would drop. Its own job, so the copy
+            // starts at once (the link stops working on the app's next update).
+            if (isPremium && saveMediaEnabled) {
+                val media = NotificationContentExtractor.extractMedia(notification)
+                if (media.isNotEmpty()) captureMedia(notificationKey, media)
+            }
+
+            val messages = NotificationContentExtractor.extractMessages(notification)
+            // The combined text merges identical lines, so a second "📷 Photo" (or "ok") would
+            // look like an unchanged re-post and be dropped. For chat threads, each message's
+            // own time is part of what counts as a change; a true re-post keeps the same times.
+            val dedupeIdentity = if (messages.isEmpty()) {
+                content.normalizedForDedupe()
+            } else {
+                content.normalizedForDedupe() + "\u0001" +
+                    messages.joinToString("\u0002") { "${it.timestamp}|${it.fingerprint()}" }
+            }
+            if (!cache.allowAndReserve(notificationKey, dedupeIdentity)) {
                 return@launch
             }
 
             val contentFingerprint = content.contentFingerprint()
-            val verdict = activeContent.onPosted(notificationKey, contentFingerprint)
+            val verdict = activeContent.onPosted(
+                notificationKey,
+                if (messages.isEmpty()) contentFingerprint else sha256(dedupeIdentity)
+            )
             if (verdict == ActiveContentTracker.Verdict.Unchanged) return@launch
 
             // A summary repeats what its children already say; save the children only.
             // Apps often post the summary a moment before its children, so let them land.
             if (isGroupSummary(notification)) {
+                // A chat summary ("5 messages from 2 chats") lists lines of its chats with no
+                // times. WhatsApp sometimes updates only the summary and re-posts the chat
+                // later; that chat notification brings each message with its time, so a
+                // summary would only add a block of repeated lines.
+                if (notification.category == Notification.CATEGORY_MESSAGE) return@launch
                 delay(SUMMARY_SETTLE_MS)
                 if (hasActiveGroupChildren(sbn)) return@launch
             }
@@ -266,7 +318,6 @@ class NotificationListener : NotificationListenerService() {
                 conversationKey = conversation?.key,
                 conversationName = conversation?.displayName
             )
-            val messages = NotificationContentExtractor.extractMessages(notification)
 
             try {
                 val dao = AppDatabase.getInstance(applicationContext).notificationDao()
@@ -280,7 +331,8 @@ class NotificationListener : NotificationListenerService() {
                             // Only a fresh change of this very notification counts: after a
                             // restart (Unknown) the newest row may not be the one that went.
                             if (verdict == ActiveContentTracker.Verdict.Changed) {
-                                recoverDeleted(dao, row, timestamp = null)?.let(outcome.recovered::add)
+                                recoverDeleted(dao, row, messageTime = null, receivedAt = null)
+                                    ?.let(outcome.recovered::add)
                             }
                         }
                         else -> saveNotification(dao, row, verdict, outcome)
@@ -310,32 +362,62 @@ class NotificationListener : NotificationListenerService() {
         val latestSaved = row.notificationKey?.let {
             dao.latestReceivedAtForKey(it, since = row.receivedAt - KEY_DEDUPE_WINDOW_MS)
         }
+        val sameTimeSeen = HashMap<Long, Int>()
         messages.forEach { message ->
             // Message times come from the sender's clock; never place a message in the future.
             val receivedAt = message.timestamp
                 .takeIf { it > 0 && it <= row.receivedAt }
                 ?: row.receivedAt
+            // The message's own time identifies it in the thread on every re-post; receivedAt
+            // does not when the sender's clock runs ahead (it is then this post's time).
+            val messageTime = message.timestamp.takeIf { it > 0 }
+            val key = row.notificationKey
+            // Its place among this post's messages sent in the same second (saved rows share
+            // that time, so it tells a second message from a re-post of the first).
+            val ordinal = messageTime?.let { sameTimeSeen.merge(it, 1, Int::plus)!! - 1 } ?: 0
             // A deleted message keeps its place (and time) in the re-posted thread with its text
             // swapped for "This message was deleted": flag the saved original, save nothing.
             if (isDeletedPlaceholder(message.text)) {
-                recoverDeleted(dao, row, timestamp = receivedAt)?.let(outcome.recovered::add)
+                recoverDeleted(dao, row, messageTime = messageTime, receivedAt = receivedAt)
+                    ?.let(outcome.recovered::add)
                 return@forEach
             }
-            // Anything at or before the newest saved row of this thread was already captured.
-            if (latestSaved != null && receivedAt <= latestSaved) return@forEach
+            if (key != null && messageTime != null) {
+                if (dao.countMessagesAt(key, messageTime) > ordinal) return@forEach
+                // Deleted for good, yet still unread in the chat app's notification.
+                if (dao.wasMessageDeleted(key, messageTime)) return@forEach
+                // Older than the newest saved row of this thread: captured earlier (rows saved
+                // before message times were stored have none). The same time is decided above.
+                if (latestSaved != null && receivedAt < latestSaved) return@forEach
+            } else if (latestSaved != null && receivedAt <= latestSaved) {
+                // Anything at or before the newest saved row of this thread was already captured.
+                return@forEach
+            }
             if (isOwnReplyEcho(dao, row.conversationKey, message.text, receivedAt)) return@forEach
             val fingerprint = message.fingerprint()
-            if (dao.hasSameContentBetween(
+            val duplicate = if (key != null && messageTime != null) {
+                dao.hasSameMessageContentBetween(
+                    packageName = row.packageName,
+                    contentFingerprint = fingerprint,
+                    from = receivedAt - CONTENT_DEDUPE_WINDOW_MS,
+                    to = receivedAt + CONTENT_DEDUPE_WINDOW_MS,
+                    notificationKey = key,
+                    messageTime = messageTime
+                )
+            } else {
+                dao.hasSameContentBetween(
                     packageName = row.packageName,
                     contentFingerprint = fingerprint,
                     from = receivedAt - CONTENT_DEDUPE_WINDOW_MS,
                     to = receivedAt + CONTENT_DEDUPE_WINDOW_MS
                 )
-            ) return@forEach
+            }
+            if (duplicate) return@forEach
             val saved = row.copy(
                 message = message.displayText(row.title),
                 receivedAt = receivedAt,
-                contentFingerprint = fingerprint
+                contentFingerprint = fingerprint,
+                messageTime = messageTime
             )
             dao.insertApp(saved)
             outcome.saved += saved
@@ -343,23 +425,82 @@ class NotificationListener : NotificationListenerService() {
     }
 
     /**
-     * Flags the saved message a sender deleted and returns it. With a [timestamp] (chat threads)
-     * only that exact message qualifies; without one, the notification's newest saved row does.
+     * Flags the saved message a sender deleted and returns it. With a [receivedAt] (chat
+     * threads) only that exact message qualifies, found by its [messageTime] (older rows by
+     * [receivedAt]); without one, the notification's newest saved row does.
      */
     private suspend fun recoverDeleted(
         dao: NotificationDao,
         row: NotificationEntity,
-        timestamp: Long?
+        messageTime: Long?,
+        receivedAt: Long?
     ): NotificationEntity? {
         val key = row.notificationKey ?: return null
         val now = System.currentTimeMillis()
-        val target = if (timestamp != null) {
-            dao.findStandingMessage(key, timestamp)
+        val target = if (receivedAt != null) {
+            // -1 never matches a real time, so rows are then found by receivedAt only.
+            dao.findStandingMessage(key, messageTime = messageTime ?: -1L, receivedAt = receivedAt)
         } else {
             dao.recentStandingForKey(key, since = now - KEY_DEDUPE_WINDOW_MS, limit = 1).firstOrNull()
         } ?: return null
         if (isDeletedPlaceholder(target.message)) return null
         return if (dao.markDeleted(target.id, now) > 0) target else null
+    }
+
+    /**
+     * Copies each new photo / voice note of a chat post and attaches it to its saved message
+     * (same thread key and message time). The row may not exist yet when this runs, since the
+     * text is saved by the same post's main job, so attaching retries for a few seconds.
+     *
+     * Matching uses the message's own time, never receivedAt: when the sender's clock runs
+     * ahead, receivedAt is the post time, which a newer message of the same post shares.
+     */
+    private fun captureMedia(notificationKey: String, media: List<ExtractedMedia>) {
+        media.forEach { item ->
+            val messageTime = item.timestamp.takeIf { it > 0 } ?: return@forEach
+            val slot = "$notificationKey|$messageTime"
+            if (slot in mediaSettled || !mediaInFlight.add(slot)) return@forEach
+            serviceScope.launch {
+                try {
+                    val dao = AppDatabase.getInstance(applicationContext).notificationDao()
+                    if (dao.hasMediaFor(notificationKey, messageTime)) {
+                        mediaSettled += slot
+                        return@launch
+                    }
+                    // Null when access already lapsed; the next re-post brings a fresh link.
+                    val name = SavedMedia.copy(applicationContext, item) ?: return@launch
+                    var attached = false
+                    for (attempt in 0 until MEDIA_ATTACH_ATTEMPTS) {
+                        if (attempt > 0) delay(MEDIA_ATTACH_RETRY_MS)
+                        attached = persistMutex.withLock {
+                            val id = dao.findMessageMissingMedia(notificationKey, messageTime)
+                            id != null && dao.attachMedia(id, name, item.kind.storedValue) > 0
+                        }
+                        if (attached) break
+                    }
+                    if (attached) {
+                        mediaSettled += slot
+                        mediaMisses.remove(slot)
+                    } else {
+                        SavedMedia.delete(applicationContext, name)
+                        // Its row may still come with a later post; each brings a fresh link.
+                        // Give up after a few posts: a message the dedupe never saves must not
+                        // be copied again on every update of the thread.
+                        val misses = (mediaMisses[slot] ?: 0) + 1
+                        if (misses >= MEDIA_MAX_MISSED_POSTS) {
+                            mediaSettled += slot
+                            mediaMisses.remove(slot)
+                        } else {
+                            mediaMisses[slot] = misses
+                        }
+                    }
+                } catch (t: Throwable) {
+                    CrashReporter.record(t)
+                } finally {
+                    mediaInFlight -= slot
+                }
+            }
+        }
     }
 
     /** Premium alerts for what this post saved or recovered. */
@@ -437,6 +578,7 @@ class NotificationListener : NotificationListenerService() {
     )
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        NotificationProbe.removed(sbn)
         sbn.key?.let(activeContent::onRemoved)
         sbn.key?.let(ReplyTargetStore::forgetNotification)
     }
@@ -481,6 +623,9 @@ class NotificationListener : NotificationListenerService() {
         dao.deleteTrashedBefore(
             now - TimeUnit.DAYS.toMillis(SettingState.TRASH_RETENTION_DAYS.toLong())
         )
+        dao.forgetDeletedMessagesBefore(now - DELETED_MESSAGE_MEMORY_MS)
+        // Files of the rows just removed (and of any cleared in the app meanwhile).
+        SavedMedia.sweepOrphans(applicationContext, dao, now)
     }
 
     companion object {
@@ -504,11 +649,19 @@ class NotificationListener : NotificationListenerService() {
 
         private val KEY_DEDUPE_WINDOW_MS = TimeUnit.HOURS.toMillis(24)
         private val CONTENT_DEDUPE_WINDOW_MS = TimeUnit.MINUTES.toMillis(5)
+        /** How long a deleted chat message is kept from coming back with its unread thread. */
+        private val DELETED_MESSAGE_MEMORY_MS = TimeUnit.DAYS.toMillis(30)
         private val OWN_REPLY_ECHO_WINDOW_MS = TimeUnit.MINUTES.toMillis(2)
         private val SUMMARY_SETTLE_MS = TimeUnit.SECONDS.toMillis(2)
         private val RETENTION_CLEANUP_INTERVAL_MS = TimeUnit.HOURS.toMillis(6)
         private val DISCONNECT_ALERT_DELAY_MS = TimeUnit.SECONDS.toMillis(45)
         private val WATCHDOG_CHECK_DELAY_MS = TimeUnit.SECONDS.toMillis(30)
+
+        /** Covers the main job's summary settle (2 s) plus a margin. */
+        private const val MEDIA_ATTACH_ATTEMPTS = 4
+        private const val MEDIA_ATTACH_RETRY_MS = 1_500L
+        private const val MEDIA_SETTLED_CAPACITY = 512
+        private const val MEDIA_MAX_MISSED_POSTS = 3
     }
 }
 

@@ -74,6 +74,51 @@ interface NotificationDao {
     ): Boolean
 
     /**
+     * [hasSameContentBetween] for one chat message: a row of the same thread with a different
+     * message time is a different message that happens to say the same ("ok", or two
+     * "📷 Photo"s), so it does not count. Rows without a message time count as before.
+     */
+    @Query(
+        """
+        SELECT EXISTS(
+            SELECT 1 FROM apps
+            WHERE packageName = :packageName
+              AND contentFingerprint = :contentFingerprint
+              AND receivedAt BETWEEN :from AND :to
+              AND NOT (
+                  notificationKey = :notificationKey
+                  AND messageTime IS NOT NULL
+                  AND messageTime != :messageTime
+              )
+            LIMIT 1
+        )
+        """
+    )
+    suspend fun hasSameMessageContentBetween(
+        packageName: String,
+        contentFingerprint: String,
+        from: Long,
+        to: Long,
+        notificationKey: String,
+        messageTime: Long
+    ): Boolean
+
+    /**
+     * Saved rows (any state) at this time of the thread. Two messages sent in the same second
+     * share a time, so the caller compares this with how many the re-posted thread has.
+     */
+    @Query("SELECT COUNT(*) FROM apps WHERE notificationKey = :notificationKey AND messageTime = :messageTime")
+    suspend fun countMessagesAt(notificationKey: String, messageTime: Long): Int
+
+    /** The user deleted this message for good; a re-post of its thread must not bring it back. */
+    @Query("SELECT EXISTS(SELECT 1 FROM deleted_messages WHERE notificationKey = :notificationKey AND messageTime = :messageTime)")
+    suspend fun wasMessageDeleted(notificationKey: String, messageTime: Long): Boolean
+
+    /** Chat apps drop a thread from their notification once it is read; old records can go. */
+    @Query("DELETE FROM deleted_messages WHERE deletedAt < :threshold")
+    suspend fun forgetDeletedMessagesBefore(threshold: Long): Int
+
+    /**
      * A reply sent from the conversation screen (saved without a key) with this text. Chat apps
      * echo a sent reply back in their re-posted thread; that echo must not be saved twice.
      */
@@ -337,7 +382,8 @@ interface NotificationDao {
         """
         SELECT COUNT(*) AS activeCount,
                COALESCE(MAX(id), 0) AS maxId,
-               COALESCE(SUM(id), 0) AS idSum
+               COALESCE(SUM(id), 0) AS idSum,
+               COUNT(mediaPath) AS mediaCount
         FROM apps
         WHERE conversationKey IS NOT NULL AND isTrashed = 0
         """
@@ -348,7 +394,8 @@ interface NotificationDao {
         """
         SELECT COUNT(*) AS activeCount,
                COALESCE(MAX(id), 0) AS maxId,
-               COALESCE(SUM(id), 0) AS idSum
+               COALESCE(SUM(id), 0) AS idSum,
+               COUNT(mediaPath) AS mediaCount
         FROM apps
         WHERE conversationKey = :conversationKey AND isTrashed = 0
         """
@@ -393,17 +440,25 @@ interface NotificationDao {
 
     // ---- Deleted-message recovery ----
 
-    /** The saved message a chat app re-rendered as "deleted": same thread key and timestamp. */
+    /**
+     * The saved message a chat app re-rendered as "deleted": same thread key and message time.
+     * Rows from before v7 have no message time and match by [receivedAt] as they always did.
+     */
     @Query(
         """
         SELECT * FROM apps
-        WHERE notificationKey = :notificationKey AND receivedAt = :receivedAt
+        WHERE notificationKey = :notificationKey
+          AND (messageTime = :messageTime OR (messageTime IS NULL AND receivedAt = :receivedAt))
           AND deletedAt IS NULL AND isTrashed = 0
         ORDER BY id DESC
         LIMIT 1
         """
     )
-    suspend fun findStandingMessage(notificationKey: String, receivedAt: Long): NotificationEntity?
+    suspend fun findStandingMessage(
+        notificationKey: String,
+        messageTime: Long,
+        receivedAt: Long
+    ): NotificationEntity?
 
     /** Newest still-standing rows of one notification, for deletions without a timestamp. */
     @Query(
@@ -420,8 +475,61 @@ interface NotificationDao {
     @Query("UPDATE apps SET deletedAt = :deletedAt WHERE id = :id AND deletedAt IS NULL")
     suspend fun markDeleted(id: Long, deletedAt: Long): Int
 
+    // ---- Saved photos / voice notes ----
+
+    /** True when the message at this thread position already has its media saved. */
+    @Query(
+        """
+        SELECT EXISTS(
+            SELECT 1 FROM apps
+            WHERE notificationKey = :notificationKey AND messageTime = :messageTime
+              AND mediaPath IS NOT NULL
+        )
+        """
+    )
+    suspend fun hasMediaFor(notificationKey: String, messageTime: Long): Boolean
+
+    /**
+     * The saved message a chat attachment belongs to: same thread key and message time, no
+     * media yet. Matched by the message's own time, never receivedAt, which may be a post time
+     * shared with a newer message. Deleted messages qualify: that is when the photo matters most.
+     */
+    @Query(
+        """
+        SELECT id FROM apps
+        WHERE notificationKey = :notificationKey AND messageTime = :messageTime
+          AND mediaPath IS NULL AND isTrashed = 0
+        ORDER BY id DESC
+        LIMIT 1
+        """
+    )
+    suspend fun findMessageMissingMedia(notificationKey: String, messageTime: Long): Long?
+
+    @Query("UPDATE apps SET mediaPath = :mediaPath, mediaType = :mediaType WHERE id = :id AND mediaPath IS NULL")
+    suspend fun attachMedia(id: Long, mediaPath: String, mediaType: String): Int
+
+    /** Changes whenever media is attached or cleared, so loaded lists can pick it up. */
+    @Query("SELECT COUNT(mediaPath) FROM apps")
+    fun observeMediaCount(): Flow<Int>
+
+    /** Current media of these rows (only those that have some). */
+    @Query("SELECT id, mediaPath, mediaType FROM apps WHERE id IN (:ids) AND mediaPath IS NOT NULL")
+    suspend fun getMediaForIds(ids: List<Long>): List<MediaRow>
+
+    /** "Delete photos": every message keeps its text, only the saved media goes. */
+    @Query("UPDATE apps SET mediaPath = NULL, mediaType = NULL WHERE mediaPath IS NOT NULL")
+    suspend fun clearAllMedia(): Int
+
+    /** Every file name still referenced, so the sweep can delete the rest. */
+    @Query("SELECT mediaPath FROM apps WHERE mediaPath IS NOT NULL")
+    suspend fun allMediaPaths(): List<String>
+
     @Query("SELECT * FROM apps WHERE deletedAt IS NOT NULL AND isTrashed = 0 ORDER BY deletedAt DESC, id DESC")
     fun observeDeleted(): Flow<List<NotificationEntity>>
+
+    /** Saved photos and voice notes (Premium), newest first, for the gallery. */
+    @Query("SELECT * FROM apps WHERE mediaPath IS NOT NULL AND isTrashed = 0 ORDER BY receivedAt DESC, id DESC")
+    fun observeSavedMedia(): Flow<List<NotificationEntity>>
 
     // ---- Backup / export ----
 

@@ -16,5 +16,9 @@ data class NotificationModel(
     /** The chat this message belongs to; null for non-messaging notifications. */
     val conversationKey: String? = null,
     val isArchived: Boolean = false,
-    val isPinned: Boolean = false
+    val isPinned: Boolean = false,
+    /** Saved photo / voice note file name (resolve with SavedMedia.file); null when none. */
+    val mediaPath: String? = null,
+    /** "image" or "audio" while [mediaPath] is set. */
+    val mediaType: String? = null
 )

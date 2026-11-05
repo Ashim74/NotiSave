@@ -87,6 +87,7 @@ import com.droidnova.notificationhistory.ads.rememberShowAds
 import com.droidnova.notificationhistory.presentation.screens.about.AboutScreen
 import com.droidnova.notificationhistory.presentation.screens.alerts.KeywordAlertsScreen
 import com.droidnova.notificationhistory.presentation.screens.deleted.DeletedMessagesScreen
+import com.droidnova.notificationhistory.presentation.screens.media.SavedMediaScreen
 import com.droidnova.notificationhistory.presentation.screens.hidden.HiddenAppsScreen
 import com.droidnova.notificationhistory.presentation.screens.app_history.AppHistoryScreen
 import com.droidnova.notificationhistory.presentation.screens.app_settings.AppSettingsScreen
@@ -276,6 +277,9 @@ private fun MainShell(mainViewModel: MainViewModel, launchAction: LaunchAction) 
                 }
                 composable(Screens.DeletedMessages.route) {
                     DeletedMessagesScreen(navController, mainViewModel)
+                }
+                composable(Screens.SavedMedia.route) {
+                    SavedMediaScreen(navController, mainViewModel)
                 }
                 composable(Screens.KeywordAlerts.route) {
                     KeywordAlertsScreen(navController, mainViewModel)

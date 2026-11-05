@@ -9,6 +9,9 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.ALLOWED_APPS_KEY
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.BLOCK_PREFIX
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.DELETED_ALERTS
+import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.SAVE_MEDIA
+import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.MEDIA_WARN_AT_BYTES
+import com.droidnova.notificationhistory.service.SavedMedia
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.FILTERS_PREFIX
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.HIDDEN_APPS
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.KEYWORD_ALERTS
@@ -192,6 +195,21 @@ class UserPreferences(private val context: Context) {
 
     suspend fun setDeletedAlertsEnabled(enabled: Boolean) {
         context.dataStore.edit { it[DELETED_ALERTS] = enabled }
+    }
+
+    /** Premium: keep copies of chat photos and voice notes. On by default once Premium. */
+    val saveMediaEnabled: Flow<Boolean> = context.dataStore.data.map { it[SAVE_MEDIA] ?: true }
+
+    suspend fun setSaveMediaEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[SAVE_MEDIA] = enabled }
+    }
+
+    /** Where the storage popup shows next; starts at [SavedMedia.WARN_STEP_BYTES] (500 MB). */
+    val mediaWarnAtBytes: Flow<Long> =
+        context.dataStore.data.map { it[MEDIA_WARN_AT_BYTES] ?: SavedMedia.WARN_STEP_BYTES }
+
+    suspend fun setMediaWarnAtBytes(bytes: Long) {
+        context.dataStore.edit { it[MEDIA_WARN_AT_BYTES] = bytes }
     }
 
     /** Apps the user chose to hide, whether or not Premium is active. */
