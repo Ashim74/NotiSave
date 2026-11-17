@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.droidnova.notificationhistory.presentation.components.pressScale
+import com.droidnova.notificationhistory.presentation.dialogs.PremiumUpsell
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -197,6 +198,8 @@ private fun MainShell(mainViewModel: MainViewModel, launchAction: LaunchAction) 
 
     // Shortcut / alert intents are honored once per process, after the graph exists.
     var launchHandled by rememberSaveable { mutableStateOf(false) }
+    // The widget's "Unlock Premium" opens the Premium sheet over Home.
+    var showLaunchPremium by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(launchAction) {
         if (launchHandled) return@LaunchedEffect
         launchHandled = true
@@ -208,9 +211,11 @@ private fun MainShell(mainViewModel: MainViewModel, launchAction: LaunchAction) 
                 navController.navigateToTab(Screens.History.route)
             }
             LaunchAction.OpenDeleted -> navController.navigate(Screens.DeletedMessages.route)
+            LaunchAction.OpenPremium -> showLaunchPremium = true
             LaunchAction.Reconnect, LaunchAction.None -> Unit
         }
     }
+    PremiumUpsell(mainViewModel, visible = showLaunchPremium, onDismiss = { showLaunchPremium = false })
 
     Column(
         // The NavigationBar pads itself for the gesture bar; without it the column must.

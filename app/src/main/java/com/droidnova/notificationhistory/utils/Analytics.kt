@@ -13,6 +13,8 @@ object Analytics {
     const val HOME_OPEN = "home_open"
     const val HISTORY_OPEN = "history_open"
     const val HISTORY_ARCHIVED_OPEN = "history_archived_open"
+    const val HISTORY_TIME_FILTER = "history_time_filter"
+    const val WIDGET_ADDED = "widget_added"
     const val NOTIFICATION_ARCHIVED = "notification_archived"
     const val NOTIFICATION_UNARCHIVED = "notification_unarchived"
     const val NOTIFICATION_PINNED = "notification_pinned"

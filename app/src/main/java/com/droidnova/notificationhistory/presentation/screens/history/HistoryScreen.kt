@@ -1,6 +1,8 @@
 package com.droidnova.notificationhistory.presentation.screens.history
 
 import android.app.DatePickerDialog
+import android.app.TimePickerDialog
+import android.text.format.DateFormat
 import android.os.Bundle
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -38,6 +40,7 @@ import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
@@ -120,6 +123,8 @@ import com.droidnova.notificationhistory.R
 import com.droidnova.notificationhistory.data.model.NotificationModel
 import com.droidnova.notificationhistory.data.model.HistoryDateFilter
 import com.droidnova.notificationhistory.data.model.HistoryFilterState
+import com.droidnova.notificationhistory.data.model.TimeOfDayRange
+import com.droidnova.notificationhistory.presentation.dialogs.PremiumUpsell
 import com.droidnova.notificationhistory.presentation.components.DeleteConfirmationDialog
 import com.droidnova.notificationhistory.presentation.components.EmptyState
 import com.droidnova.notificationhistory.presentation.components.GroupRowGap
@@ -145,6 +150,7 @@ import com.droidnova.notificationhistory.utils.Analytics
 import com.droidnova.notificationhistory.utils.about_utils.IntentUtil
 import com.droidnova.notificationhistory.utils.toReadableShareText
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -178,6 +184,8 @@ fun HistoryScreen(
     val nativeAds = rememberNativeAds(enabled = rememberShowAds(isPremium))
     var showMenu by remember { mutableStateOf(false) }
     var showCustomDateRange by remember { mutableStateOf(false) }
+    var showTimeRange by remember { mutableStateOf(false) }
+    var showPremium by remember { mutableStateOf(false) }
     var view by rememberSaveable { mutableStateOf(HistoryView.All) }
     var selectedNotification by remember { mutableStateOf<NotificationModel?>(null) }
     val openChatToReply = rememberOpenChatToReply(mainViewmodel, navController)
@@ -334,6 +342,8 @@ fun HistoryScreen(
                     onAppSelected = mainViewmodel::setHistoryAppFilter,
                     onDateSelected = { mainViewmodel.setHistoryDateFilter(it) },
                     onCustomDateRequested = { showCustomDateRange = true },
+                    timeLocked = !isPremium,
+                    onTimeRequested = { if (isPremium) showTimeRange = true else showPremium = true },
                     onClearFilters = mainViewmodel::clearHistoryFilters,
                     onLeaveArchived = { mainViewmodel.setHistoryShowArchived(false) },
                     // Archive belongs to single messages, so the chip lives on the All view only.
@@ -416,6 +426,18 @@ fun HistoryScreen(
             }
         )
     }
+
+    if (showTimeRange) {
+        TimeOfDayRangeDialog(
+            initial = historyFilters.timeOfDay,
+            onDismiss = { showTimeRange = false },
+            onApply = { range ->
+                mainViewmodel.setHistoryTimeFilter(range)
+                showTimeRange = false
+            }
+        )
+    }
+    PremiumUpsell(mainViewmodel, visible = showPremium, onDismiss = { showPremium = false })
 
     showDetailsDialog?.let { notification ->
         NotificationDetailsDialog(
@@ -707,6 +729,9 @@ private fun HistoryFilterBar(
     onAppSelected: (String?) -> Unit,
     onDateSelected: (HistoryDateFilter) -> Unit,
     onCustomDateRequested: () -> Unit,
+    /** Premium: the Time chip shows a lock and [onTimeRequested] opens the upsell instead. */
+    timeLocked: Boolean,
+    onTimeRequested: () -> Unit,
     onClearFilters: () -> Unit,
     /** The "Archived" chip; null hides it. */
     onArchivedToggled: (() -> Unit)? = null,
@@ -804,6 +829,17 @@ private fun HistoryFilterBar(
                 }
             }
         }
+
+        ChoicePill(
+            label = filters.timeOfDay?.displayName() ?: stringResource(R.string.time_filter_any),
+            selected = filters.timeOfDay != null,
+            leadingIcon = Icons.Outlined.Schedule,
+            locked = timeLocked,
+            onClick = {
+                onLeaveArchived()
+                onTimeRequested()
+            }
+        )
 
         // A view switch, not a filter: it never brings up "Clear filters" and leaves the app chip alone.
         if (onArchivedToggled != null) {
@@ -990,6 +1026,112 @@ private fun CustomDateRangeDialog(
     )
 }
 
+/**
+ * Premium time-of-day window: two clock pickers. A "to" earlier than "from" is allowed and means
+ * overnight (22:00 – 02:00); only two equal times are refused.
+ */
+@Composable
+private fun TimeOfDayRangeDialog(
+    initial: TimeOfDayRange?,
+    onDismiss: () -> Unit,
+    onApply: (TimeOfDayRange?) -> Unit
+) {
+    val context = LocalContext.current
+    var fromMinute by remember(initial) { mutableStateOf(initial?.startMinute ?: DEFAULT_FROM_MINUTE) }
+    var toMinute by remember(initial) { mutableStateOf(initial?.endMinute ?: DEFAULT_TO_MINUTE) }
+    var showError by remember { mutableStateOf(false) }
+
+    fun showTimePicker(minute: Int, onSelected: (Int) -> Unit) {
+        TimePickerDialog(
+            context,
+            { _, hour, min ->
+                onSelected(hour * 60 + min)
+                showError = false
+            },
+            minute / 60,
+            minute % 60,
+            DateFormat.is24HourFormat(context)
+        ).show()
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { IconBadge(Icons.Outlined.Schedule, containerColor = tintedCardColor(), size = 52.dp) },
+        title = { Text(stringResource(R.string.history_time_range_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(GroupRowGap)) {
+                Text(
+                    text = stringResource(R.string.history_time_range_hint),
+                    modifier = Modifier.padding(bottom = 6.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                ListRow(
+                    title = stringResource(R.string.history_time_from, formatMinuteOfDay(fromMinute)),
+                    shape = groupedShape(0, 2),
+                    leading = { IconBadge(Icons.Outlined.Schedule, accent = AccentColors.Teal, size = 34.dp) },
+                    onClick = { showTimePicker(fromMinute) { fromMinute = it } }
+                )
+                ListRow(
+                    title = stringResource(R.string.history_time_to, formatMinuteOfDay(toMinute)),
+                    shape = groupedShape(1, 2),
+                    leading = { IconBadge(Icons.Outlined.Schedule, accent = AccentColors.Orange, size = 34.dp) },
+                    onClick = { showTimePicker(toMinute) { toMinute = it } }
+                )
+                AnimatedVisibility(visible = showError) {
+                    Text(
+                        text = stringResource(R.string.history_time_range_error),
+                        modifier = Modifier.padding(start = 6.dp, top = 6.dp),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    if (fromMinute == toMinute) {
+                        showError = true
+                    } else {
+                        onApply(TimeOfDayRange(fromMinute, toMinute))
+                    }
+                }
+            ) {
+                Text(stringResource(R.string.btn_apply))
+            }
+        },
+        dismissButton = {
+            Row {
+                if (initial != null) {
+                    TextButton(onClick = { onApply(null) }) { Text(stringResource(R.string.time_filter_any)) }
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            }
+        }
+    )
+}
+
+/** Default window when none is set yet: the afternoon, a typical "when was that?" search. */
+private const val DEFAULT_FROM_MINUTE = 14 * 60
+private const val DEFAULT_TO_MINUTE = 16 * 60
+
+/** "2:00 PM" or "14:00", following the phone's 12/24-hour setting. */
+@Composable
+private fun formatMinuteOfDay(minute: Int): String {
+    val context = LocalContext.current
+    val is24Hour = DateFormat.is24HourFormat(context)
+    val formatter = remember(is24Hour) {
+        DateTimeFormatter.ofPattern(
+            DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), if (is24Hour) "Hm" else "hm")
+        )
+    }
+    return LocalTime.of(minute / 60, minute % 60).format(formatter)
+}
+
+@Composable
+private fun TimeOfDayRange.displayName(): String =
+    stringResource(R.string.time_filter_range, formatMinuteOfDay(startMinute), formatMinuteOfDay(endMinute))
 
 @Composable
 private fun HistoryDateFilter.displayName(): String = stringResource(

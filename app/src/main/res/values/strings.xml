@@ -288,6 +288,22 @@ Find “Notification History” → Turn ON access.
     <string name="date_filter_last_7_days">Last 7 days</string>
     <string name="date_filter_last_30_days">Last 30 days</string>
     <string name="date_filter_custom">Custom range</string>
+    <!-- Premium: home-screen widget -->
+    <string name="widget_title">Recent notifications</string>
+    <string name="widget_description">Your newest saved notifications on the home screen.</string>
+    <string name="widget_premium_message">The home-screen widget is a Premium feature.</string>
+    <string name="widget_premium_action">Unlock Premium</string>
+    <string name="widget_locked_message">Hidden while app lock is on.</string>
+    <string name="widget_open_app">Open app</string>
+    <string name="widget_empty_message">No notifications yet.</string>
+    <!-- Premium: time-of-day filter -->
+    <string name="time_filter_any">Any time</string>
+    <string name="time_filter_range">%1$s – %2$s</string>
+    <string name="history_time_range_title">Time of day</string>
+    <string name="history_time_range_hint">Show only notifications that arrived between these times, on every day of the date filter.</string>
+    <string name="history_time_from">From: %1$s</string>
+    <string name="history_time_to">To: %1$s</string>
+    <string name="history_time_range_error">Pick two different times.</string>
 
     <!-- Conversations -->
     <string name="conversations_empty">No conversations yet.\nNew chat messages will be grouped here.</string>

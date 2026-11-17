@@ -21,6 +21,7 @@ import com.droidnova.notificationhistory.data.mapper.convertEntityToModel
 import com.droidnova.notificationhistory.data.model.HistoryDateFilter
 import com.droidnova.notificationhistory.data.model.HistoryFilterState
 import com.droidnova.notificationhistory.data.model.NotificationModel
+import com.droidnova.notificationhistory.data.model.TimeOfDayRange
 import com.droidnova.notificationhistory.data.model.toDateBounds
 import com.droidnova.notificationhistory.data_shared.SettingState
 import com.droidnova.notificationhistory.data_shared.ThemeColor
@@ -389,7 +390,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val endExclusive: Long = Long.MAX_VALUE,
         val excludedPackages: List<String> = emptyList(),
         /** See [HistoryFilterState.showArchived]. */
-        val showArchived: Boolean = false
+        val showArchived: Boolean = false,
+        /** See [HistoryFilterState.timeOfDay]; [TimeOfDayRange.NONE] = any time. */
+        val timeStartMinute: Int = TimeOfDayRange.NONE,
+        val timeEndMinute: Int = TimeOfDayRange.NONE
     )
 
 
@@ -637,6 +641,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         return true
     }
 
+    /**
+     * Premium: show only what arrived in [range] on the phone's clock, on every day the date
+     * filter allows; null clears it. Without Premium a window is refused (clearing still works).
+     */
+    fun setHistoryTimeFilter(range: TimeOfDayRange?): Boolean {
+        if (range != null && !isPremium.value) return false
+        if (_historyFilters.value.timeOfDay == range) return true
+        _historyFilters.update { it.copy(timeOfDay = range) }
+        resetHistoryAndLoad()
+        if (range != null) Analytics.log(Analytics.HISTORY_TIME_FILTER)
+        return true
+    }
+
     fun clearHistoryFilters() {
         val current = _historyFilters.value
         if (!current.hasActiveFilters) return
@@ -644,7 +661,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             packageName = null,
             dateFilter = HistoryDateFilter.AllTime,
             customStartDate = null,
-            customEndDate = null
+            customEndDate = null,
+            timeOfDay = null
         )
         resetHistoryAndLoad()
     }
@@ -734,7 +752,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     cursorId = null,
                     limit = MAX_LOADED_PINNED,
                     archived = false,
-                    pinned = true
+                    pinned = true,
+                    timeStartMinute = query.timeStartMinute,
+                    timeEndMinute = query.timeEndMinute
                 ).map { convertEntityToModel(getApplication(), it) }
             }.onFailure(CrashReporter::record).getOrDefault(emptyList())
             if (generation == historyLoadGeneration) _pinnedHistory.value = models
@@ -798,7 +818,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     limit = pageSize,
                     archived = query.showArchived,
                     // Pinned rows have their own section above; in Archived nothing is pinned.
-                    pinned = if (query.showArchived) null else false
+                    pinned = if (query.showArchived) null else false,
+                    timeStartMinute = query.timeStartMinute,
+                    timeEndMinute = query.timeEndMinute
                 )
                 val models = entities.map { convertEntityToModel(getApplication(), it) }
                 if (generation != historyLoadGeneration) {
@@ -1200,7 +1222,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             startInclusive = bounds.startInclusive,
             endExclusive = bounds.endExclusive,
             excludedPackages = hiddenPackages,
-            showArchived = showArchived
+            showArchived = showArchived,
+            timeStartMinute = timeOfDay?.startMinute ?: TimeOfDayRange.NONE,
+            timeEndMinute = timeOfDay?.endMinute ?: TimeOfDayRange.NONE
         )
     }
 
@@ -1209,7 +1233,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         searchQuery = searchQuery,
         startInclusive = startInclusive,
         endExclusive = endExclusive,
-        excludedPackages = excludedPackages
+        excludedPackages = excludedPackages,
+        timeStartMinute = timeStartMinute,
+        timeEndMinute = timeEndMinute
     )
 
     private fun HistoryCursor.isNewerThan(other: HistoryCursor): Boolean =

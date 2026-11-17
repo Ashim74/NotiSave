@@ -4,6 +4,9 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.droidnova.notificationhistory.data.model.TimeOfDayRange
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -99,6 +102,33 @@ class NotificationDaoTest {
             cursorReceivedAt = null, cursorId = null, limit = 10, archived = false
         )
         assertEquals(listOf("Hello world"), page.map { it.title })
+    }
+
+    @Test
+    fun historyPageAppliesTimeOfDayWindowOnTheLocalClock() = runBlocking {
+        // SQLite's 'localtime' and ZoneId.systemDefault() both follow the device time zone.
+        val day = LocalDate.of(2026, 3, 10)
+        fun localMillis(hour: Int, minute: Int) =
+            day.atTime(hour, minute).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        insert("com.a", "morning", localMillis(9, 30))
+        insert("com.a", "afternoon", localMillis(15, 0))
+        insert("com.a", "late night", localMillis(23, 30))
+
+        fun page(fromMinute: Int, toMinute: Int) = runBlocking {
+            dao.getHistoryPage(
+                packageName = null, excludedPackages = emptyList(), searchQuery = "",
+                startInclusive = Long.MIN_VALUE, endExclusive = Long.MAX_VALUE,
+                cursorReceivedAt = null, cursorId = null, limit = 10, archived = false,
+                timeStartMinute = fromMinute, timeEndMinute = toMinute
+            ).map { it.title }
+        }
+
+        assertEquals(listOf("afternoon"), page(14 * 60, 16 * 60))
+        // Overnight window wraps past midnight.
+        assertEquals(listOf("late night"), page(22 * 60, 2 * 60))
+        // End is exclusive: 09:00–09:30 leaves out the 09:30 row.
+        assertEquals(emptyList<String>(), page(9 * 60, 9 * 60 + 30))
+        assertEquals(3, page(TimeOfDayRange.NONE, TimeOfDayRange.NONE).size)
     }
 
     @Test

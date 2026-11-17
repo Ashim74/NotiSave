@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.RawQuery
+import com.droidnova.notificationhistory.data.model.TimeOfDayRange
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
 
@@ -176,6 +177,13 @@ interface NotificationDao {
           )
           AND receivedAt >= :startInclusive
           AND receivedAt < :endExclusive
+          AND (
+              :timeStartMinute < 0
+              OR ((strftime('%H', receivedAt / 1000, 'unixepoch', 'localtime') * 60
+                  + strftime('%M', receivedAt / 1000, 'unixepoch', 'localtime'))
+                  - :timeStartMinute + 1440) % 1440
+                  < (:timeEndMinute - :timeStartMinute + 1440) % 1440
+          )
           AND (:archived IS NULL OR isArchived = :archived)
           AND (:pinned IS NULL OR isPinned = :pinned)
           AND (
@@ -200,7 +208,10 @@ interface NotificationDao {
         /** true: only archived rows (Archived chip); false: only unarchived (History list); null: both. */
         archived: Boolean?,
         /** true: only pinned rows (History's Pinned section); false: only unpinned; null: both. */
-        pinned: Boolean? = null
+        pinned: Boolean? = null,
+        /** Time-of-day window in minutes after local midnight ([TimeOfDayRange]); -1 = any time. */
+        timeStartMinute: Int = TimeOfDayRange.NONE,
+        timeEndMinute: Int = TimeOfDayRange.NONE
     ): List<NotificationEntity>
 
     /** Active notifications saved in [startInclusive, endExclusive), e.g. today for the reminder. */
@@ -312,6 +323,13 @@ interface NotificationDao {
                      AND counted.receivedAt >= :startInclusive
                      AND counted.receivedAt < :endExclusive
                      AND (
+                         :timeStartMinute < 0
+                         OR ((strftime('%H', counted.receivedAt / 1000, 'unixepoch', 'localtime') * 60
+                             + strftime('%M', counted.receivedAt / 1000, 'unixepoch', 'localtime'))
+                             - :timeStartMinute + 1440) % 1440
+                             < (:timeEndMinute - :timeStartMinute + 1440) % 1440
+                     )
+                     AND (
                          :searchQuery = ''
                          OR counted.title LIKE '%' || :searchQuery || '%' COLLATE NOCASE
                          OR counted.message LIKE '%' || :searchQuery || '%' COLLATE NOCASE
@@ -326,6 +344,13 @@ interface NotificationDao {
           AND latest.packageName NOT IN (:excludedPackages)
           AND latest.receivedAt >= :startInclusive
           AND latest.receivedAt < :endExclusive
+          AND (
+              :timeStartMinute < 0
+              OR ((strftime('%H', latest.receivedAt / 1000, 'unixepoch', 'localtime') * 60
+                  + strftime('%M', latest.receivedAt / 1000, 'unixepoch', 'localtime'))
+                  - :timeStartMinute + 1440) % 1440
+                  < (:timeEndMinute - :timeStartMinute + 1440) % 1440
+          )
           AND (
               :searchQuery = ''
               OR latest.title LIKE '%' || :searchQuery || '%' COLLATE NOCASE
@@ -345,6 +370,13 @@ interface NotificationDao {
                 AND newest.isTrashed = 0
                 AND newest.receivedAt >= :startInclusive
                 AND newest.receivedAt < :endExclusive
+                AND (
+                    :timeStartMinute < 0
+                    OR ((strftime('%H', newest.receivedAt / 1000, 'unixepoch', 'localtime') * 60
+                        + strftime('%M', newest.receivedAt / 1000, 'unixepoch', 'localtime'))
+                        - :timeStartMinute + 1440) % 1440
+                        < (:timeEndMinute - :timeStartMinute + 1440) % 1440
+                )
                 AND (
                     :searchQuery = ''
                     OR newest.title LIKE '%' || :searchQuery || '%' COLLATE NOCASE
@@ -368,7 +400,10 @@ interface NotificationDao {
         endExclusive: Long,
         cursorReceivedAt: Long?,
         cursorId: Long?,
-        limit: Int
+        limit: Int,
+        /** Time-of-day window in minutes after local midnight ([TimeOfDayRange]); -1 = any time. */
+        timeStartMinute: Int = TimeOfDayRange.NONE,
+        timeEndMinute: Int = TimeOfDayRange.NONE
     ): List<ConversationSummaryRow>
 
     /** Keyset page of one conversation's active notifications, newest first. */

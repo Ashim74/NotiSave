@@ -39,6 +39,7 @@ import com.droidnova.notificationhistory.presentation.ui.theme.isDark
 import com.droidnova.notificationhistory.service.ListenerReconnector
 import com.droidnova.notificationhistory.service.ListenerWatchdog
 import com.droidnova.notificationhistory.utils.Analytics
+import com.droidnova.notificationhistory.widget.WidgetUpdater
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -152,7 +153,12 @@ class MainActivity : FragmentActivity() {
     override fun onStop() {
         super.onStop()
         // Rotation / theme change recreate the activity; that is not leaving the app.
-        if (!isChangingConfigurations) appLock.controller.onAppStopped()
+        if (!isChangingConfigurations) {
+            appLock.controller.onAppStopped()
+            // Leaving the app: bring the widget in line with deletes, Premium, lock or hidden
+            // apps changed in here (the listener covers new notifications).
+            WidgetUpdater.request(applicationContext)
+        }
     }
 
     /**

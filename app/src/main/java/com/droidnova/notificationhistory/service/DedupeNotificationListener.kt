@@ -15,6 +15,7 @@ import com.droidnova.notificationhistory.data.db.SavedMessageRow
 import com.droidnova.notificationhistory.data.mapper.fetchAppName
 import com.droidnova.notificationhistory.data_shared.SettingState
 import com.droidnova.notificationhistory.utils.CrashReporter
+import com.droidnova.notificationhistory.widget.WidgetUpdater
 import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -216,6 +217,9 @@ class NotificationListener : NotificationListenerService() {
         // Our own alerts must never be captured or matched (see shouldCaptureNotification).
         if (packageName == applicationContext.packageName) return
 
+        // Debug-only probe for deleted messages beyond WhatsApp (no-op stub in release).
+        NotificationProbe.posted(sbn)
+
         // Before any filter or dedupe: even a duplicate re-post carries a fresh reply intent.
         rememberReplyTarget(sbn)
 
@@ -337,6 +341,10 @@ class NotificationListener : NotificationListenerService() {
                     }
                 }
                 raiseAlerts(outcome)
+                // Debounced, and a no-op when no widget is on the home screen.
+                if (outcome.saved.isNotEmpty() || outcome.recovered.isNotEmpty()) {
+                    WidgetUpdater.request(applicationContext)
+                }
                 enforceRetentionIfDue(dao)
             } catch (t: Throwable) {
                 // A failing disk/DB (full, locked, mid-migration) must never crash the
@@ -605,6 +613,17 @@ class NotificationListener : NotificationListenerService() {
         from = at - OWN_REPLY_ECHO_WINDOW_MS,
         to = at + OWN_REPLY_ECHO_WINDOW_MS
     )
+
+    // The reason-carrying overload, so the probe can tell an app cancel from a swipe; the
+    // default implementation chains down to onNotificationRemoved(sbn) below.
+    override fun onNotificationRemoved(
+        sbn: StatusBarNotification,
+        rankingMap: RankingMap,
+        reason: Int
+    ) {
+        NotificationProbe.removed(sbn, reason)
+        super.onNotificationRemoved(sbn, rankingMap, reason)
+    }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         sbn.key?.let(activeContent::onRemoved)

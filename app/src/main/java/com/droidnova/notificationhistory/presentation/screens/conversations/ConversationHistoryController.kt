@@ -5,6 +5,7 @@ import android.util.Log
 import com.droidnova.notificationhistory.core.apps.AppInfoCache
 import com.droidnova.notificationhistory.data.db.NotificationDao
 import com.droidnova.notificationhistory.data.mapper.convertConversationRowToModel
+import com.droidnova.notificationhistory.data.model.TimeOfDayRange
 import com.droidnova.notificationhistory.data.mapper.convertEntityToModel
 import com.droidnova.notificationhistory.data.model.ConversationModel
 import com.droidnova.notificationhistory.data.model.NotificationModel
@@ -35,7 +36,10 @@ data class ConversationQuery(
     val startInclusive: Long = Long.MIN_VALUE,
     val endExclusive: Long = Long.MAX_VALUE,
     /** Hidden apps, kept out of the list. */
-    val excludedPackages: List<String> = emptyList()
+    val excludedPackages: List<String> = emptyList(),
+    /** Premium time-of-day window ([TimeOfDayRange]); [TimeOfDayRange.NONE] = any time. */
+    val timeStartMinute: Int = TimeOfDayRange.NONE,
+    val timeEndMinute: Int = TimeOfDayRange.NONE
 )
 
 data class ConversationListUiState(
@@ -180,7 +184,9 @@ internal class ConversationHistoryController(
             endExclusive = query.endExclusive,
             cursorReceivedAt = cursorReceivedAt,
             cursorId = cursorId,
-            limit = limit
+            limit = limit,
+            timeStartMinute = query.timeStartMinute,
+            timeEndMinute = query.timeEndMinute
         )
         val pm = context.packageManager
         rows.map { row ->
