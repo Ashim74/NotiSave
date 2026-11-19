@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.service
 
+import com.droidnova.notificationhistory.service.NotificationLook.withAppLook
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -56,7 +57,7 @@ object SmartAlerts {
             context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_nh_history)
+            .withAppLook(context)
             .setContentTitle(title)
             .setContentText(text)
             .setSubText(subText)

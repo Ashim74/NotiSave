@@ -591,6 +591,10 @@ interface NotificationDao {
     @Query("UPDATE apps SET mediaPath = NULL, mediaType = NULL WHERE mediaPath IS NOT NULL")
     suspend fun clearAllMedia(): Int
 
+    /** Detaches the photo / voice note of [ids]; the messages stay. */
+    @Query("UPDATE apps SET mediaPath = NULL, mediaType = NULL WHERE id IN (:ids)")
+    suspend fun clearMediaForIds(ids: List<Long>): Int
+
     /** Every file name still referenced, so the sweep can delete the rest. */
     @Query("SELECT mediaPath FROM apps WHERE mediaPath IS NOT NULL")
     suspend fun allMediaPaths(): List<String>

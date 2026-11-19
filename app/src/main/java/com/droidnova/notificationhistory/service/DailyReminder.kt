@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.service
 
+import com.droidnova.notificationhistory.service.NotificationLook.withAppLook
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -194,7 +195,7 @@ object DailyReminder {
         )
         val text = context.resources.getQuantityString(R.plurals.daily_reminder_text, count, count)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_nh_history)
+            .withAppLook(context)
             .setContentTitle(context.getString(R.string.daily_reminder_title))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))

@@ -572,7 +572,6 @@ Find “Notification History” → Turn ON access.
     <!-- Premium sheet benefits -->
     <string name="premium_sheet_benefit_deleted">Read deleted messages</string>
     <string name="premium_sheet_benefit_media">Save photos &amp; voice notes</string>
-    <string name="settings_save_media">Save photos &amp; voice notes</string>
     <string name="media_photo_description">Saved photo</string>
     <string name="media_play_voice_note">Play voice note</string>
     <string name="media_pause_voice_note">Pause voice note</string>
@@ -592,6 +591,20 @@ Find “Notification History” → Turn ON access.
     <string name="saved_media_intro">Photos and voice notes people send you on WhatsApp are kept here, even if they delete them later.</string>
     <string name="saved_media_empty_title">No saved photos yet</string>
     <string name="saved_media_locked">Unlock Premium to keep the photos and voice notes people send you</string>
+    <string name="saved_media_delete_all">Delete all photos &amp; voice notes</string>
+    <string name="saved_media_delete_all_title">Delete all photos &amp; voice notes?</string>
+    <string name="saved_media_delete_all_message">Every saved photo and voice note will be deleted for good. Your messages will stay.</string>
+    <plurals name="saved_media_delete_selected_title">
+        <item quantity="one">Delete %1$d item?</item>
+        <item quantity="other">Delete %1$d items?</item>
+    </plurals>
+    <string name="saved_media_delete_selected_message">The selected photos and voice notes will be deleted for good. Their messages will stay.</string>
+    <string name="saved_media_deleted">Deleted. %1$s freed.</string>
+    <string name="saved_media_stop_saving">Stop saving photos</string>
+    <string name="saved_media_start_saving">Start saving photos</string>
+    <string name="saved_media_saving_stopped">New photos and voice notes won\'t be saved. The ones here stay.</string>
+    <string name="saved_media_saving_started">New photos and voice notes will be saved again.</string>
+    <string name="saved_media_off_intro">Saving is off. New photos and voice notes aren\'t kept; turn it back on from the menu.</string>
     <string name="home_saved_media_none">Keep photos people send</string>
     <plurals name="home_saved_media_count">
         <item quantity="one">%d saved</item>

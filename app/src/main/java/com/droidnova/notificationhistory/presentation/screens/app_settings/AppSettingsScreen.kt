@@ -46,7 +46,6 @@ import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.BrightnessAuto
 import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.PermMedia
 import androidx.compose.material.icons.outlined.Feedback
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LightMode
@@ -72,7 +71,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -119,10 +117,6 @@ import com.droidnova.notificationhistory.presentation.ui.theme.isDark
 import com.droidnova.notificationhistory.presentation.ui.theme.scheme
 import com.droidnova.notificationhistory.service.ListenerWatchdog
 import com.droidnova.notificationhistory.service.DailyReminder
-import com.droidnova.notificationhistory.service.SavedMedia
-import android.text.format.Formatter
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.TimePicker
@@ -167,13 +161,6 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
     val themeColor by mainViewModel.themeColor.collectAsState()
     val isTransferring by mainViewModel.isTransferring.collectAsState()
     val deletedAlertsEnabled by mainViewModel.deletedAlertsEnabled.collectAsState()
-    val saveMediaEnabled by mainViewModel.saveMediaEnabled.collectAsState()
-    // Re-measured each time Settings opens; a directory listing, so off the main thread.
-    val savedMediaSize by produceState(initialValue = "", isPremium) {
-        value = withContext(Dispatchers.IO) {
-            Formatter.formatShortFileSize(context, SavedMedia.totalBytes(context))
-        }
-    }
     val keywordAlerts by mainViewModel.keywordAlerts.collectAsState()
     val hiddenApps by mainViewModel.hiddenApps.collectAsState()
 
@@ -430,18 +417,7 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                             )
                         }
                     }
-                    // Premium: copies of chat photos and voice notes, with the space they use.
-                    SettingRow(
-                        icon = Icons.Outlined.PermMedia,
-                        accent = AccentColors.Blue,
-                        title = stringResource(R.string.settings_save_media),
-                        value = if (isPremium) savedMediaSize else null,
-                        locked = !isPremium,
-                        trailing = { Switch(checked = isPremium && saveMediaEnabled, onCheckedChange = null) },
-                        onClick = {
-                            if (isPremium) mainViewModel.setSaveMediaEnabled(!saveMediaEnabled) else onRemoveAds()
-                        }
-                    )
+                    // Saving photos & voice notes is switched from the Photos screen's menu.
                     // Trash and clearing history live on Home and in History, not here.
                 }
             }

@@ -260,6 +260,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Deletes the photos / voice notes of the rows [ids] (Photos screen); their messages stay. */
+    fun deleteMediaFor(ids: Set<Long>, onDone: (freedBytes: Long) -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val freed = runCatching {
+                // Chunked: SQLite caps the number of bound arguments in one query.
+                ids.chunked(MEDIA_DELETE_CHUNK).sumOf { chunk ->
+                    val rows = dao.getMediaForIds(chunk)
+                    dao.clearMediaForIds(rows.map { it.id })
+                    rows.sumOf { row ->
+                        SavedMedia.file(getApplication(), row.mediaPath)
+                            ?.let { file -> file.length().takeIf { file.delete() } }
+                            ?: 0L
+                    }
+                }
+            }.onFailure(CrashReporter::record).getOrDefault(0L)
+            withContext(Dispatchers.Main) { onDone(freed) }
+        }
+    }
+
     /** "Keep saving": no popup again until the next 500 MB. */
     fun keepSavingMedia() {
         val used = _savedMediaWarning.value ?: return
@@ -1250,6 +1269,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private companion object {
         const val SEARCH_DEBOUNCE_MS = 300L
+        /** Rows per query when deleting chosen media (SQLite's bound-argument limit is 999). */
+        const val MEDIA_DELETE_CHUNK = 500
         /** How long a cold start trusts the persisted "connected" flag before the live state. */
         const val LISTENER_STARTUP_GRACE_MS = 5_000L
         /** Upper bound on rows held in memory for the flat history list (30 pages of 100). */

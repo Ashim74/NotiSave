@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.service
 
+import com.droidnova.notificationhistory.service.NotificationLook.withAppLook
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -38,7 +39,7 @@ object ListenerAlerts {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_nh_history)
+            .withAppLook(context)
             .setContentTitle(context.getString(R.string.alert_listener_stopped_title))
             .setContentText(context.getString(R.string.alert_listener_stopped_text))
             .setStyle(
