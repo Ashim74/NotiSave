@@ -524,6 +524,17 @@ interface NotificationDao {
     )
     suspend fun recentStandingForKey(notificationKey: String, since: Long, limit: Int): List<NotificationEntity>
 
+    /** Still-standing messages of one chat thread from [fromMessageTime] on, to spot ones that vanished. */
+    @Query(
+        """
+        SELECT * FROM apps
+        WHERE notificationKey = :notificationKey AND messageTime >= :fromMessageTime
+          AND deletedAt IS NULL AND isTrashed = 0
+        ORDER BY messageTime, id
+        """
+    )
+    suspend fun standingMessagesFrom(notificationKey: String, fromMessageTime: Long): List<NotificationEntity>
+
     @Query("UPDATE apps SET deletedAt = :deletedAt WHERE id = :id AND deletedAt IS NULL")
     suspend fun markDeleted(id: Long, deletedAt: Long): Int
 

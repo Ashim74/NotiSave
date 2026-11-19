@@ -4,6 +4,7 @@ import android.app.Notification
 import android.content.ComponentName
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.droidnova.notificationhistory.core.permission.NotificationAccessChecker
@@ -39,6 +40,8 @@ class NotificationListener : NotificationListenerService() {
 
     private val cache = DedupeCache(ttlMs = 2000L)
     private val activeContent = ActiveContentTracker()
+    private val shownThreads = ShownThreads()
+    private val loneSurvivors = LoneSurvivors()
     private val persistMutex = Mutex()
     private val crashHandler = CoroutineExceptionHandler { _, throwable ->
         CrashReporter.record(throwable)
@@ -242,6 +245,11 @@ class NotificationListener : NotificationListenerService() {
         val notificationKey = sbn.key ?: "$packageName:${sbn.id}:${sbn.tag.orEmpty()}"
         val postTime = sbn.postTime
         val notification = sbn.notification
+        val messages = NotificationContentExtractor.extractMessages(notification)
+        // Swapped here, in posting order: the jobs below may run out of order, and WhatsApp
+        // re-posts a thread without a deleted message and cancels it a moment later.
+        val previouslyShown = shownThreads.swap(notificationKey, messages)
+        loneSurvivors.onPosted(notificationKey, previouslyShown, messages, SystemClock.elapsedRealtime())
 
         serviceScope.launch {
             prefsPrimed.await()
@@ -271,7 +279,6 @@ class NotificationListener : NotificationListenerService() {
                 if (media.isNotEmpty()) captureMedia(notificationKey, media)
             }
 
-            val messages = NotificationContentExtractor.extractMessages(notification)
             // The combined text merges identical lines, so a second "📷 Photo" (or "ok") would
             // look like an unchanged re-post and be dropped. For chat threads, each message's
             // own time is part of what counts as a change; a true re-post keeps the same times.
@@ -328,7 +335,14 @@ class NotificationListener : NotificationListenerService() {
                 // inserting under one lock stops parallel posts from each saving a copy.
                 persistMutex.withLock {
                     when {
-                        messages.isNotEmpty() -> saveNewMessages(dao, row, messages, outcome)
+                        messages.isNotEmpty() -> {
+                            // Only an update of a thread that stayed on screen can lose a
+                            // message; after a restart (Unknown) nothing is known to compare.
+                            if (verdict == ActiveContentTracker.Verdict.Changed) {
+                                recoverVanished(dao, row, messages, previouslyShown, outcome)
+                            }
+                            saveNewMessages(dao, row, messages, outcome)
+                        }
                         isDeletedPlaceholder(row.message) -> {
                             // Only a fresh change of this very notification counts: after a
                             // restart (Unknown) the newest row may not be the one that went.
@@ -459,6 +473,39 @@ class NotificationListener : NotificationListenerService() {
             contentFingerprint = fingerprint,
             editedAt = row.receivedAt
         )
+    }
+
+    /**
+     * Newer WhatsApp drops a message deleted for everyone from the re-posted thread instead of
+     * showing "This message was deleted"; flag the saved originals that vanished.
+     */
+    private suspend fun recoverVanished(
+        dao: NotificationDao,
+        row: NotificationEntity,
+        messages: List<ExtractedMessage>,
+        previouslyShown: List<ExtractedMessage>?,
+        outcome: CaptureOutcome
+    ) {
+        val key = row.notificationKey ?: return
+        // From the oldest message either post showed: deleting the oldest one leaves it only
+        // in the previous post.
+        val oldest = (messages + previouslyShown.orEmpty()).minOf { it.timestamp }
+        if (oldest <= 0) return
+        val standing = dao.standingMessagesFrom(key, oldest)
+        if (standing.isEmpty()) return
+        val vanished = findVanishedMessageIds(
+            saved = standing.mapNotNull { saved ->
+                saved.messageTime?.let { SavedThreadMessage(saved.id, it, saved.contentFingerprint) }
+            },
+            posted = messages,
+            previouslyShown = previouslyShown
+        ).toSet()
+        if (vanished.isEmpty()) return
+        val now = System.currentTimeMillis()
+        standing.filter { it.id in vanished }.forEach { target ->
+            if (isDeletedPlaceholder(target.message)) return@forEach
+            if (dao.markDeleted(target.id, now) > 0) outcome.recovered += target
+        }
     }
 
     /**
@@ -622,11 +669,43 @@ class NotificationListener : NotificationListenerService() {
         reason: Int
     ) {
         NotificationProbe.removed(sbn, reason)
+        val key = sbn.key
+        val survivor = key?.let { loneSurvivors.take(it, SystemClock.elapsedRealtime()) }
+        if (survivor != null &&
+            (reason == REASON_APP_CANCEL || reason == REASON_GROUP_SUMMARY_CANCELED)
+        ) {
+            recoverLoneSurvivor(key, survivor)
+        }
         super.onNotificationRemoved(sbn, rankingMap, reason)
+    }
+
+    /** The last message of a thread was deleted for everyone and WhatsApp cancelled the thread. */
+    private fun recoverLoneSurvivor(key: String, survivor: ExtractedMessage) {
+        serviceScope.launch {
+            try {
+                val dao = AppDatabase.getInstance(applicationContext).notificationDao()
+                val outcome = CaptureOutcome()
+                persistMutex.withLock {
+                    val fingerprint = survivor.fingerprint()
+                    val target = dao.standingMessagesFrom(key, survivor.timestamp).firstOrNull {
+                        it.messageTime == survivor.timestamp && it.contentFingerprint == fingerprint
+                    } ?: return@withLock
+                    if (isDeletedPlaceholder(target.message)) return@withLock
+                    if (dao.markDeleted(target.id, System.currentTimeMillis()) > 0) {
+                        outcome.recovered += target
+                    }
+                }
+                raiseAlerts(outcome)
+                if (outcome.recovered.isNotEmpty()) WidgetUpdater.request(applicationContext)
+            } catch (t: Throwable) {
+                CrashReporter.record(t)
+            }
+        }
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         sbn.key?.let(activeContent::onRemoved)
+        sbn.key?.let(shownThreads::forget)
         sbn.key?.let(ReplyTargetStore::forgetNotification)
     }
 

@@ -1,0 +1,147 @@
+package com.droidnova.notificationhistory.service
+
+/**
+ * Newer WhatsApp versions show a message deleted for everyone by re-posting the thread without
+ * it: no "This message was deleted" line, the message is simply gone while the ones around it
+ * stay. This finds those saved messages.
+ *
+ * When the thread shown just before is known ([previouslyShown]) and the re-post brings no new
+ * message, nothing can have pushed older messages out, so every message it dropped was deleted,
+ * the oldest one too. Otherwise a saved message counts as deleted only when it is newer than the
+ * oldest message the thread still shows (or at that same time): older ones may just have
+ * scrolled out of a full thread.
+ *
+ * Messages sent in the same second share a time, so they are told apart by content; an edit
+ * keeps the count at that time and is never taken for a deletion.
+ *
+ * @param saved still-standing saved rows of this thread as (id, messageTime, contentFingerprint)
+ * @param posted the messages of the re-posted thread
+ * @param previouslyShown the messages of this thread's previous post, if still known
+ * @return ids of the saved rows that vanished from the thread
+ */
+internal fun findVanishedMessageIds(
+    saved: List<SavedThreadMessage>,
+    posted: List<ExtractedMessage>,
+    previouslyShown: List<ExtractedMessage>? = null
+): List<Long> {
+    // A message without its own time cannot be placed in the thread; decide nothing.
+    if (posted.isEmpty() || posted.any { it.timestamp <= 0 }) return emptyList()
+    if (previouslyShown != null && previouslyShown.none { it.timestamp <= 0 }) {
+        droppedWithoutArrivals(saved, posted, previouslyShown)?.let { return it }
+    }
+    val oldestShown = posted.minOf { it.timestamp }
+    val postedByTime = posted.groupBy { it.timestamp }
+    return saved
+        .filter { it.messageTime >= oldestShown }
+        .groupBy { it.messageTime }
+        .flatMap { (time, rows) ->
+            val stillShown = postedByTime[time].orEmpty()
+            val missing = rows.size - stillShown.size
+            if (missing <= 0) return@flatMap emptyList()
+            val shownFingerprints = stillShown.map { it.fingerprint() }.toMutableList()
+            // Rows whose text is still shown stay; the rest (an edit leaves none) went.
+            rows.filterNot { shownFingerprints.remove(it.contentFingerprint) }
+                .take(missing)
+                .map { it.id }
+        }
+}
+
+/**
+ * The saved rows of messages [previous] showed and [posted] no longer does, or null when
+ * [posted] also brings a message [previous] did not have (a new or edited one), since a new
+ * message can push the oldest out of a full thread.
+ */
+private fun droppedWithoutArrivals(
+    saved: List<SavedThreadMessage>,
+    posted: List<ExtractedMessage>,
+    previous: List<ExtractedMessage>
+): List<Long>? {
+    val notYetMatched = previous.map { it.identity() }.toMutableList()
+    if (posted.any { !notYetMatched.remove(it.identity()) }) return null
+    // What is left in notYetMatched is what the thread dropped.
+    val unclaimed = saved.toMutableList()
+    return notYetMatched.mapNotNull { (time, fingerprint) ->
+        unclaimed.firstOrNull { it.messageTime == time && it.contentFingerprint == fingerprint }
+            ?.also { unclaimed.remove(it) }
+            ?.id
+    }
+}
+
+private fun ExtractedMessage.identity(): Pair<Long, String> = timestamp to fingerprint()
+
+/**
+ * True when [posted] is the one message left after others of [previous] were deleted: the thread
+ * lost messages, gained none, and only this one still shows.
+ */
+internal fun isLoneSurvivorOfDeletion(
+    previous: List<ExtractedMessage>?,
+    posted: List<ExtractedMessage>
+): Boolean {
+    if (previous == null || posted.size != 1 || previous.size <= 1) return false
+    val survivor = posted.single()
+    if (survivor.timestamp <= 0) return false
+    return previous.any { it.identity() == survivor.identity() }
+}
+
+/**
+ * WhatsApp never re-posts a thread with no messages: when the last one left is deleted for
+ * everyone, it cancels the notification instead, within about a tenth of a second of the
+ * re-post that removed the one before. A thread whose last message stays keeps showing (seen
+ * on a device: still there 10 s later). So a thread left with one message after a deletion and
+ * cancelled by the app within [windowMs] lost that message too.
+ */
+internal class LoneSurvivors(private val windowMs: Long = LONE_SURVIVOR_WINDOW_MS) {
+
+    private val entries = HashMap<String, Pair<ExtractedMessage, Long>>()
+
+    /** Remembers [posted] when it is the lone survivor of a deletion; forgets [key] otherwise. */
+    fun onPosted(key: String, previous: List<ExtractedMessage>?, posted: List<ExtractedMessage>, now: Long) {
+        synchronized(entries) {
+            if (isLoneSurvivorOfDeletion(previous, posted)) {
+                entries[key] = posted.single() to now
+            } else {
+                entries.remove(key)
+            }
+        }
+    }
+
+    /** The lone survivor of [key] if it was left within [windowMs] of [now]; forgets [key]. */
+    fun take(key: String, now: Long): ExtractedMessage? = synchronized(entries) {
+        entries.remove(key)?.takeIf { (_, at) -> now - at in 0..windowMs }?.first
+    }
+
+    companion object {
+        /** Seen on a device: 70–130 ms; reading the chat takes a person far longer. */
+        const val LONE_SURVIVOR_WINDOW_MS = 1_000L
+    }
+}
+
+/** A saved chat message, as compared with a re-posted thread. */
+internal data class SavedThreadMessage(
+    val id: Long,
+    val messageTime: Long,
+    val contentFingerprint: String?
+)
+
+/**
+ * The messages each chat notification showed in its latest post, so the next post of the same
+ * notification can be compared with it. Kept in memory only; a restart starts empty.
+ */
+internal class ShownThreads(private val maxSize: Int = 256) {
+
+    private val threads = object : LinkedHashMap<String, List<ExtractedMessage>>(32, 0.75f, true) {
+        override fun removeEldestEntry(
+            eldest: MutableMap.MutableEntry<String, List<ExtractedMessage>>?
+        ) = size > maxSize
+    }
+
+    /** Stores [messages] as what [key] now shows and returns what it showed before, if known. */
+    fun swap(key: String, messages: List<ExtractedMessage>): List<ExtractedMessage>? =
+        synchronized(threads) {
+            if (messages.isEmpty()) threads.remove(key) else threads.put(key, messages)
+        }
+
+    fun forget(key: String) {
+        synchronized(threads) { threads.remove(key) }
+    }
+}
