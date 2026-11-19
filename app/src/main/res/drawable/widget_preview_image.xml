@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Widget picker preview before Android 12 (previewImage): the widget drawn as a sketch, the
+    header and three rows with the app icon. Android 12+ uses @layout/widget_preview instead.
+    Kept small: older launchers draw it at its own size and crop what doesn't fit the 3x2 slot.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="180dp" android:height="110dp">
+        <shape><solid android:color="@color/widget_preview_bg" /><corners android:radius="14dp" /></shape>
+    </item>
+    <item android:width="12dp" android:height="12dp" android:left="9dp" android:top="8dp"
+        android:drawable="@drawable/widget_preview_glyph" />
+    <item android:width="80dp" android:height="7dp" android:left="27dp" android:top="11dp">
+        <shape><solid android:color="@color/widget_preview_text" /><corners android:radius="4dp" /></shape>
+    </item>
+    <item android:width="162dp" android:height="24dp" android:left="9dp" android:top="26dp">
+        <shape><solid android:color="@color/widget_preview_row" /><corners android:radius="10dp" /></shape>
+    </item>
+    <item android:width="16dp" android:height="16dp" android:left="15dp" android:top="30dp"
+        android:drawable="@mipmap/ic_launcher_round" />
+    <item android:width="64dp" android:height="6dp" android:left="37dp" android:top="31dp">
+        <shape><solid android:color="@color/widget_preview_text" /><corners android:radius="3dp" /></shape>
+    </item>
+    <item android:width="18dp" android:height="5dp" android:left="146dp" android:top="32dp">
+        <shape><solid android:color="@color/widget_preview_subtext" /><corners android:radius="3dp" /></shape>
+    </item>
+    <item android:width="94dp" android:height="5dp" android:left="37dp" android:top="40dp">
+        <shape><solid android:color="@color/widget_preview_line" /><corners android:radius="3dp" /></shape>
+    </item>
+    <item android:width="162dp" android:height="24dp" android:left="9dp" android:top="55dp">
+        <shape><solid android:color="@color/widget_preview_row" /><corners android:radius="10dp" /></shape>
+    </item>
+    <item android:width="16dp" android:height="16dp" android:left="15dp" android:top="59dp"
+        android:drawable="@mipmap/ic_launcher_round" />
+    <item android:width="64dp" android:height="6dp" android:left="37dp" android:top="60dp">
+        <shape><solid android:color="@color/widget_preview_text" /><corners android:radius="3dp" /></shape>
+    </item>
+    <item android:width="18dp" android:height="5dp" android:left="146dp" android:top="61dp">
+        <shape><solid android:color="@color/widget_preview_subtext" /><corners android:radius="3dp" /></shape>
+    </item>
+    <item android:width="94dp" android:height="5dp" android:left="37dp" android:top="69dp">
+        <shape><solid android:color="@color/widget_preview_line" /><corners android:radius="3dp" /></shape>
+    </item>
+    <item android:width="162dp" android:height="24dp" android:left="9dp" android:top="84dp">
+        <shape><solid android:color="@color/widget_preview_row" /><corners android:radius="10dp" /></shape>
+    </item>
+    <item android:width="16dp" android:height="16dp" android:left="15dp" android:top="88dp"
+        android:drawable="@mipmap/ic_launcher_round" />
+    <item android:width="64dp" android:height="6dp" android:left="37dp" android:top="89dp">
+        <shape><solid android:color="@color/widget_preview_text" /><corners android:radius="3dp" /></shape>
+    </item>
+    <item android:width="18dp" android:height="5dp" android:left="146dp" android:top="90dp">
+        <shape><solid android:color="@color/widget_preview_subtext" /><corners android:radius="3dp" /></shape>
+    </item>
+    <item android:width="94dp" android:height="5dp" android:left="37dp" android:top="98dp">
+        <shape><solid android:color="@color/widget_preview_line" /><corners android:radius="3dp" /></shape>
+    </item>
+</layer-list>

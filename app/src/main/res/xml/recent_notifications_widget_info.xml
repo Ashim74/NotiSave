@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Premium home-screen widget: the newest saved notifications (RecentNotificationsWidget). -->
+<!--
+    Premium home-screen widget: the newest saved notifications (RecentNotificationsWidget).
+    The picker shows previewLayout on Android 12+ and previewImage before that.
+-->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_description"
     android:initialLayout="@layout/glance_default_loading_layout"
+    android:previewImage="@drawable/widget_preview_image"
+    android:previewLayout="@layout/widget_preview"
     android:minWidth="250dp"
     android:minHeight="110dp"
     android:minResizeWidth="180dp"

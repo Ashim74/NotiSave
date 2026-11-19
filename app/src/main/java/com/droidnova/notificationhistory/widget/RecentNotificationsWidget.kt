@@ -1,14 +1,17 @@
 package com.droidnova.notificationhistory.widget
 
 import android.content.Context
+import android.os.Build
 import android.content.Intent
 import android.text.format.DateUtils
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.Preferences
@@ -47,6 +50,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
 import com.droidnova.notificationhistory.MainActivity
 import com.droidnova.notificationhistory.R
 import com.droidnova.notificationhistory.presentation.navigation.LaunchAction
@@ -104,8 +108,7 @@ private fun WidgetContent(data: WidgetData) {
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .background(GlanceTheme.colors.widgetBackground)
-            .cornerRadius(20.dp)
+            .roundedBackground(GlanceTheme.colors.widgetBackground, 20.dp, R.drawable.widget_round_20)
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         Header(onClick = openHistory)
@@ -170,8 +173,7 @@ private fun NotificationRow(row: WidgetRow, onClick: Action) {
         Row(
             modifier = GlanceModifier
                 .fillMaxWidth()
-                .background(GlanceTheme.colors.secondaryContainer)
-                .cornerRadius(14.dp)
+                .roundedBackground(GlanceTheme.colors.secondaryContainer, 14.dp, R.drawable.widget_round_14)
                 .padding(horizontal = 10.dp, vertical = 8.dp)
                 .clickable(onClick),
             verticalAlignment = Alignment.CenterVertically
@@ -234,8 +236,7 @@ private fun Message(text: String, action: String?, onClick: Action) {
                 Text(
                     text = action,
                     modifier = GlanceModifier
-                        .background(GlanceTheme.colors.primary)
-                        .cornerRadius(50.dp)
+                        .roundedBackground(GlanceTheme.colors.primary, 50.dp, R.drawable.widget_round_50)
                         .padding(horizontal = 14.dp, vertical = 6.dp),
                     style = TextStyle(
                         color = GlanceTheme.colors.onPrimary,
@@ -252,3 +253,18 @@ private fun Message(text: String, action: String?, onClick: Action) {
 private fun formatWidgetTime(receivedAt: Long): String =
     DateUtils.formatSameDayTime(receivedAt, System.currentTimeMillis(), DateFormat.SHORT, DateFormat.SHORT)
         .toString()
+
+/**
+ * A rounded [color] background. Glance can only round corners from Android 12 (API 31); before
+ * that the white rounded [shape] drawable is drawn tinted in [color] instead.
+ */
+private fun GlanceModifier.roundedBackground(
+    color: ColorProvider,
+    radius: Dp,
+    @DrawableRes shape: Int
+): GlanceModifier =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        background(color).cornerRadius(radius)
+    } else {
+        background(ImageProvider(shape), colorFilter = ColorFilter.tint(color))
+    }

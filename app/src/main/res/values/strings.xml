@@ -296,6 +296,16 @@ Find “Notification History” → Turn ON access.
     <string name="widget_locked_message">Hidden while app lock is on.</string>
     <string name="widget_open_app">Open app</string>
     <string name="widget_empty_message">No notifications yet.</string>
+    <!-- Sample rows for the widget picker preview (Android 12+). -->
+    <string name="widget_preview_title_1">Mom</string>
+    <string name="widget_preview_text_1">Call me when you get home</string>
+    <string name="widget_preview_title_2">Your order is on the way</string>
+    <string name="widget_preview_text_2">Arriving today by 7 PM</string>
+    <string name="widget_preview_title_3">Team chat</string>
+    <string name="widget_preview_text_3">Meeting moved to 3:30</string>
+    <string name="widget_preview_time_1" translatable="false">2:14 PM</string>
+    <string name="widget_preview_time_2" translatable="false">1:52 PM</string>
+    <string name="widget_preview_time_3" translatable="false">12:40 PM</string>
     <!-- Premium: time-of-day filter -->
     <string name="time_filter_any">Any time</string>
     <string name="time_filter_range">%1$s – %2$s</string>

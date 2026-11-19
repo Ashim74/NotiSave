@@ -2,4 +2,12 @@
 <resources>
     <!-- Matches LightColors.surface in Color.kt; values-night overrides with DarkColors.surface. -->
     <color name="window_background">#FFF4FBFA</color>
+
+    <!-- Widget picker preview (previewLayout / previewImage); values-night has the dark set. -->
+    <color name="widget_preview_bg">#FFF1F4F5</color>
+    <color name="widget_preview_row">#FFDCE5E5</color>
+    <color name="widget_preview_text">#FF1A1C1C</color>
+    <color name="widget_preview_subtext">#FF5C6466</color>
+    <color name="widget_preview_accent">#FF006A6A</color>
+    <color name="widget_preview_line">#FFB9C4C5</color>
 </resources>
