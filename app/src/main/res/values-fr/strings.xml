@@ -1,0 +1,668 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Notification History</string>
+    <string name="warning_only_matching_titles">Seules les notifications correspondant aux titres ajoutés seront enregistrées</string>
+    <string name="label_add_title_filter">Enregistrer uniquement les titres contenant…</string>
+    <string name="btn_add">Ajouter</string>
+    <string name="btn_clear_all_filters">Effacer tous les filtres</string>
+    <string name="label_no_filters">Aucun filtre — toutes les notifications sont enregistrées</string>
+    <string name="btn_save">Enregistrer</string>
+    <string name="btn_apply">Appliquer</string>
+    <string name="remove">Retirer</string>
+    <string name="back">Retour</string>
+    <string name="premium_sheet_title">Passer à Premium</string>
+    <string name="premium_sheet_subtitle">Lisez les messages supprimés, gardez l\'historique pour toujours, sans pub, et plus encore.</string>
+    <string name="premium_sheet_benefit_no_ads">Aucune publicité</string>
+    <string name="premium_sheet_benefit_themes">Tous les thèmes de couleur</string>
+    <string name="premium_sheet_benefit_fingerprint">Déverrouillage par empreinte</string>
+    <string name="premium_sheet_button_with_price">Débloquer pour %1$s</string>
+    <string name="premium_sheet_button_loading">Chargement du prix…</string>
+    <string name="premium_sheet_secure_note">Réinstallez quand vous voulez — Premium sera restauré avec le même compte Google.</string>
+    <string name="premium_welcome_title">Premium débloqué</string>
+    <string name="premium_welcome_message">Merci de soutenir l\'application ! Redémarrez l\'application pour activer vos avantages Premium.</string>
+    <string name="premium_welcome_connect_label">Restons en contact</string>
+    <string name="premium_welcome_instagram">Suivez-nous sur Instagram</string>
+    <string name="premium_welcome_whatsapp">Rejoignez notre communauté WhatsApp</string>
+    <string name="premium_welcome_restart_hint">Un redémarrage active immédiatement vos avantages Premium.</string>
+    <string name="premium_welcome_restart_button">Redémarrer</string>
+    <string name="premium_welcome_later_button">Plus tard</string>
+    <string name="premium_menu_remove_ads">Supprimer les pubs</string>
+    <string name="premium_menu_already_unlocked">Premium débloqué</string>
+    <string name="settings_privacy_options">Options de confidentialité</string>
+
+    <!-- About screen -->
+    <string name="about_title">À propos</string>
+    <string name="rate_us">Notez-nous</string>
+    <plurals name="rate_us_star_description">
+        <item quantity="one">%d étoile</item>
+        <item quantity="many">%d étoiles</item>
+        <item quantity="other">%d étoiles</item>
+    </plurals>
+    <string name="share_us">Partager l\'app</string>
+    <string name="report_bugs">Signaler un bug</string>
+    <string name="follow_instagram">Suivez-nous sur Instagram</string>
+    <string name="join_whatsapp">Rejoignez notre communauté WhatsApp</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="checkout_other_apps">Découvrir nos autres apps</string>
+    <string name="check_more_apps_playstore">Plus d\'apps sur le Play Store</string>
+    <string name="other_app_clipboard_description">Enregistrez vos derniers textes copiés pour les coller rapidement.</string>
+    <string name="other_app_flash_alert_description">Recevez des alertes flash pour les appels, messages et notifications.</string>
+    <string name="bvr_app_description">Filmez même après avoir fermé l\'app, avec le téléphone verrouillé ou après l\'avoir retirée des apps récentes.</string>
+    <string name="secret_calculator_app_description">Cachez photos, vidéos et fichiers derrière une calculatrice. Sûr, simple et secret.</string>
+    <string name="notification_history_app_title">Notification History</string>
+    <string name="notification_history_app_description">Retrouvez instantanément les notifications fermées. Consultez appels manqués, messages ou rappels à tout moment.</string>
+
+    <!-- View model / utilities -->
+    <string name="share_via">Partager via</string>
+    <string name="copied_text_label">Texte copié</string>
+    <string name="copy_failed_message">Échec de la copie : %1$s</string>
+    <string name="share_app_text">Découvrez cette app : https://play.google.com/store/apps/details?id=%1$s</string>
+    <string name="share_app_chooser">Partager l\'app via</string>
+    <string name="export_success">Exportation réussie</string>
+    <string name="export_failed">Échec de l\'exportation : %1$s</string>
+    <string name="import_title">Importer</string>
+    <string name="import_instruction">Sélectionnez les textes à importer</string>
+    <string name="import_button">IMPORTER</string>
+    <string name="import_invalid_file">Veuillez sélectionner un fichier texte valide</string>
+    <string name="import_none_found">Aucun élément valide dans le fichier sélectionné</string>
+    <string name="import_read_error">Impossible de lire le fichier : %1$s</string>
+    <string name="feedback_email_subject">Avis sur votre app</string>
+    <string name="report_bugs_title">Signaler un bug</string>
+    <string name="no_email_client">Aucune application de messagerie installée.</string>
+    <string name="version_unknown">Version : inconnue</string>
+    <string name="error_app_not_found_play_store">App introuvable sur le Play Store</string>
+    <string name="unknown_value">Inconnu</string>
+    <string name="feedback_email_subject_detailed">Avis sur l\'app - %1$s (%2$s)</string>
+    <string name="feedback_email_body">Appareil : %1$s %2$s Version d\'Android : %3$s (API %4$d) --- Écrivez votre avis sous cette ligne ---</string>
+    <string name="support_subject_bug">Rapport de bug - %1$s (%2$s)</string>
+    <string name="support_subject_feedback">Avis - %1$s (%2$s)</string>
+    <string name="support_header_bug">Détails du bug :</string>
+    <string name="support_header_feedback">Détails de l\'avis :</string>
+    <string name="support_email_body">Appareil : %1$s %2$s\nVersion d\'Android : %3$s (API %4$d)\n\n%5$s\n</string>
+    <string name="unknown">Inconnu\n</string>
+    <string name="something_went_wrong">Une erreur s\'est produite</string>
+    <string name="no_email_app_found">Aucune messagerie trouvée</string>
+
+    <string name="content_description_back">Retour</string>
+    <string name="content_description_menu">Menu</string>
+    <string name="content_description_copy">Copier</string>
+    <string name="content_description_more_options">Plus d\'options</string>
+    <string name="content_description_share">Partager</string>
+    <string name="content_description_delete">Supprimer</string>
+    <string name="content_description_favourite">Favori</string>
+    <string name="content_description_add_text">Ajouter du texte</string>
+    <string name="content_description_search">Rechercher</string>
+    <string name="content_description_close_search">Fermer la recherche</string>
+
+    <string name="notification_permission_title">Autoriser l\'accès aux notifications</string>
+    <string name="notification_permission_description">
+Nous avons besoin de l\'accès aux notifications pour enregistrer et organiser vos notifications.\n\nPour l\'activer :\n1) Appuyez sur « Accéder aux paramètres »\n2) Ouvrez « Accès aux notifications »\n3) Trouvez « Notification History »\n4) Activez l\'accès
+</string>
+
+    <string name="notification_permission_required_message">Vous devez autoriser l\'accès aux notifications pour utiliser cette app.</string>
+    <string name="notification_permission_toast_message">
+Trouvez « Notification History » → Activez l\'accès.
+</string>
+    <string name="manage_selected_apps_message">Pour gérer les apps sélectionnées, appuyez sur Sélectionner des apps.</string>
+    <string name="go_to_settings">Accéder aux paramètres</string>
+
+    <!-- Home dashboard and general settings -->
+    <string name="settings_title">Paramètres</string>
+    <string name="home_manage_apps">Gérer les apps</string>
+    <string name="battery_warning_title">Améliorer la fiabilité</string>
+    <string name="fix">Corriger</string>
+    <string name="reliability_step_battery">Désactiver l\'optimisation de la batterie</string>
+    <string name="reliability_step_samsung">Ajoutez Notification History aux « Applications jamais en veille » (Batterie › Limites d\'utilisation en arrière-plan)</string>
+    <string name="reliability_step_autostart">Autorisez Notification History à démarrer automatiquement et à fonctionner en arrière-plan</string>
+    <string name="reliability_open">Ouvrir</string>
+    <string name="reliability_done">OK</string>
+    <string name="reliability_setup_title">Maintenir l\'enregistrement actif</string>
+    <string name="reliability_setup_subtitle">Android et le gestionnaire de batterie de votre téléphone peuvent arrêter les apps en arrière-plan. Suivez ces étapes pour que les notifications continuent d\'être enregistrées.</string>
+    <string name="reliability_setup_access_title">Accès aux notifications</string>
+    <string name="reliability_setup_access_desc">Permet à l\'app de lire les notifications pour les enregistrer</string>
+    <string name="reliability_setup_battery_title">Optimisation de la batterie désactivée</string>
+    <string name="reliability_setup_battery_desc">Empêche Android de mettre l\'app en veille</string>
+    <string name="reliability_setup_oem_title">Fonctionner en arrière-plan</string>
+    <string name="reliability_setup_oem_confirm">Je l\'ai activé</string>
+    <string name="reliability_setup_alerts_title">Alertes</string>
+    <string name="reliability_setup_alerts_desc">Permet à l\'app de vous prévenir si l\'enregistrement s\'arrête</string>
+    <string name="reliability_setup_step_done">OK</string>
+    <string name="reliability_setup_finish">Terminé</string>
+    <string name="reliability_setup_later">Plus tard</string>
+    <string name="reliability_setup_open">Configurer</string>
+    <string name="settings_background_activity">Activité en arrière-plan</string>
+    <string name="settings_background_activity_value">Garder l\'app active — appuyez pour ouvrir</string>
+    <string name="home_auto_reconnect_offer">Enregistrement arrêté. Activez la reconnexion auto</string>
+    <string name="auto_reconnect_turn_on">Activer</string>
+    <string name="auto_reconnect_turned_on">Reconnexion auto activée</string>
+    <string name="auto_reconnect_sheet_title">Les nouvelles notifications ne sont pas enregistrées</string>
+    <string name="auto_reconnect_sheet_message">Votre téléphone a fermé %1$s en arrière-plan, les nouvelles notifications n\'ont donc pas été enregistrées dans votre historique.\n\nActivez la reconnexion auto et %1$s vérifiera toutes les 15 minutes pour reprendre l\'enregistrement tout seul. Vous pouvez la désactiver à tout moment dans les Paramètres.</string>
+    <string name="auto_reconnect_sheet_later">Pas maintenant</string>
+    <string name="settings_background_recovery_card_title">Notifications non enregistrées ?</string>
+    <string name="settings_background_recovery_card_off">Activez la reconnexion auto. L\'app vérifie toutes les 15 minutes et reprend l\'enregistrement toute seule.</string>
+    <string name="settings_background_recovery_card_on">La reconnexion auto est activée. L\'app vérifie toutes les 15 minutes et reprend l\'enregistrement toute seule.</string>
+    <string name="reliability_setup_recovery_title">Reconnexion auto</string>
+    <string name="reliability_setup_recovery_desc">Si l\'enregistrement s\'arrête souvent, l\'app vérifie toutes les 15 minutes et se reconnecte toute seule</string>
+    <string name="reliability_setup_recovery_action">Activer</string>
+    <string name="billing_unavailable">La facturation n\'est pas disponible pour le moment.</string>
+    <string name="purchase_unavailable">Impossible de lancer l\'achat depuis cet écran.</string>
+    <string name="settings_tracking_section">Suivi</string>
+    <string name="settings_history_section">Historique</string>
+    <string name="settings_notification_access">Accès aux notifications</string>
+    <string name="settings_permission_granted">Autorisé</string>
+    <string name="settings_value_needed">Requis — appuyez pour autoriser</string>
+    <string name="settings_value_on">Activé</string>
+    <string name="settings_value_off">Désactivé</string>
+    <string name="settings_battery_unrestricted">Non restreinte</string>
+    <string name="settings_battery_restricted">Restreinte — appuyez pour corriger</string>
+    <string name="settings_general_section">Général</string>
+    <string name="settings_app_section">App</string>
+    <plurals name="settings_apps_count">
+        <item quantity="one">%d app</item>
+        <item quantity="many">%d apps</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <string name="settings_battery_optimization">Optimisation de la batterie</string>
+    <string name="settings_premium_active">Premium actif</string>
+    <string name="settings_feedback">Avis et assistance</string>
+    <string name="delete">Supprimer</string>
+    <string name="cancel">Annuler</string>
+    <string name="move_to_trash">Mettre à la corbeille</string>
+    <string name="trash_title">Corbeille</string>
+    <string name="trash_empty">La corbeille est vide.</string>
+    <string name="trash_deleted_at">Supprimé %1$s</string>
+    <string name="trash_restore">Restaurer</string>
+    <string name="trash_restore_all">Tout restaurer</string>
+    <string name="trash_restore_all_question">Restaurer toutes les notifications ?</string>
+    <string name="trash_restore_all_confirmation">Toutes les notifications de la corbeille seront restaurées dans l\'historique.</string>
+    <string name="trash_delete_permanently">Supprimer définitivement</string>
+    <string name="trash_delete_permanently_question">Supprimer définitivement ?</string>
+    <string name="trash_delete_confirmation">Cette notification ne pourra pas être récupérée.</string>
+    <string name="trash_empty_action">Vider la corbeille</string>
+    <string name="trash_empty_question">Vider la corbeille ?</string>
+    <string name="trash_empty_confirmation">Toutes les notifications de la corbeille seront définitivement supprimées et ne pourront pas être récupérées.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Passer</string>
+    <string name="onboarding_get_started">Commencer</string>
+    <string name="onboarding_continue">Continuer</string>
+    <string name="onboarding_allow_access">Autoriser l\'accès</string>
+    <string name="onboarding_done">Terminé</string>
+    <string name="onboarding_intro_title">Ne perdez plus jamais une notification</string>
+    <string name="onboarding_feature_saves">Enregistre les notifications que vous balayez</string>
+    <string name="onboarding_feature_deleted">Lisez plus tard les messages supprimés</string>
+    <string name="onboarding_feature_private">Rien ne quitte votre téléphone</string>
+    <string name="onboarding_access_title">Autoriser l\'accès aux notifications</string>
+    <string name="onboarding_access_description">Android demande votre accord avant qu\'une app puisse lire les notifications. Rien ne quitte votre téléphone.</string>
+    <string name="onboarding_access_granted_hint">Tout est prêt. Choisissez maintenant les apps à enregistrer.</string>
+    <string name="onboarding_apps_title">Choisir les apps à enregistrer</string>
+    <string name="onboarding_apps_description">Les messageries sont présélectionnées. Modifiable à tout moment.</string>
+
+    <!-- Recording-stopped alert -->
+    <string name="alert_channel_name">État de l\'enregistrement</string>
+    <string name="alert_channel_description">Alertes lorsque Notification History cesse d\'enregistrer les notifications.</string>
+    <string name="alert_listener_stopped_title">Enregistrement arrêté</string>
+    <string name="alert_listener_stopped_text">Notification History a perdu sa connexion et n\'enregistre plus les notifications. Appuyez pour reconnecter.</string>
+
+    <!-- Launcher shortcuts -->
+    <string name="shortcut_search_short">Rechercher</string>
+    <string name="shortcut_search_long">Rechercher des notifications</string>
+    <string name="shortcut_history_short">Historique</string>
+    <string name="shortcut_history_long">Ouvrir l\'historique des notifications</string>
+    <string name="shortcut_insights_short">Statistiques</string>
+    <string name="shortcut_insights_long">Ouvrir les statistiques</string>
+
+    <!-- Empty-state helpers -->
+    <string name="trash_empty_description">Les notifications que vous supprimez restent ici %1$d jours avant d\'être effacées définitivement.</string>
+    <string name="insights_empty_description">Une fois les notifications enregistrées, les tendances et les apps principales s\'afficheront ici.</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Accueil</string>
+
+    <!-- Home dashboard -->
+    <string name="home_status_recording">Enregistrement</string>
+    <string name="home_status_paused">En pause</string>
+    <string name="home_status_access_needed">Accès requis</string>
+    <string name="home_status_reconnecting">Reconnexion…</string>
+    <string name="home_status_allow">Autoriser</string>
+    <string name="home_stat_apps">Apps</string>
+    <string name="home_no_apps_selected_title">Aucune app sélectionnée</string>
+    <string name="home_select_apps_action">Choisir</string>
+
+    <!-- History retention -->
+    <string name="settings_retention">Conservation de l\'historique</string>
+    <string name="settings_retention_dialog_title">Conserver l\'historique</string>
+    <string name="settings_retention_description">Les anciennes notifications sont supprimées automatiquement. La corbeille n\'est pas concernée.</string>
+    <string name="settings_retention_forever">Conserver pour toujours</string>
+    <plurals name="settings_retention_days">
+        <item quantity="one">%d jour</item>
+        <item quantity="many">%d jours</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
+
+    <!-- Appearance -->
+    <string name="settings_theme">Thème</string>
+    <string name="settings_app_color_cards">Couleur des cartes par app</string>
+    <string name="language_title">Langue de l\'app</string>
+    <string name="language_phone">Langue du téléphone</string>
+    <string name="settings_theme_dialog_title">Choisir le thème</string>
+    <string name="theme_system">Par défaut du système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_color_teal">Sarcelle</string>
+    <string name="theme_color_blue">Bleu</string>
+    <string name="theme_color_forest">Forêt</string>
+    <string name="theme_color_purple">Violet</string>
+    <string name="theme_color_rose">Rose</string>
+    <string name="theme_color_sunset">Coucher de soleil</string>
+    <string name="theme_color_gold">Or</string>
+
+    <!-- Shared -->
+    <string name="close">Fermer</string>
+    <string name="notification_fallback_title">Notification</string>
+    <string name="share_notification_chooser">Partager la notification</string>
+    <string name="unable_to_open_app">Impossible d\'ouvrir cette app</string>
+    <string name="copied_to_clipboard">Copié dans le presse-papiers</string>
+    <string name="content_description_clear_search">Effacer la recherche</string>
+    <string name="date_today">Aujourd\'hui</string>
+    <string name="date_yesterday">Hier</string>
+    <string name="delete_confirmation_title">Mettre à la corbeille ?</string>
+    <string name="delete_confirmation_message">Vous pourrez restaurer cette notification plus tard depuis la corbeille.</string>
+
+    <!-- History -->
+    <string name="history_title">Historique</string>
+    <string name="history_cap_hint">Affichage des %1$d dernières notifications. Utilisez la recherche ou les filtres pour affiner.</string>
+    <string name="search_notifications_hint">Rechercher des notifications</string>
+    <string name="history_tab_messages">Messages</string>
+    <string name="history_tab_apps">Apps</string>
+    <string name="history_mode_all">Tout</string>
+    <string name="history_mode_conversations">Discussions</string>
+    <string name="history_filter_all_apps">Toutes les apps</string>
+    <string name="history_clear_filters">Effacer les filtres</string>
+    <string name="history_empty">Aucune notification pour l\'instant</string>
+    <string name="history_empty_search">Aucun résultat.</string>
+    <string name="history_empty_filters">Aucune notification ne correspond à ces filtres.</string>
+    <string name="history_custom_date_range">Période personnalisée</string>
+    <string name="history_date_start">Début : %1$s</string>
+    <string name="history_date_end">Fin : %1$s</string>
+    <string name="history_date_range_error">La date de début doit précéder la date de fin.</string>
+    <string name="date_filter_all_time">Depuis le début</string>
+    <string name="date_filter_last_7_days">7 derniers jours</string>
+    <string name="date_filter_last_30_days">30 derniers jours</string>
+    <string name="date_filter_custom">Personnalisé</string>
+    <!-- Premium: home-screen widget -->
+    <string name="widget_title">Notifications récentes</string>
+    <string name="widget_description">Vos dernières notifications enregistrées sur l\'écran d\'accueil.</string>
+    <string name="widget_premium_message">Le widget d\'écran d\'accueil est une fonctionnalité Premium.</string>
+    <string name="widget_premium_action">Débloquer Premium</string>
+    <string name="widget_locked_message">Masqué tant que le verrouillage est activé.</string>
+    <string name="widget_open_app">Ouvrir l\'app</string>
+    <string name="widget_empty_message">Aucune notification pour l\'instant.</string>
+    <!-- Sample rows for the widget picker preview (Android 12+). -->
+    <string name="widget_preview_title_1">Maman</string>
+    <string name="widget_preview_text_1">Appelle-moi quand tu rentres</string>
+    <string name="widget_preview_title_2">Votre commande est en route</string>
+    <string name="widget_preview_text_2">Livraison aujourd\'hui avant 19 h</string>
+    <string name="widget_preview_title_3">Discussion d\'équipe</string>
+    <string name="widget_preview_text_3">Réunion décalée à 15 h 30</string>
+    <!-- Premium: time-of-day filter -->
+    <string name="time_filter_any">Toute heure</string>
+    <string name="time_filter_range">%1$s – %2$s</string>
+    <string name="history_time_range_title">Heure de la journée</string>
+    <string name="history_time_range_hint">Afficher uniquement les notifications reçues entre ces heures, chaque jour de la période choisie.</string>
+    <string name="history_time_from">De : %1$s</string>
+    <string name="history_time_to">À : %1$s</string>
+    <string name="history_time_range_error">Choisissez deux heures différentes.</string>
+
+    <!-- Conversations -->
+    <string name="conversations_empty">Aucune discussion pour l\'instant.\nLes nouveaux messages seront regroupés ici.</string>
+    <string name="conversations_empty_search">Aucune discussion ne correspond à votre recherche.</string>
+    <string name="conversations_empty_filters">Aucune discussion ne correspond à ces filtres.</string>
+    <string name="conversation_empty_messages">Aucun message dans cette discussion.</string>
+    <!-- Sender shown on replies sent from the conversation screen; also marks them as outgoing. -->
+    <string name="conversation_reply_you">Vous</string>
+    <string name="conversation_reply_hint">Répondre</string>
+    <string name="conversation_reply_unavailable">Répondez ici dès qu\'un nouveau message arrive</string>
+    <string name="conversation_reply_premium">Répondez d\'ici avec Premium</string>
+    <string name="premium_feature_badge">Fonctionnalité Premium</string>
+    <string name="conversation_reply_send">Envoyer la réponse</string>
+    <string name="conversation_reply_failed">Échec de l\'envoi. Ouvrez l\'app pour répondre.</string>
+
+    <!-- Manage apps -->
+    <string name="search_apps_hint">Rechercher des apps</string>
+    <string name="select_all">Tout sélectionner</string>
+    <string name="select_apps_count">%1$d apps enregistrées sur %2$d</string>
+    <string name="select_apps_filters">Filtres de titre pour %1$s</string>
+    <string name="loading_apps">Chargement des apps…</string>
+    <string name="select_apps_bulk_selecting">Sélection des apps…</string>
+    <string name="select_apps_bulk_removing">Retrait des apps…</string>
+
+
+    <!-- Insights (M7) -->
+    <string name="insights_title">Statistiques</string>
+    <string name="home_insights">Statistiques</string>
+    <string name="home_insights_description">Tendances d\'activité et apps principales</string>
+    <string name="insights_range_today">Aujourd\'hui</string>
+    <string name="insights_range_7_days">7 jours</string>
+    <string name="insights_range_30_days">30 jours</string>
+    <string name="insights_range_all_time">Depuis le début</string>
+    <string name="insights_total">Notifications</string>
+    <string name="insights_active_apps">Apps actives</string>
+    <string name="insights_busiest_hour">Heure de pointe</string>
+    <string name="insights_none">—</string>
+    <string name="insights_activity">Activité</string>
+    <string name="insights_current_hour">Cette heure</string>
+    <string name="insights_current_day">Aujourd\'hui</string>
+    <string name="insights_current_week">Cette semaine</string>
+    <string name="insights_current_month">Ce mois-ci</string>
+    <string name="insights_current_year">Cette année</string>
+    <string name="insights_chart_description">Graphique d\'activité sur %1$d périodes. Pic : %2$s avec %3$d notifications.</string>
+    <string name="insights_chart_description_empty">Graphique d\'activité. Aucune notification sur cette période.</string>
+    <string name="insights_chart_bar_description">%1$s : %2$d notifications</string>
+    <string name="insights_top_apps">Apps principales</string>
+    <string name="insights_count_and_percent">%1$d · %2$d %%</string>
+    <string name="insights_top_app_description">%1$s, %2$d notifications, %3$d pour cent. Ouvre l\'historique de cette app.</string>
+    <string name="insights_empty">Aucune notification sur cette période.</string>
+    <string name="insights_error">Impossible de charger les statistiques.</string>
+    <string name="insights_retry">Réessayer</string>
+    <string name="insights_locked_title">Débloquer toutes les statistiques</string>
+    <string name="insights_locked_description">Consultez les tendances sur 30 jours et depuis le début, ainsi que les apps principales, avec Premium.</string>
+    <string name="insights_locked_button">Débloquer Premium</string>
+
+    <!-- History multi-select -->
+    <string name="content_description_selected">Sélectionné</string>
+    <string name="content_description_cancel_selection">Annuler la sélection</string>
+    <string name="history_select_all">Tout sélectionner</string>
+    <plurals name="history_selected_count">
+        <item quantity="one">%1$d sélectionnée</item>
+        <item quantity="many">%1$d sélectionnées</item>
+        <item quantity="other">%1$d sélectionnées</item>
+    </plurals>
+    <plurals name="delete_selected_confirmation_message">
+        <item quantity="one">%1$d notification sera mise à la corbeille. Vous pourrez la restaurer plus tard.</item>
+        <item quantity="many">%1$d notifications seront mises à la corbeille. Vous pourrez les restaurer plus tard.</item>
+        <item quantity="other">%1$d notifications seront mises à la corbeille. Vous pourrez les restaurer plus tard.</item>
+    </plurals>
+
+    <!-- App lock: 4-digit PIN; forgot PIN → phone screen lock or recovery code -->
+    <string name="settings_app_lock">Verrouillage de l\'app</string>
+    <string name="app_lock_title">Verrouillage de l\'app</string>
+    <string name="app_lock_intro_title">Verrouillez votre historique de notifications</string>
+    <string name="app_lock_intro_body">Demande un code PIN à 4 chiffres à l\'ouverture de l\'app. Les notifications continuent d\'être enregistrées pendant le verrouillage.</string>
+    <string name="app_lock_forgot_info">Code PIN oublié ? Vous pourrez revenir avec le verrouillage d\'écran du téléphone ou un code de récupération.</string>
+    <string name="app_lock_turn_on">Activer le verrouillage</string>
+    <string name="app_lock_status_on">Verrouillage activé</string>
+    <string name="app_lock_status_on_desc">Votre code PIN est requis pour ouvrir l\'app</string>
+    <string name="app_lock_change">Modifier le code PIN</string>
+    <string name="app_lock_timeout">Verrouiller après avoir quitté l\'app</string>
+    <string name="app_lock_timeout_dialog_title">Verrouiller après</string>
+    <string name="app_lock_timeout_immediately">Immédiatement</string>
+    <string name="app_lock_timeout_30s">Après 30 secondes</string>
+    <string name="app_lock_timeout_1m">Après 1 minute</string>
+    <string name="app_lock_timeout_5m">Après 5 minutes</string>
+    <string name="app_lock_biometric">Déverrouiller par empreinte</string>
+    <string name="app_lock_biometric_enable_title">Utiliser l\'empreinte</string>
+    <string name="app_lock_biometric_enable_subtitle">Confirmez pour activer le déverrouillage par empreinte</string>
+    <string name="app_lock_new_recovery_code">Nouveau code de récupération</string>
+    <string name="app_lock_turn_off">Désactiver le verrouillage</string>
+    <string name="app_lock_turn_off_confirm_title">Désactiver le verrouillage ?</string>
+    <string name="app_lock_turn_off_confirm_body">Toute personne utilisant votre téléphone pourra ouvrir votre historique. Votre code PIN et votre code de récupération seront supprimés.</string>
+    <string name="app_lock_turn_off_confirm">Désactiver</string>
+    <string name="app_lock_verify_title">Saisissez votre code PIN actuel</string>
+    <string name="app_lock_turned_on">Verrouillage activé</string>
+    <string name="app_lock_changed">Code PIN modifié</string>
+    <string name="app_lock_turned_off">Verrouillage désactivé</string>
+
+    <string name="lock_screen_title">Saisissez votre code PIN</string>
+    <string name="lock_screen_subtitle">Notification History est verrouillé</string>
+    <string name="lock_continue">Continuer</string>
+    <string name="lock_forgot_pin">Code PIN oublié ?</string>
+    <string name="lock_biometric_prompt_title">Déverrouiller Notification History</string>
+    <string name="lock_biometric_prompt_subtitle">Confirmez votre identité pour voir votre historique</string>
+    <string name="lock_locked_out">Trop de tentatives. Réessayez dans %1$s</string>
+    <plurals name="lock_wrong_attempts_left">
+        <item quantity="one">Incorrect. Encore %1$d tentative avant un blocage temporaire.</item>
+        <item quantity="many">Incorrect. Encore %1$d tentatives avant un blocage temporaire.</item>
+        <item quantity="other">Incorrect. Encore %1$d tentatives avant un blocage temporaire.</item>
+    </plurals>
+    <string name="pin_pad_delete">Supprimer</string>
+    <string name="pin_pad_fingerprint">Déverrouiller par empreinte</string>
+    <string name="pin_dots_description">%1$d chiffres saisis sur %2$d</string>
+    <string name="lock_forgot_title">Code PIN oublié ?</string>
+    <string name="lock_forgot_subtitle">Confirmez votre identité, puis définissez un nouveau code PIN.</string>
+    <string name="lock_use_screen_lock">Utiliser le verrouillage d\'écran</string>
+    <string name="lock_use_recovery_code">Utiliser le code de récupération</string>
+    <string name="lock_no_screen_lock">Votre téléphone n\'a pas de verrouillage d\'écran : utilisez votre code de récupération.</string>
+    <string name="lock_device_confirm_title">Confirmez votre identité</string>
+    <string name="lock_device_confirm_desc">Utilisez le verrouillage d\'écran du téléphone pour réinitialiser le code PIN de l\'app</string>
+    <string name="lock_device_failed">Impossible de confirmer le verrouillage d\'écran. Réessayez.</string>
+    <string name="lock_recover_code_title">Saisir le code de récupération</string>
+    <string name="lock_recover_code_desc">Le code que vous avez enregistré en activant le verrouillage.</string>
+    <string name="lock_recovery_code_label">Code de récupération</string>
+    <string name="lock_enter_new_pin">Créez un code PIN à 4 chiffres</string>
+    <string name="lock_confirm_pin">Saisissez-le à nouveau pour confirmer</string>
+    <string name="lock_error_mismatch">Les codes PIN ne correspondent pas. Réessayez.</string>
+    <string name="lock_recovery_code_title">Votre code de récupération</string>
+    <string name="lock_recovery_code_body">Utilisez-le si vous oubliez votre code PIN et ne pouvez pas utiliser le verrouillage d\'écran du téléphone. Notez-le ou conservez-le en lieu sûr.</string>
+    <string name="lock_copy_code">Copier</string>
+    <string name="lock_code_copied">Code de récupération copié</string>
+    <string name="lock_code_saved">Je l\'ai enregistré</string>
+    <string name="lock_timeout_short_now">Immédiat</string>
+    <string name="lock_timeout_short_30s">30 s</string>
+    <string name="lock_timeout_short_1m">1 min</string>
+    <string name="lock_timeout_short_5m">5 min</string>
+    <string name="lock_feature_pin">Code PIN</string>
+    <string name="lock_feature_fingerprint">Empreinte</string>
+    <string name="lock_feature_recovery">Récupération</string>
+    <string name="hist_action_reply">Répondre</string>
+    <string name="hist_action_archive">Archiver</string>
+    <string name="hist_action_unarchive">Désarchiver</string>
+    <string name="hist_action_pin">Épingler</string>
+    <string name="hist_action_unpin">Désépingler</string>
+    <string name="history_section_pinned">Épinglées</string>
+    <string name="history_filter_archived">Archivées</string>
+    <string name="history_empty_archived">Aucune notification archivée</string>
+    <string name="history_empty_archived_hint">Appuyez sur une notification et choisissez Archiver pour la garder ici, hors de votre liste principale.</string>
+    <string name="history_swipe_delete">Supprimer</string>
+    <string name="history_swipe_details">Détails</string>
+    <!-- One-time notice before the first in-app reply. -->
+    <string name="reply_notice_title">Nouveau : répondez d\'ici</string>
+    <string name="reply_notice_message">Cette fonctionnalité est nouvelle et peut ne pas marcher avec toutes les apps. Essayez-la, puis ouvrez l\'app de messagerie pour vérifier que votre réponse est partie.</string>
+    <string name="reply_notice_got_it">Compris</string>
+    <string name="hist_action_details">Détails</string>
+    <string name="hist_action_open">Ouvrir</string>
+    <string name="hist_action_trash">Corbeille</string>
+    <!-- Settings redesign -->
+    <string name="set_retention_summary">Suppression auto des anciens éléments · Corbeille conservée</string>
+    <string name="set_retention_forever_short">Toujours</string>
+    <string name="set_theme_system">Système</string>
+    <string name="set_filter_all">Toutes</string>
+    <string name="set_filter_saved">Enregistrées</string>
+    <string name="set_filter_not_saved">Non enregistrées</string>
+    <string name="set_no_apps_match">Aucune app ici</string>
+    <string name="set_instagram">Instagram</string>
+    <string name="set_whatsapp">WhatsApp</string>
+    <string name="set_more_apps">Plus d\'apps</string>
+    <string name="set_perm_subtitle">Nécessaire pour enregistrer vos notifications</string>
+    <string name="set_perm_step_1">Appuyez sur Accéder aux paramètres</string>
+    <string name="set_perm_step_2">Ouvrez Accès aux notifications</string>
+    <string name="set_perm_step_3">Trouvez Notification History</string>
+    <string name="set_perm_step_4">Activez-le</string>
+    <!-- Ads: native ad label and the rewarded "24 h ad-free" offer -->
+    <string name="ads_label">Annonce</string>
+    <string name="ads_rewarded_or">ou</string>
+    <string name="ads_rewarded_button">Regarder une pub · 24 h sans pub</string>
+    <string name="ads_rewarded_loading">Préparation d\'une pub…</string>
+    <string name="ads_ad_free_until">Sans pub jusqu\'à %1$s</string>
+    <string name="ads_rewarded_earned">Aucune pub pendant les prochaines 24 heures</string>
+
+    <!-- Premium: deleted-message recovery -->
+    <string name="deleted_title">Messages supprimés</string>
+    <string name="deleted_intro">Quand quelqu\'un supprime un message WhatsApp alors que sa notification est encore affichée, Notification History conserve l\'original ici.</string>
+    <string name="deleted_empty_title">Aucun message supprimé pour l\'instant</string>
+    <string name="deleted_locked_text">Débloquez Premium pour lire ce message supprimé</string>
+    <plurals name="deleted_unlock_button">
+        <item quantity="one">Débloquer pour lire %d message supprimé</item>
+        <item quantity="many">Débloquer pour lire %d messages supprimés</item>
+        <item quantity="other">Débloquer pour lire %d messages supprimés</item>
+    </plurals>
+    <string name="deleted_at">Supprimé %1$s</string>
+    <string name="home_deleted_none">Lisez les messages supprimés</string>
+    <plurals name="home_deleted_count">
+        <item quantity="one">%d message récupéré</item>
+        <item quantity="many">%d messages récupérés</item>
+        <item quantity="other">%d messages récupérés</item>
+    </plurals>
+    <string name="alert_deleted_title">%1$s a supprimé un message</string>
+    <string name="alert_keyword_title">« %1$s » de %2$s</string>
+    <string name="smart_alert_channel_name">Alertes messages supprimés et mots-clés</string>
+    <string name="smart_alert_channel_description">Alertes lorsqu\'un message supprimé est récupéré ou qu\'un mot-clé apparaît</string>
+
+    <!-- Premium: settings -->
+    <string name="pro_badge">PRO</string>
+    <string name="settings_alerts_section">Alertes intelligentes</string>
+    <string name="settings_deleted_alerts">Alertes messages supprimés</string>
+    <string name="settings_keyword_alerts">Alertes mots-clés</string>
+    <string name="settings_daily_reminder">Rappel quotidien</string>
+    <string name="settings_reminder_time">Heure du rappel</string>
+    <string name="reminder_time_save">Enregistrer</string>
+    <string name="daily_reminder_channel_name">Rappel quotidien</string>
+    <string name="daily_reminder_channel_description">Un rappel par jour, à l\'heure choisie, les jours où vous n\'avez pas ouvert l\'app</string>
+    <string name="daily_reminder_title">Vous avez manqué quelque chose ?</string>
+    <plurals name="daily_reminder_text">
+        <item quantity="one">%1$d notification enregistrée aujourd\'hui. Appuyez pour la voir.</item>
+        <item quantity="many">%1$d notifications enregistrées aujourd\'hui. Appuyez pour les voir.</item>
+        <item quantity="other">%1$d notifications enregistrées aujourd\'hui. Appuyez pour les voir.</item>
+    </plurals>
+    <string name="settings_hidden_apps">Apps masquées</string>
+    <string name="settings_backup_section">Sauvegarde et export</string>
+    <string name="settings_backup">Sauvegarder</string>
+    <string name="settings_restore">Restaurer une sauvegarde</string>
+    <string name="settings_export_csv">Exporter en tableur (CSV)</string>
+    <string name="settings_transfer_running">En cours…</string>
+    <plurals name="backup_done">
+        <item quantity="one">%d notification sauvegardée</item>
+        <item quantity="many">%d notifications sauvegardées</item>
+        <item quantity="other">%d notifications sauvegardées</item>
+    </plurals>
+    <plurals name="restore_done">
+        <item quantity="one">%d notification restaurée</item>
+        <item quantity="many">%d notifications restaurées</item>
+        <item quantity="other">%d notifications restaurées</item>
+    </plurals>
+    <plurals name="export_done">
+        <item quantity="one">%d notification exportée</item>
+        <item quantity="many">%d notifications exportées</item>
+        <item quantity="other">%d notifications exportées</item>
+    </plurals>
+    <string name="transfer_failed">Opération inachevée. Veuillez réessayer.</string>
+    <string name="restore_invalid">Ce fichier n\'est pas une sauvegarde Notification History</string>
+    <string name="set_retention_year_short">1 an</string>
+
+    <!-- Premium: keyword alerts -->
+    <string name="keyword_intro">Recevez une alerte quand une notification enregistrée contient l\'un de ces mots : un code OTP, un nom, « urgent ».</string>
+    <string name="keyword_add_hint">Ajouter un mot-clé</string>
+    <string name="keyword_empty">Aucun mot-clé pour l\'instant</string>
+    <string name="alerts_blocked">Notification History ne peut pas afficher d\'alertes pour le moment</string>
+    <string name="alerts_allow">Autoriser</string>
+
+    <!-- Premium: hidden apps -->
+    <string name="hidden_intro">Les apps masquées n\'apparaissent pas dans Historique, Accueil et Statistiques. Leurs notifications sont toujours enregistrées ; ouvrez-les d\'ici.</string>
+    <string name="hidden_section">Masquées</string>
+    <string name="hidden_add_section">Apps enregistrées</string>
+    <string name="hidden_hide">Masquer</string>
+    <string name="hidden_unhide">Afficher</string>
+    <string name="hidden_empty">Sélectionnez d\'abord des apps à enregistrer</string>
+    <string name="hidden_verify_title">Déverrouiller les apps masquées</string>
+    <string name="hidden_verify_desc">Confirmez votre identité pour voir les apps masquées</string>
+
+    <!-- Premium: smarter filters -->
+    <string name="filters_only_section">Enregistrer uniquement les titres contenant</string>
+    <string name="filters_block_section">Ne jamais enregistrer si contient</string>
+    <string name="label_add_block_word">Ajouter un mot à bloquer</string>
+    <string name="label_no_block_words">Aucun mot bloqué</string>
+    <plurals name="filters_free_limit">
+        <item quantity="one">Version gratuite : %d filtre par app</item>
+        <item quantity="many">Version gratuite : jusqu\'à %d filtres par app</item>
+        <item quantity="other">Version gratuite : jusqu\'à %d filtres par app</item>
+    </plurals>
+
+    <!-- Premium sheet benefits -->
+    <string name="premium_sheet_benefit_deleted">Lire les messages supprimés</string>
+    <string name="premium_sheet_benefit_media">Enregistrer photos et messages vocaux</string>
+    <string name="media_photo_description">Photo enregistrée</string>
+    <string name="media_play_voice_note">Lire le message vocal</string>
+    <string name="media_pause_voice_note">Mettre en pause le message vocal</string>
+    <string name="media_storage_title">Les photos occupent %1$s</string>
+    <string name="media_storage_message">Les photos et messages vocaux enregistrés occupent de l\'espace sur votre téléphone. Les supprimer pour libérer de l\'espace ? Vos messages seront conservés.</string>
+    <string name="media_storage_delete">Supprimer les photos</string>
+    <string name="media_storage_keep">Continuer</string>
+    <string name="media_storage_deleted">Photos supprimées. %1$s libérés.</string>
+    <string name="message_edited_time">Modifié · %1$s</string>
+    <!-- Formats, not translated -->
+    <string name="message_edited_original">Message d\'origine</string>
+    <string name="message_edited_locked">Débloquez Premium pour voir ce qui était écrit avant la modification</string>
+    <string name="premium_sheet_benefit_edited">Voir les messages modifiés</string>
+    <string name="saved_media_title">Photos et messages vocaux</string>
+    <string name="saved_media_intro">Les photos et messages vocaux qu\'on vous envoie sur WhatsApp sont conservés ici, même s\'ils sont supprimés ensuite.</string>
+    <string name="saved_media_empty_title">Aucune photo enregistrée pour l\'instant</string>
+    <string name="saved_media_locked">Débloquez Premium pour garder les photos et messages vocaux qu\'on vous envoie</string>
+    <string name="saved_media_delete_all">Supprimer toutes les photos et messages vocaux</string>
+    <string name="saved_media_delete_all_title">Supprimer toutes les photos et messages vocaux ?</string>
+    <string name="saved_media_delete_all_message">Toutes les photos et tous les messages vocaux enregistrés seront définitivement supprimés. Vos messages seront conservés.</string>
+    <plurals name="saved_media_delete_selected_title">
+        <item quantity="one">Supprimer %1$d élément ?</item>
+        <item quantity="many">Supprimer %1$d éléments ?</item>
+        <item quantity="other">Supprimer %1$d éléments ?</item>
+    </plurals>
+    <string name="saved_media_delete_selected_message">Les photos et messages vocaux sélectionnés seront définitivement supprimés. Leurs messages seront conservés.</string>
+    <string name="saved_media_deleted">Supprimé. %1$s libérés.</string>
+    <string name="saved_media_stop_saving">Ne plus enregistrer les photos</string>
+    <string name="saved_media_start_saving">Enregistrer les photos</string>
+    <string name="saved_media_saving_stopped">Les nouvelles photos et messages vocaux ne seront plus enregistrés. Ceux déjà ici sont conservés.</string>
+    <string name="saved_media_saving_started">Les nouvelles photos et messages vocaux seront de nouveau enregistrés.</string>
+    <string name="saved_media_off_intro">Enregistrement désactivé. Les nouvelles photos et messages vocaux ne sont pas conservés ; réactivez-le depuis le menu.</string>
+    <string name="home_saved_media_none">Gardez les photos qu\'on vous envoie</string>
+    <plurals name="home_saved_media_count">
+        <item quantity="one">%d enregistré</item>
+        <item quantity="many">%d enregistrés</item>
+        <item quantity="other">%d enregistrés</item>
+    </plurals>
+    <string name="premium_sheet_benefit_forever">Historique conservé pour toujours</string>
+    <string name="premium_sheet_benefit_backup">Sauvegarde et export</string>
+    <string name="premium_sheet_benefit_keywords">Alertes mots-clés</string>
+    <string name="premium_sheet_benefit_hidden">Apps masquées</string>
+    <string name="premium_sheet_benefit_insights">Statistiques avancées</string>
+    <string name="premium_sheet_benefit_block">Bloquer des mots</string>
+
+    <!-- Notification listener service -->
+    <string name="notification_listener_label">Écouteur de notifications</string>
+
+    <!-- Share / copy text -->
+    <string name="share_text_no_title">Sans titre</string>
+    <string name="share_text_no_message">Aucun message</string>
+    <string name="share_text_unknown_time">Heure inconnue</string>
+    <string name="share_text_app">App : %1$s</string>
+    <string name="share_text_title">Titre : %1$s</string>
+    <string name="share_text_message">Message : %1$s</string>
+    <string name="share_text_time">Heure : %1$s</string>
+    <string name="separator_dot">" · "</string>
+
+    <!-- CSV export -->
+    <string name="csv_header">Date,App,Package,Titre,Message,Supprimé le</string>
+
+    <!-- Billing errors -->
+    <string name="billing_error_unavailable">Facturation indisponible pour le moment. Veuillez réessayer plus tard.</string>
+    <string name="billing_error_disconnected_retry">Service de facturation déconnecté. Nous réessaierons à votre prochaine tentative.</string>
+    <string name="billing_error_product_unavailable">Produit indisponible pour le moment. Veuillez réessayer plus tard.</string>
+    <string name="billing_error_load_details">Impossible de charger les détails du produit. Veuillez réessayer.</string>
+    <string name="billing_error_product_not_ready">Produit pas encore prêt. Chargement du prix…</string>
+    <string name="billing_error_start_purchase">Impossible de lancer l\'achat. Veuillez réessayer.</string>
+    <string name="billing_error_verify_unavailable">Impossible de vérifier les achats pour le moment.</string>
+    <string name="billing_error_canceled">Achat annulé.</string>
+    <string name="billing_error_disconnected">Service de facturation déconnecté. Veuillez réessayer.</string>
+    <string name="billing_error_failed">Échec de l\'achat : %1$s</string>
+    <string name="billing_error_verification_failed">Échec de la vérification de l\'achat.</string>
+    <string name="billing_error_pending">Achat en attente. Vous obtiendrez Premium une fois qu\'il sera finalisé.</string>
+    <string name="billing_error_acknowledge">Impossible de confirmer l\'achat. Veuillez contacter l\'assistance.</string>
+</resources>

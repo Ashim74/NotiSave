@@ -9,16 +9,22 @@ plugins {
     id("com.google.firebase.crashlytics")
 }
 
-android {
+android     {
     namespace = "com.droidnova.notificationhistory"
     compileSdk = 36
+
+    // Ship only the app's own languages; libraries' extra translations would add megabytes. Keep in
+    // step with res/xml/locales_config.xml and AppLanguage.supported.
+    androidResources {
+        localeFilters += listOf("en", "hi", "es", "pt-rBR", "fr", "de", "in", "ru", "uk", "ja", "ko", "ar")
+    }
 
     defaultConfig {
         applicationId = "com.droidnova.notificationhistory"
         minSdk = 26
         targetSdk = 36
-        versionCode = 30
-        versionName = "1.30"
+        versionCode = 32
+        versionName = "1.32"
 
         buildConfigField("String", "PLAY_STORE_LICENSE_KEY", "\"${project.findProperty("PLAY_STORE_LICENSE_KEY")}\"")
 
@@ -81,6 +87,7 @@ ksp {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.palette.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.activity.compose)

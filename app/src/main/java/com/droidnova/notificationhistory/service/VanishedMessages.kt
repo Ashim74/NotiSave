@@ -116,6 +116,47 @@ internal class LoneSurvivors(private val windowMs: Long = LONE_SURVIVOR_WINDOW_M
     }
 }
 
+/**
+ * A WhatsApp thread showing a single message that is deleted for everyone is simply cancelled,
+ * with no "This message was deleted" re-post and nothing left to compare (seen on a device:
+ * 2.6 s and 7 s after arrival). Reading the chat cancels it the same way, so this is a best
+ * guess: a lone message whose thread the app cancels within [windowMs] of its arrival counts
+ * as deleted. A tap on the notification (REASON_CLICK) or a swipe never reaches here.
+ */
+internal class SoloMessages(private val windowMs: Long = SOLO_DELETE_WINDOW_MS) {
+
+    private val entries = HashMap<String, Pair<ExtractedMessage, Long>>()
+
+    /** Remembers when [posted] arrived if it is the only message shown; forgets [key] otherwise. */
+    fun onPosted(key: String, posted: List<ExtractedMessage>, now: Long) {
+        synchronized(entries) {
+            val single = posted.singleOrNull()?.takeIf { it.timestamp > 0 }
+            if (single == null) {
+                entries.remove(key)
+                return
+            }
+            // A re-post of the same message keeps its first arrival time.
+            val known = entries[key]
+            if (known == null || known.first.identity() != single.identity()) {
+                entries[key] = single to now
+            }
+        }
+    }
+
+    /** The lone message of [key] if it arrived within [windowMs] of [now]; forgets [key]. */
+    fun take(key: String, now: Long): ExtractedMessage? = synchronized(entries) {
+        entries.remove(key)?.takeIf { (_, at) -> now - at in 0..windowMs }?.first
+    }
+
+    companion object {
+        /** Senders usually take back a wrong message within seconds. */
+        const val SOLO_DELETE_WINDOW_MS = 60_000L
+
+        /** Only WhatsApp is known to cancel a thread this way on delete-for-everyone. */
+        val PACKAGES = setOf("com.whatsapp", "com.whatsapp.w4b")
+    }
+}
+
 /** A saved chat message, as compared with a re-posted thread. */
 internal data class SavedThreadMessage(
     val id: Long,

@@ -117,6 +117,41 @@ class VanishedMessagesTest {
     }
 
     @Test
+    fun `a lone message cancelled soon after it arrived counts as deleted`() {
+        // Seen on a device: "Yeah" alone, deleted for everyone, cancelled 2.6 s later.
+        val solo = SoloMessages(windowMs = 60_000)
+        solo.onPosted("chat", listOf(msg("Yeah", 100)), now = 10_000)
+        assertEquals(msg("Yeah", 100), solo.take("chat", now = 12_600))
+        // Taken once: a second removal of the same key decides nothing.
+        assertEquals(null, solo.take("chat", now = 12_700))
+    }
+
+    @Test
+    fun `a lone message cancelled after the window is not deleted`() {
+        val solo = SoloMessages(windowMs = 60_000)
+        solo.onPosted("chat", listOf(msg("Hi", 100)), now = 0)
+        assertEquals(null, solo.take("chat", now = 60_001))
+    }
+
+    @Test
+    fun `the window counts from the first arrival of the message`() {
+        val solo = SoloMessages(windowMs = 60_000)
+        solo.onPosted("chat", listOf(msg("Hi", 100)), now = 0)
+        solo.onPosted("chat", listOf(msg("Hi", 100)), now = 50_000) // same message re-posted
+        assertEquals(null, solo.take("chat", now = 70_000))
+    }
+
+    @Test
+    fun `a thread with several messages or no times is not a lone message`() {
+        val solo = SoloMessages(windowMs = 60_000)
+        solo.onPosted("chat", listOf(msg("Hi", 100)), now = 0)
+        solo.onPosted("chat", listOf(msg("Hi", 100), msg("There", 200)), now = 1_000)
+        assertEquals(null, solo.take("chat", now = 2_000))
+        solo.onPosted("other", listOf(msg("Hi", 0)), now = 0)
+        assertEquals(null, solo.take("other", now = 1_000))
+    }
+
+    @Test
     fun `a thread without message times decides nothing`() {
         val posted = listOf(msg("1", 0L), msg("3", 300L))
         assertEquals(emptyList<Long>(), findVanishedMessageIds(thread, posted))

@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -31,6 +32,7 @@ import com.droidnova.notificationhistory.core.lock.LocalBiometricGate
 import com.droidnova.notificationhistory.presentation.screens.lock.AppLockGate
 import com.droidnova.notificationhistory.presentation.screens.lock.LockScreen
 import com.droidnova.notificationhistory.data.datastore.UserPreferences
+import com.droidnova.notificationhistory.presentation.components.LocalAppColorCards
 import com.droidnova.notificationhistory.presentation.navigation.AppNavGraph
 import com.droidnova.notificationhistory.presentation.navigation.LaunchAction
 import com.droidnova.notificationhistory.presentation.screens.splash.SplashIntro
@@ -39,6 +41,7 @@ import com.droidnova.notificationhistory.presentation.ui.theme.isDark
 import com.droidnova.notificationhistory.service.ListenerReconnector
 import com.droidnova.notificationhistory.service.ListenerWatchdog
 import com.droidnova.notificationhistory.utils.Analytics
+import com.droidnova.notificationhistory.utils.AppLanguage
 import com.droidnova.notificationhistory.widget.WidgetUpdater
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -49,6 +52,8 @@ class MainActivity : FragmentActivity() {
     private lateinit var billingManager: PremiumBillingManager
     private val appLock by lazy { AppLock.get(applicationContext) }
     private lateinit var biometricGate: BiometricGate
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(AppLanguage.wrap(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
@@ -84,6 +89,7 @@ class MainActivity : FragmentActivity() {
             val themeMode by viewModel.themeMode.collectAsState()
             val darkTheme = themeMode.isDark()
             val themeColor by viewModel.themeColor.collectAsState()
+            val appColorCards by viewModel.appColorCards.collectAsState()
             // System bar icon contrast must follow the in-app theme, not only the OS setting.
             LaunchedEffect(darkTheme) { applyEdgeToEdge(darkTheme) }
 
@@ -91,7 +97,8 @@ class MainActivity : FragmentActivity() {
 
             CompositionLocalProvider(
                 LocalPremiumBillingManager provides billingManager,
-                LocalBiometricGate provides biometricGate
+                LocalBiometricGate provides biometricGate,
+                LocalAppColorCards provides appColorCards
             ) {
                 AppTheme(darkTheme = darkTheme, themeColor = themeColor) {
                     Box(

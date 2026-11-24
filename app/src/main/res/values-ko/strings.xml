@@ -1,0 +1,637 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Notification History</string>
+    <string name="warning_only_matching_titles">추가한 제목과 일치하는 알림만 저장돼요</string>
+    <string name="label_add_title_filter">다음을 포함하는 제목만 저장…</string>
+    <string name="btn_add">추가</string>
+    <string name="btn_clear_all_filters">모든 필터 지우기</string>
+    <string name="label_no_filters">필터 없음 — 모든 알림이 저장돼요</string>
+    <string name="btn_save">저장</string>
+    <string name="btn_apply">적용</string>
+    <string name="remove">삭제</string>
+    <string name="back">뒤로</string>
+    <string name="premium_sheet_title">프리미엄으로 업그레이드</string>
+    <string name="premium_sheet_subtitle">삭제된 메시지 읽기, 기록 영구 보관, 광고 제거 등 다양한 혜택을 누리세요.</string>
+    <string name="premium_sheet_benefit_no_ads">광고 없는 사용 환경</string>
+    <string name="premium_sheet_benefit_themes">모든 색상 테마</string>
+    <string name="premium_sheet_benefit_fingerprint">지문 잠금 해제</string>
+    <string name="premium_sheet_button_with_price">%1$s에 잠금 해제</string>
+    <string name="premium_sheet_button_loading">가격 불러오는 중…</string>
+    <string name="premium_sheet_secure_note">언제든 다시 설치하세요 — 같은 Google 계정으로 프리미엄이 복원돼요.</string>
+    <string name="premium_welcome_title">프리미엄 잠금 해제됨</string>
+    <string name="premium_welcome_message">앱을 지원해 주셔서 감사합니다! 프리미엄 혜택을 적용하려면 앱을 다시 시작해 주세요.</string>
+    <string name="premium_welcome_connect_label">소통해요</string>
+    <string name="premium_welcome_instagram">Instagram에서 팔로우하기</string>
+    <string name="premium_welcome_whatsapp">WhatsApp 커뮤니티 참여하기</string>
+    <string name="premium_welcome_restart_hint">다시 시작하면 프리미엄 혜택이 바로 적용돼요.</string>
+    <string name="premium_welcome_restart_button">지금 다시 시작</string>
+    <string name="premium_welcome_later_button">나중에</string>
+    <string name="premium_menu_remove_ads">광고 제거</string>
+    <string name="premium_menu_already_unlocked">프리미엄 잠금 해제됨</string>
+    <string name="settings_privacy_options">개인정보 보호 옵션</string>
+
+    <!-- About screen -->
+    <string name="about_title">정보</string>
+    <string name="rate_us">평가하기</string>
+    <plurals name="rate_us_star_description">
+        <item quantity="other">별 %d개</item>
+    </plurals>
+    <string name="share_us">공유하기</string>
+    <string name="report_bugs">버그 신고</string>
+    <string name="follow_instagram">Instagram에서 팔로우하기</string>
+    <string name="join_whatsapp">WhatsApp 커뮤니티 참여하기</string>
+    <string name="about_version">버전 %1$s</string>
+    <string name="checkout_other_apps">다른 앱 둘러보기</string>
+    <string name="check_more_apps_playstore">Play 스토어에서 더 많은 앱 보기</string>
+    <string name="other_app_clipboard_description">최근에 복사한 텍스트를 저장해 빠르게 붙여넣을 수 있어요.</string>
+    <string name="other_app_flash_alert_description">전화, 메시지, 알림이 오면 플래시로 알려 줘요.</string>
+    <string name="bvr_app_description">앱을 닫거나, 휴대전화가 잠겨 있거나, 최근 앱에서 지운 후에도 동영상을 녹화해요.</string>
+    <string name="secret_calculator_app_description">스마트한 계산기 화면 뒤에 사진, 동영상, 파일을 숨기세요. 안전하고 간편하며 은밀해요.</string>
+    <string name="notification_history_app_title">Notification History</string>
+    <string name="notification_history_app_description">지운 알림을 바로 복구하세요. 부재중 전화, 메시지, 리마인더를 언제든 확인할 수 있어요.</string>
+
+    <!-- View model / utilities -->
+    <string name="share_via">공유 방법</string>
+    <string name="copied_text_label">복사한 텍스트</string>
+    <string name="copy_failed_message">복사하지 못했어요: %1$s</string>
+    <string name="share_app_text">이 앱을 확인해 보세요: https://play.google.com/store/apps/details?id=%1$s</string>
+    <string name="share_app_chooser">앱 공유 방법</string>
+    <string name="export_success">내보내기 완료</string>
+    <string name="export_failed">내보내기 실패: %1$s</string>
+    <string name="import_title">가져오기</string>
+    <string name="import_instruction">가져올 텍스트를 선택하세요</string>
+    <string name="import_button">가져오기</string>
+    <string name="import_invalid_file">올바른 텍스트 파일을 선택하세요</string>
+    <string name="import_none_found">선택한 파일에서 올바른 항목을 찾지 못했어요</string>
+    <string name="import_read_error">파일을 읽지 못했어요: %1$s</string>
+    <string name="feedback_email_subject">앱 의견</string>
+    <string name="report_bugs_title">버그 신고</string>
+    <string name="no_email_client">설치된 이메일 앱이 없어요.</string>
+    <string name="version_unknown">버전: 알 수 없음</string>
+    <string name="error_app_not_found_play_store">Play 스토어에서 앱을 찾을 수 없어요</string>
+    <string name="unknown_value">알 수 없음</string>
+    <string name="feedback_email_subject_detailed">앱 의견 - %1$s (%2$s)</string>
+    <string name="feedback_email_body">기기: %1$s %2$s Android 버전: %3$s (API %4$d) --- 이 줄 아래에 의견을 작성해 주세요 ---</string>
+    <string name="support_subject_bug">버그 신고 - %1$s (%2$s)</string>
+    <string name="support_subject_feedback">의견 - %1$s (%2$s)</string>
+    <string name="support_header_bug">버그 세부정보:</string>
+    <string name="support_header_feedback">의견 세부정보:</string>
+    <string name="support_email_body">기기: %1$s %2$s\nAndroid 버전: %3$s (API %4$d)\n\n%5$s\n</string>
+    <string name="unknown">알 수 없음\n</string>
+    <string name="something_went_wrong">문제가 발생했어요</string>
+    <string name="no_email_app_found">이메일 앱을 찾을 수 없어요</string>
+
+    <string name="content_description_back">뒤로</string>
+    <string name="content_description_menu">메뉴</string>
+    <string name="content_description_copy">복사</string>
+    <string name="content_description_more_options">옵션 더보기</string>
+    <string name="content_description_share">공유</string>
+    <string name="content_description_delete">삭제</string>
+    <string name="content_description_favourite">즐겨찾기</string>
+    <string name="content_description_add_text">텍스트 추가</string>
+    <string name="content_description_search">검색</string>
+    <string name="content_description_close_search">검색 닫기</string>
+
+    <string name="notification_permission_title">알림 액세스 허용</string>
+    <string name="notification_permission_description">
+알림을 저장하고 정리하려면 알림 액세스 권한이 필요해요.\n\n사용 설정 방법:\n1) “설정으로 이동” 탭\n2) “알림 액세스” 열기\n3) “Notification History” 찾기\n4) 액세스 사용 설정
+</string>
+
+    <string name="notification_permission_required_message">이 앱을 사용하려면 알림 액세스를 허용해야 해요.</string>
+    <string name="notification_permission_toast_message">
+“Notification History” 찾기 → 액세스 사용 설정.
+</string>
+    <string name="manage_selected_apps_message">선택한 앱을 관리하려면 앱 선택을 탭하세요.</string>
+    <string name="go_to_settings">설정으로 이동</string>
+
+    <!-- Home dashboard and general settings -->
+    <string name="settings_title">설정</string>
+    <string name="home_manage_apps">앱 관리</string>
+    <string name="battery_warning_title">안정성 개선</string>
+    <string name="fix">해결</string>
+    <string name="reliability_step_battery">배터리 최적화 사용 중지</string>
+    <string name="reliability_step_samsung">Notification History를 “절전 예외 앱”에 추가하세요 (배터리 › 백그라운드 사용 제한)</string>
+    <string name="reliability_step_autostart">Notification History의 자동 실행 및 백그라운드 실행을 허용하세요</string>
+    <string name="reliability_open">열기</string>
+    <string name="reliability_done">완료</string>
+    <string name="reliability_setup_title">계속 저장되도록 설정</string>
+    <string name="reliability_setup_subtitle">Android와 휴대전화의 배터리 관리자가 백그라운드 앱을 중지할 수 있어요. 알림이 계속 저장되도록 아래 단계를 완료하세요.</string>
+    <string name="reliability_setup_access_title">알림 액세스</string>
+    <string name="reliability_setup_access_desc">앱이 알림을 읽고 저장할 수 있게 해요</string>
+    <string name="reliability_setup_battery_title">배터리 최적화 사용 안함</string>
+    <string name="reliability_setup_battery_desc">Android가 앱을 절전 상태로 전환하지 않게 해요</string>
+    <string name="reliability_setup_oem_title">백그라운드에서 실행</string>
+    <string name="reliability_setup_oem_confirm">사용 설정했어요</string>
+    <string name="reliability_setup_alerts_title">알림</string>
+    <string name="reliability_setup_alerts_desc">저장이 중지되면 앱이 알려 줄 수 있게 해요</string>
+    <string name="reliability_setup_step_done">완료</string>
+    <string name="reliability_setup_finish">모두 완료</string>
+    <string name="reliability_setup_later">나중에</string>
+    <string name="reliability_setup_open">설정</string>
+    <string name="settings_background_activity">백그라운드 활동</string>
+    <string name="settings_background_activity_value">앱이 계속 실행되도록 설정 — 탭하여 열기</string>
+    <string name="home_auto_reconnect_offer">저장이 중지됐어요. 자동 재연결을 사용 설정하세요</string>
+    <string name="auto_reconnect_turn_on">사용 설정</string>
+    <string name="auto_reconnect_turned_on">자동 재연결 사용 중</string>
+    <string name="auto_reconnect_sheet_title">새 알림이 저장되지 않고 있어요</string>
+    <string name="auto_reconnect_sheet_message">휴대전화가 백그라운드에서 %1$s을(를) 종료해서 새 알림이 기록에 저장되지 않았어요.\n\n자동 재연결을 사용 설정하면 %1$s이(가) 15분마다 확인하고 자동으로 다시 저장을 시작해요. 설정에서 언제든 사용 중지할 수 있어요.</string>
+    <string name="auto_reconnect_sheet_later">나중에</string>
+    <string name="settings_background_recovery_card_title">알림이 저장되지 않나요?</string>
+    <string name="settings_background_recovery_card_off">자동 재연결을 사용 설정하세요. 앱이 15분마다 확인하고 자동으로 다시 저장을 시작해요.</string>
+    <string name="settings_background_recovery_card_on">자동 재연결이 사용 중이에요. 앱이 15분마다 확인하고 자동으로 다시 저장을 시작해요.</string>
+    <string name="reliability_setup_recovery_title">자동 재연결</string>
+    <string name="reliability_setup_recovery_desc">저장이 자꾸 중지되면 앱이 15분마다 확인하고 자동으로 다시 연결해요</string>
+    <string name="reliability_setup_recovery_action">사용 설정</string>
+    <string name="billing_unavailable">지금은 결제를 사용할 수 없어요.</string>
+    <string name="purchase_unavailable">이 화면에서 구매를 시작할 수 없어요.</string>
+    <string name="settings_tracking_section">수집</string>
+    <string name="settings_history_section">기록</string>
+    <string name="settings_notification_access">알림 액세스</string>
+    <string name="settings_permission_granted">허용됨</string>
+    <string name="settings_value_needed">필요 — 탭하여 허용</string>
+    <string name="settings_value_on">사용</string>
+    <string name="settings_value_off">사용 안함</string>
+    <string name="settings_battery_unrestricted">제한 없음</string>
+    <string name="settings_battery_restricted">제한됨 — 탭하여 해결</string>
+    <string name="settings_general_section">일반</string>
+    <string name="settings_app_section">앱</string>
+    <plurals name="settings_apps_count">
+        <item quantity="other">앱 %d개</item>
+    </plurals>
+    <string name="settings_battery_optimization">배터리 최적화</string>
+    <string name="settings_premium_active">프리미엄 사용 중</string>
+    <string name="settings_feedback">의견 및 지원</string>
+    <string name="delete">삭제</string>
+    <string name="cancel">취소</string>
+    <string name="move_to_trash">휴지통으로 이동</string>
+    <string name="trash_title">휴지통</string>
+    <string name="trash_empty">휴지통이 비어 있어요.</string>
+    <string name="trash_deleted_at">%1$s에 삭제됨</string>
+    <string name="trash_restore">복원</string>
+    <string name="trash_restore_all">모두 복원</string>
+    <string name="trash_restore_all_question">모든 알림을 복원할까요?</string>
+    <string name="trash_restore_all_confirmation">휴지통에 있는 모든 알림이 기록으로 복원돼요.</string>
+    <string name="trash_delete_permanently">영구 삭제</string>
+    <string name="trash_delete_permanently_question">영구 삭제할까요?</string>
+    <string name="trash_delete_confirmation">이 알림은 복구할 수 없어요.</string>
+    <string name="trash_empty_action">휴지통 비우기</string>
+    <string name="trash_empty_question">휴지통을 비울까요?</string>
+    <string name="trash_empty_confirmation">휴지통에 있는 모든 알림이 영구 삭제되며 복구할 수 없어요.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">건너뛰기</string>
+    <string name="onboarding_get_started">시작하기</string>
+    <string name="onboarding_continue">계속</string>
+    <string name="onboarding_allow_access">액세스 허용</string>
+    <string name="onboarding_done">완료</string>
+    <string name="onboarding_intro_title">이제 알림을 놓치지 마세요</string>
+    <string name="onboarding_feature_saves">밀어서 지운 알림도 저장돼요</string>
+    <string name="onboarding_feature_deleted">삭제된 메시지를 나중에 읽을 수 있어요</string>
+    <string name="onboarding_feature_private">데이터는 휴대전화 밖으로 나가지 않아요</string>
+    <string name="onboarding_access_title">알림 액세스 허용</string>
+    <string name="onboarding_access_description">Android는 앱이 알림을 읽기 전에 항상 허락을 받아요. 데이터는 휴대전화 밖으로 나가지 않아요.</string>
+    <string name="onboarding_access_granted_hint">준비됐어요. 이제 저장할 앱을 선택하세요.</string>
+    <string name="onboarding_apps_title">저장할 앱 선택</string>
+    <string name="onboarding_apps_description">메시지 앱은 미리 선택되어 있어요. 언제든 변경할 수 있어요.</string>
+
+    <!-- Recording-stopped alert -->
+    <string name="alert_channel_name">저장 상태</string>
+    <string name="alert_channel_description">Notification History가 알림 저장을 중지하면 알려 줘요.</string>
+    <string name="alert_listener_stopped_title">저장 중지됨</string>
+    <string name="alert_listener_stopped_text">Notification History의 연결이 끊어져 알림을 저장하지 않고 있어요. 탭하여 다시 연결하세요.</string>
+
+    <!-- Launcher shortcuts -->
+    <string name="shortcut_search_short">검색</string>
+    <string name="shortcut_search_long">알림 검색</string>
+    <string name="shortcut_history_short">기록</string>
+    <string name="shortcut_history_long">알림 기록 열기</string>
+    <string name="shortcut_insights_short">인사이트</string>
+    <string name="shortcut_insights_long">인사이트 열기</string>
+
+    <!-- Empty-state helpers -->
+    <string name="trash_empty_description">삭제한 알림은 %1$d일 동안 여기에 보관된 후 완전히 삭제돼요.</string>
+    <string name="insights_empty_description">알림이 저장되면 추세와 상위 앱이 여기에 표시돼요.</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">홈</string>
+
+    <!-- Home dashboard -->
+    <string name="home_status_recording">저장 중</string>
+    <string name="home_status_paused">일시중지됨</string>
+    <string name="home_status_access_needed">액세스 필요</string>
+    <string name="home_status_reconnecting">다시 연결하는 중…</string>
+    <string name="home_status_allow">허용</string>
+    <string name="home_stat_apps">앱</string>
+    <string name="home_no_apps_selected_title">선택한 앱 없음</string>
+    <string name="home_select_apps_action">선택</string>
+
+    <!-- History retention -->
+    <string name="settings_retention">기록 보관 기간</string>
+    <string name="settings_retention_dialog_title">기록 보관 기간</string>
+    <string name="settings_retention_description">오래된 알림은 자동으로 삭제돼요. 휴지통의 항목은 영향을 받지 않아요.</string>
+    <string name="settings_retention_forever">영구 보관</string>
+    <plurals name="settings_retention_days">
+        <item quantity="other">%d일</item>
+    </plurals>
+
+    <!-- Appearance -->
+    <string name="settings_theme">테마</string>
+    <string name="settings_app_color_cards">앱별 카드 색상</string>
+    <string name="language_title">앱 언어</string>
+    <string name="language_phone">휴대전화 언어</string>
+    <string name="settings_theme_dialog_title">테마 선택</string>
+    <string name="theme_system">시스템 기본값</string>
+    <string name="theme_light">밝게</string>
+    <string name="theme_dark">어둡게</string>
+    <string name="theme_color_teal">청록</string>
+    <string name="theme_color_blue">파랑</string>
+    <string name="theme_color_forest">숲</string>
+    <string name="theme_color_purple">보라</string>
+    <string name="theme_color_rose">로즈</string>
+    <string name="theme_color_sunset">노을</string>
+    <string name="theme_color_gold">골드</string>
+
+    <!-- Shared -->
+    <string name="close">닫기</string>
+    <string name="notification_fallback_title">알림</string>
+    <string name="share_notification_chooser">알림 공유</string>
+    <string name="unable_to_open_app">이 앱을 열 수 없어요</string>
+    <string name="copied_to_clipboard">클립보드에 복사됨</string>
+    <string name="content_description_clear_search">검색어 지우기</string>
+    <string name="date_today">오늘</string>
+    <string name="date_yesterday">어제</string>
+    <string name="delete_confirmation_title">휴지통으로 이동할까요?</string>
+    <string name="delete_confirmation_message">나중에 휴지통에서 이 알림을 복원할 수 있어요.</string>
+
+    <!-- History -->
+    <string name="history_title">기록</string>
+    <string name="history_cap_hint">최근 알림 %1$d개를 표시하고 있어요. 검색이나 필터로 범위를 좁혀 보세요.</string>
+    <string name="search_notifications_hint">알림 검색</string>
+    <string name="history_tab_messages">메시지</string>
+    <string name="history_tab_apps">앱</string>
+    <string name="history_mode_all">전체</string>
+    <string name="history_mode_conversations">채팅</string>
+    <string name="history_filter_all_apps">모든 앱</string>
+    <string name="history_clear_filters">필터 지우기</string>
+    <string name="history_empty">아직 알림이 없어요</string>
+    <string name="history_empty_search">검색 결과가 없어요.</string>
+    <string name="history_empty_filters">필터와 일치하는 알림이 없어요.</string>
+    <string name="history_custom_date_range">맞춤 기간</string>
+    <string name="history_date_start">시작: %1$s</string>
+    <string name="history_date_end">종료: %1$s</string>
+    <string name="history_date_range_error">시작일은 종료일보다 늦을 수 없어요.</string>
+    <string name="date_filter_all_time">전체 기간</string>
+    <string name="date_filter_last_7_days">최근 7일</string>
+    <string name="date_filter_last_30_days">최근 30일</string>
+    <string name="date_filter_custom">맞춤 기간</string>
+    <!-- Premium: home-screen widget -->
+    <string name="widget_title">최근 알림</string>
+    <string name="widget_description">가장 최근에 저장된 알림을 홈 화면에서 확인하세요.</string>
+    <string name="widget_premium_message">홈 화면 위젯은 프리미엄 기능이에요.</string>
+    <string name="widget_premium_action">프리미엄 잠금 해제</string>
+    <string name="widget_locked_message">앱 잠금이 켜져 있어 숨겨졌어요.</string>
+    <string name="widget_open_app">앱 열기</string>
+    <string name="widget_empty_message">아직 알림이 없어요.</string>
+    <!-- Sample rows for the widget picker preview (Android 12+). -->
+    <string name="widget_preview_title_1">엄마</string>
+    <string name="widget_preview_text_1">집에 도착하면 전화해</string>
+    <string name="widget_preview_title_2">주문하신 상품이 배송 중이에요</string>
+    <string name="widget_preview_text_2">오늘 오후 7시까지 도착 예정</string>
+    <string name="widget_preview_title_3">팀 채팅</string>
+    <string name="widget_preview_text_3">회의가 3시 30분으로 변경됐어요</string>
+    <!-- Premium: time-of-day filter -->
+    <string name="time_filter_any">모든 시간</string>
+    <string name="time_filter_range">%1$s – %2$s</string>
+    <string name="history_time_range_title">시간대</string>
+    <string name="history_time_range_hint">날짜 필터에 포함된 매일, 이 시간 사이에 도착한 알림만 표시해요.</string>
+    <string name="history_time_from">시작: %1$s</string>
+    <string name="history_time_to">종료: %1$s</string>
+    <string name="history_time_range_error">서로 다른 두 시간을 선택하세요.</string>
+
+    <!-- Conversations -->
+    <string name="conversations_empty">아직 대화가 없어요.\n새 채팅 메시지가 여기에 모여요.</string>
+    <string name="conversations_empty_search">검색과 일치하는 대화가 없어요.</string>
+    <string name="conversations_empty_filters">필터와 일치하는 대화가 없어요.</string>
+    <string name="conversation_empty_messages">이 대화에 메시지가 없어요.</string>
+    <!-- Sender shown on replies sent from the conversation screen; also marks them as outgoing. -->
+    <string name="conversation_reply_you">나</string>
+    <string name="conversation_reply_hint">답장</string>
+    <string name="conversation_reply_unavailable">새 메시지가 도착하면 여기서 답장할 수 있어요</string>
+    <string name="conversation_reply_premium">프리미엄으로 여기서 답장하세요</string>
+    <string name="premium_feature_badge">프리미엄 기능</string>
+    <string name="conversation_reply_send">답장 보내기</string>
+    <string name="conversation_reply_failed">보내지 못했어요. 앱을 열어 답장하세요.</string>
+
+    <!-- Manage apps -->
+    <string name="search_apps_hint">앱 검색</string>
+    <string name="select_all">모두 선택</string>
+    <string name="select_apps_count">앱 %2$d개 중 %1$d개 저장 중</string>
+    <string name="select_apps_filters">%1$s의 제목 필터</string>
+    <string name="loading_apps">앱 불러오는 중…</string>
+    <string name="select_apps_bulk_selecting">앱 선택 중…</string>
+    <string name="select_apps_bulk_removing">앱 삭제 중…</string>
+
+
+    <!-- Insights (M7) -->
+    <string name="insights_title">인사이트</string>
+    <string name="home_insights">인사이트</string>
+    <string name="home_insights_description">활동 추세 및 상위 앱</string>
+    <string name="insights_range_today">오늘</string>
+    <string name="insights_range_7_days">7일</string>
+    <string name="insights_range_30_days">30일</string>
+    <string name="insights_range_all_time">전체 기간</string>
+    <string name="insights_total">알림</string>
+    <string name="insights_active_apps">활성 앱</string>
+    <string name="insights_busiest_hour">가장 바쁜 시간</string>
+    <string name="insights_none">—</string>
+    <string name="insights_activity">활동</string>
+    <string name="insights_current_hour">이번 시간</string>
+    <string name="insights_current_day">오늘</string>
+    <string name="insights_current_week">이번 주</string>
+    <string name="insights_current_month">이번 달</string>
+    <string name="insights_current_year">올해</string>
+    <string name="insights_chart_description">%1$d개 기간의 활동 차트. 최고: %2$s, 알림 %3$d개.</string>
+    <string name="insights_chart_description_empty">활동 차트. 이 기간에는 알림이 없어요.</string>
+    <string name="insights_chart_bar_description">%1$s: 알림 %2$d개</string>
+    <string name="insights_top_apps">상위 앱</string>
+    <string name="insights_count_and_percent">%1$d · %2$d%%</string>
+    <string name="insights_top_app_description">%1$s, 알림 %2$d개, %3$d퍼센트. 이 앱의 기록을 열어요.</string>
+    <string name="insights_empty">이 기간에는 알림이 없어요.</string>
+    <string name="insights_error">인사이트를 불러오지 못했어요.</string>
+    <string name="insights_retry">다시 시도</string>
+    <string name="insights_locked_title">전체 인사이트 잠금 해제</string>
+    <string name="insights_locked_description">프리미엄으로 30일 및 전체 기간의 추세와 상위 앱을 확인하세요.</string>
+    <string name="insights_locked_button">프리미엄 잠금 해제</string>
+
+    <!-- History multi-select -->
+    <string name="content_description_selected">선택됨</string>
+    <string name="content_description_cancel_selection">선택 취소</string>
+    <string name="history_select_all">모두 선택</string>
+    <plurals name="history_selected_count">
+        <item quantity="other">%1$d개 선택됨</item>
+    </plurals>
+    <plurals name="delete_selected_confirmation_message">
+        <item quantity="other">알림 %1$d개가 휴지통으로 이동돼요. 나중에 복원할 수 있어요.</item>
+    </plurals>
+
+    <!-- App lock: 4-digit PIN; forgot PIN → phone screen lock or recovery code -->
+    <string name="settings_app_lock">앱 잠금</string>
+    <string name="app_lock_title">앱 잠금</string>
+    <string name="app_lock_intro_title">알림 기록 잠그기</string>
+    <string name="app_lock_intro_body">앱을 열 때 4자리 PIN을 요구해요. 잠겨 있는 동안에도 알림은 계속 저장돼요.</string>
+    <string name="app_lock_forgot_info">PIN을 잊으셨나요? 휴대전화 화면 잠금이나 복구 코드로 다시 들어올 수 있어요.</string>
+    <string name="app_lock_turn_on">앱 잠금 사용 설정</string>
+    <string name="app_lock_status_on">앱 잠금 사용 중</string>
+    <string name="app_lock_status_on_desc">앱을 열려면 PIN이 필요해요</string>
+    <string name="app_lock_change">PIN 변경</string>
+    <string name="app_lock_timeout">앱을 나간 후 잠금</string>
+    <string name="app_lock_timeout_dialog_title">잠금 시간</string>
+    <string name="app_lock_timeout_immediately">즉시</string>
+    <string name="app_lock_timeout_30s">30초 후</string>
+    <string name="app_lock_timeout_1m">1분 후</string>
+    <string name="app_lock_timeout_5m">5분 후</string>
+    <string name="app_lock_biometric">지문으로 잠금 해제</string>
+    <string name="app_lock_biometric_enable_title">지문 사용</string>
+    <string name="app_lock_biometric_enable_subtitle">지문 잠금 해제를 사용하려면 확인하세요</string>
+    <string name="app_lock_new_recovery_code">새 복구 코드</string>
+    <string name="app_lock_turn_off">앱 잠금 사용 중지</string>
+    <string name="app_lock_turn_off_confirm_title">앱 잠금을 사용 중지할까요?</string>
+    <string name="app_lock_turn_off_confirm_body">휴대전화를 사용하는 누구나 기록을 열 수 있게 돼요. PIN과 복구 코드가 삭제돼요.</string>
+    <string name="app_lock_turn_off_confirm">사용 중지</string>
+    <string name="app_lock_verify_title">현재 PIN 입력</string>
+    <string name="app_lock_turned_on">앱 잠금 사용 중</string>
+    <string name="app_lock_changed">PIN 변경됨</string>
+    <string name="app_lock_turned_off">앱 잠금 사용 중지됨</string>
+
+    <string name="lock_screen_title">PIN 입력</string>
+    <string name="lock_screen_subtitle">Notification History가 잠겨 있어요</string>
+    <string name="lock_continue">계속</string>
+    <string name="lock_forgot_pin">PIN을 잊으셨나요?</string>
+    <string name="lock_biometric_prompt_title">Notification History 잠금 해제</string>
+    <string name="lock_biometric_prompt_subtitle">기록을 보려면 본인 확인을 해 주세요</string>
+    <string name="lock_locked_out">시도 횟수가 너무 많아요. %1$s 후에 다시 시도하세요</string>
+    <plurals name="lock_wrong_attempts_left">
+        <item quantity="other">틀렸어요. 잠시 잠기기 전까지 %1$d번 남았어요.</item>
+    </plurals>
+    <string name="pin_pad_delete">삭제</string>
+    <string name="pin_pad_fingerprint">지문으로 잠금 해제</string>
+    <string name="pin_dots_description">%2$d자리 중 %1$d자리 입력됨</string>
+    <string name="lock_forgot_title">PIN을 잊으셨나요?</string>
+    <string name="lock_forgot_subtitle">본인 확인 후 새 PIN을 설정하세요.</string>
+    <string name="lock_use_screen_lock">휴대전화 화면 잠금 사용</string>
+    <string name="lock_use_recovery_code">복구 코드 사용</string>
+    <string name="lock_no_screen_lock">휴대전화에 화면 잠금이 없으니 복구 코드를 사용하세요.</string>
+    <string name="lock_device_confirm_title">본인 확인</string>
+    <string name="lock_device_confirm_desc">휴대전화 화면 잠금으로 앱 PIN을 재설정하세요</string>
+    <string name="lock_device_failed">화면 잠금을 확인하지 못했어요. 다시 시도하세요.</string>
+    <string name="lock_recover_code_title">복구 코드 입력</string>
+    <string name="lock_recover_code_desc">잠금을 사용 설정할 때 저장한 코드예요.</string>
+    <string name="lock_recovery_code_label">복구 코드</string>
+    <string name="lock_enter_new_pin">4자리 PIN 만들기</string>
+    <string name="lock_confirm_pin">확인을 위해 다시 입력하세요</string>
+    <string name="lock_error_mismatch">PIN이 일치하지 않아요. 다시 시도하세요.</string>
+    <string name="lock_recovery_code_title">복구 코드</string>
+    <string name="lock_recovery_code_body">PIN을 잊었고 휴대전화 화면 잠금도 사용할 수 없을 때 사용하세요. 적어 두거나 안전한 곳에 보관하세요.</string>
+    <string name="lock_copy_code">복사</string>
+    <string name="lock_code_copied">복구 코드 복사됨</string>
+    <string name="lock_code_saved">저장했어요</string>
+    <string name="lock_timeout_short_now">즉시</string>
+    <string name="lock_timeout_short_30s">30초</string>
+    <string name="lock_timeout_short_1m">1분</string>
+    <string name="lock_timeout_short_5m">5분</string>
+    <string name="lock_feature_pin">PIN</string>
+    <string name="lock_feature_fingerprint">지문</string>
+    <string name="lock_feature_recovery">복구</string>
+    <string name="hist_action_reply">답장</string>
+    <string name="hist_action_archive">보관</string>
+    <string name="hist_action_unarchive">보관 해제</string>
+    <string name="hist_action_pin">고정</string>
+    <string name="hist_action_unpin">고정 해제</string>
+    <string name="history_section_pinned">고정됨</string>
+    <string name="history_filter_archived">보관됨</string>
+    <string name="history_empty_archived">보관된 알림이 없어요</string>
+    <string name="history_empty_archived_hint">알림을 탭하고 보관을 선택하면 기본 목록에서 빠져 여기에 보관돼요.</string>
+    <string name="history_swipe_delete">삭제</string>
+    <string name="history_swipe_details">세부정보</string>
+    <!-- One-time notice before the first in-app reply. -->
+    <string name="reply_notice_title">새 기능: 여기서 답장하기</string>
+    <string name="reply_notice_message">새로운 기능이라 일부 앱에서는 작동하지 않을 수 있어요. 사용해 본 후 채팅 앱을 열어 답장이 전송됐는지 확인하세요.</string>
+    <string name="reply_notice_got_it">확인</string>
+    <string name="hist_action_details">세부정보</string>
+    <string name="hist_action_open">열기</string>
+    <string name="hist_action_trash">휴지통</string>
+    <!-- Settings redesign -->
+    <string name="set_retention_summary">오래된 항목 자동 삭제 · 휴지통은 유지</string>
+    <string name="set_retention_forever_short">영구</string>
+    <string name="set_theme_system">시스템</string>
+    <string name="set_filter_all">전체</string>
+    <string name="set_filter_saved">저장됨</string>
+    <string name="set_filter_not_saved">저장 안 됨</string>
+    <string name="set_no_apps_match">앱 없음</string>
+    <string name="set_instagram">Instagram</string>
+    <string name="set_whatsapp">WhatsApp</string>
+    <string name="set_more_apps">다른 앱</string>
+    <string name="set_perm_subtitle">알림을 저장하는 데 필요해요</string>
+    <string name="set_perm_step_1">설정으로 이동 탭</string>
+    <string name="set_perm_step_2">알림 액세스 열기</string>
+    <string name="set_perm_step_3">Notification History 찾기</string>
+    <string name="set_perm_step_4">사용 설정</string>
+    <!-- Ads: native ad label and the rewarded "24 h ad-free" offer -->
+    <string name="ads_label">광고</string>
+    <string name="ads_rewarded_or">또는</string>
+    <string name="ads_rewarded_button">광고 보기 · 24시간 광고 없음</string>
+    <string name="ads_rewarded_loading">광고 준비 중…</string>
+    <string name="ads_ad_free_until">%1$s까지 광고 없음</string>
+    <string name="ads_rewarded_earned">앞으로 24시간 동안 광고가 표시되지 않아요</string>
+
+    <!-- Premium: deleted-message recovery -->
+    <string name="deleted_title">삭제된 메시지</string>
+    <string name="deleted_intro">알림이 표시된 상태에서 누군가 WhatsApp 메시지를 삭제하면 Notification History가 원본을 여기에 보관해요.</string>
+    <string name="deleted_empty_title">아직 삭제된 메시지가 없어요</string>
+    <string name="deleted_locked_text">이 삭제된 메시지를 읽으려면 프리미엄을 잠금 해제하세요</string>
+    <plurals name="deleted_unlock_button">
+        <item quantity="other">잠금 해제하고 삭제된 메시지 %d개 읽기</item>
+    </plurals>
+    <string name="deleted_at">%1$s에 삭제됨</string>
+    <string name="home_deleted_none">상대방이 삭제한 메시지 읽기</string>
+    <plurals name="home_deleted_count">
+        <item quantity="other">메시지 %d개 복구됨</item>
+    </plurals>
+    <string name="alert_deleted_title">%1$s님이 메시지를 삭제했어요</string>
+    <string name="alert_keyword_title">%2$s의 “%1$s”</string>
+    <string name="smart_alert_channel_name">삭제된 메시지 및 키워드 알림</string>
+    <string name="smart_alert_channel_description">삭제된 메시지가 복구되거나 키워드가 나타나면 알려 줘요</string>
+
+    <!-- Premium: settings -->
+    <string name="pro_badge">PRO</string>
+    <string name="settings_alerts_section">스마트 알림</string>
+    <string name="settings_deleted_alerts">삭제된 메시지 알림</string>
+    <string name="settings_keyword_alerts">키워드 알림</string>
+    <string name="settings_daily_reminder">일일 리마인더</string>
+    <string name="settings_reminder_time">리마인더 시간</string>
+    <string name="reminder_time_save">저장</string>
+    <string name="daily_reminder_channel_name">일일 리마인더</string>
+    <string name="daily_reminder_channel_description">앱을 열지 않은 날, 선택한 시간에 하루 한 번 알려 줘요</string>
+    <string name="daily_reminder_title">오늘 놓친 알림이 있나요?</string>
+    <plurals name="daily_reminder_text">
+        <item quantity="other">오늘 알림 %1$d개가 저장됐어요. 탭하여 확인하세요.</item>
+    </plurals>
+    <string name="settings_hidden_apps">숨긴 앱</string>
+    <string name="settings_backup_section">백업 및 내보내기</string>
+    <string name="settings_backup">백업</string>
+    <string name="settings_restore">백업에서 복원</string>
+    <string name="settings_export_csv">스프레드시트(CSV)로 내보내기</string>
+    <string name="settings_transfer_running">처리 중…</string>
+    <plurals name="backup_done">
+        <item quantity="other">알림 %d개를 백업했어요</item>
+    </plurals>
+    <plurals name="restore_done">
+        <item quantity="other">알림 %d개를 복원했어요</item>
+    </plurals>
+    <plurals name="export_done">
+        <item quantity="other">알림 %d개를 내보냈어요</item>
+    </plurals>
+    <string name="transfer_failed">완료하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="restore_invalid">Notification History 백업 파일이 아니에요</string>
+    <string name="set_retention_year_short">1년</string>
+
+    <!-- Premium: keyword alerts -->
+    <string name="keyword_intro">저장된 알림에 OTP, 이름, “긴급” 같은 단어가 포함되면 알려 드려요.</string>
+    <string name="keyword_add_hint">키워드 추가</string>
+    <string name="keyword_empty">아직 키워드가 없어요</string>
+    <string name="alerts_blocked">지금은 Notification History가 알림을 표시할 수 없어요</string>
+    <string name="alerts_allow">허용</string>
+
+    <!-- Premium: hidden apps -->
+    <string name="hidden_intro">숨긴 앱은 기록, 홈, 인사이트에 표시되지 않아요. 알림은 계속 저장되며 여기에서 열 수 있어요.</string>
+    <string name="hidden_section">숨김</string>
+    <string name="hidden_add_section">저장 중인 앱</string>
+    <string name="hidden_hide">숨기기</string>
+    <string name="hidden_unhide">숨기기 해제</string>
+    <string name="hidden_empty">먼저 저장할 앱을 선택하세요</string>
+    <string name="hidden_verify_title">숨긴 앱 잠금 해제</string>
+    <string name="hidden_verify_desc">숨긴 앱을 보려면 본인 확인을 해 주세요</string>
+
+    <!-- Premium: smarter filters -->
+    <string name="filters_only_section">다음을 포함하는 제목만 저장</string>
+    <string name="filters_block_section">다음을 포함하면 저장 안 함</string>
+    <string name="label_add_block_word">차단할 단어 추가</string>
+    <string name="label_no_block_words">차단한 단어 없음</string>
+    <plurals name="filters_free_limit">
+        <item quantity="other">무료 요금제: 앱당 필터 최대 %d개</item>
+    </plurals>
+
+    <!-- Premium sheet benefits -->
+    <string name="premium_sheet_benefit_deleted">삭제된 메시지 읽기</string>
+    <string name="premium_sheet_benefit_media">사진 및 음성 메시지 저장</string>
+    <string name="media_photo_description">저장된 사진</string>
+    <string name="media_play_voice_note">음성 메시지 재생</string>
+    <string name="media_pause_voice_note">음성 메시지 일시중지</string>
+    <string name="media_storage_title">사진이 %1$s 사용 중</string>
+    <string name="media_storage_message">저장된 사진과 음성 메시지가 휴대전화 공간을 차지하고 있어요. 삭제해서 공간을 확보할까요? 메시지는 그대로 유지돼요.</string>
+    <string name="media_storage_delete">사진 삭제</string>
+    <string name="media_storage_keep">계속 저장</string>
+    <string name="media_storage_deleted">사진을 삭제했어요. %1$s 확보됨.</string>
+    <string name="message_edited_time">수정됨 · %1$s</string>
+    <string name="message_edited_original">원본 메시지</string>
+    <string name="message_edited_locked">수정 전 내용을 보려면 프리미엄을 잠금 해제하세요</string>
+    <string name="premium_sheet_benefit_edited">수정된 메시지 보기</string>
+    <string name="saved_media_title">사진 및 음성 메시지</string>
+    <string name="saved_media_intro">WhatsApp에서 받은 사진과 음성 메시지는 상대방이 나중에 삭제해도 여기에 보관돼요.</string>
+    <string name="saved_media_empty_title">아직 저장된 사진이 없어요</string>
+    <string name="saved_media_locked">받은 사진과 음성 메시지를 보관하려면 프리미엄을 잠금 해제하세요</string>
+    <string name="saved_media_delete_all">사진 및 음성 메시지 모두 삭제</string>
+    <string name="saved_media_delete_all_title">사진 및 음성 메시지를 모두 삭제할까요?</string>
+    <string name="saved_media_delete_all_message">저장된 모든 사진과 음성 메시지가 영구 삭제돼요. 메시지는 그대로 유지돼요.</string>
+    <plurals name="saved_media_delete_selected_title">
+        <item quantity="other">항목 %1$d개를 삭제할까요?</item>
+    </plurals>
+    <string name="saved_media_delete_selected_message">선택한 사진과 음성 메시지가 영구 삭제돼요. 메시지는 그대로 유지돼요.</string>
+    <string name="saved_media_deleted">삭제했어요. %1$s 확보됨.</string>
+    <string name="saved_media_stop_saving">사진 저장 중지</string>
+    <string name="saved_media_start_saving">사진 저장 시작</string>
+    <string name="saved_media_saving_stopped">새 사진과 음성 메시지는 저장되지 않아요. 여기 있는 항목은 유지돼요.</string>
+    <string name="saved_media_saving_started">새 사진과 음성 메시지가 다시 저장돼요.</string>
+    <string name="saved_media_off_intro">저장이 꺼져 있어요. 새 사진과 음성 메시지가 보관되지 않아요. 메뉴에서 다시 켤 수 있어요.</string>
+    <string name="home_saved_media_none">받은 사진 보관하기</string>
+    <plurals name="home_saved_media_count">
+        <item quantity="other">%d개 저장됨</item>
+    </plurals>
+    <string name="premium_sheet_benefit_forever">기록 영구 보관</string>
+    <string name="premium_sheet_benefit_backup">백업 및 내보내기</string>
+    <string name="premium_sheet_benefit_keywords">키워드 알림</string>
+    <string name="premium_sheet_benefit_hidden">숨긴 앱</string>
+    <string name="premium_sheet_benefit_insights">고급 인사이트</string>
+    <string name="premium_sheet_benefit_block">단어 차단</string>
+
+    <!-- Notification listener service -->
+    <string name="notification_listener_label">알림 리스너</string>
+
+    <!-- Share / copy text -->
+    <string name="share_text_no_title">제목 없음</string>
+    <string name="share_text_no_message">메시지 없음</string>
+    <string name="share_text_unknown_time">알 수 없는 시간</string>
+    <string name="share_text_app">앱: %1$s</string>
+    <string name="share_text_title">제목: %1$s</string>
+    <string name="share_text_message">메시지: %1$s</string>
+    <string name="share_text_time">시간: %1$s</string>
+    <string name="separator_dot">" · "</string>
+
+    <!-- CSV export -->
+    <string name="csv_header">날짜,앱,패키지,제목,메시지,삭제 시간</string>
+
+    <!-- Billing errors -->
+    <string name="billing_error_unavailable">지금은 결제를 사용할 수 없어요. 나중에 다시 시도해 주세요.</string>
+    <string name="billing_error_disconnected_retry">결제 서비스 연결이 끊어졌어요. 다시 시도하면 재연결해요.</string>
+    <string name="billing_error_product_unavailable">지금은 상품을 사용할 수 없어요. 나중에 다시 시도해 주세요.</string>
+    <string name="billing_error_load_details">상품 정보를 불러오지 못했어요. 다시 시도해 주세요.</string>
+    <string name="billing_error_product_not_ready">상품이 아직 준비되지 않았어요. 가격 불러오는 중…</string>
+    <string name="billing_error_start_purchase">구매를 시작할 수 없어요. 다시 시도해 주세요.</string>
+    <string name="billing_error_verify_unavailable">지금은 구매 내역을 확인할 수 없어요.</string>
+    <string name="billing_error_canceled">구매가 취소됐어요.</string>
+    <string name="billing_error_disconnected">결제 서비스 연결이 끊어졌어요. 다시 시도해 주세요.</string>
+    <string name="billing_error_failed">구매 실패: %1$s</string>
+    <string name="billing_error_verification_failed">구매 확인에 실패했어요.</string>
+    <string name="billing_error_pending">구매 대기 중이에요. 완료되면 프리미엄이 적용돼요.</string>
+    <string name="billing_error_acknowledge">구매를 승인하지 못했어요. 고객 지원에 문의해 주세요.</string>
+</resources>

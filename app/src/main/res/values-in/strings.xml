@@ -1,0 +1,638 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Notification History</string>
+    <string name="warning_only_matching_titles">Hanya notifikasi yang cocok dengan judul yang ditambahkan yang akan disimpan</string>
+    <string name="label_add_title_filter">Simpan hanya judul yang berisi…</string>
+    <string name="btn_add">Tambah</string>
+    <string name="btn_clear_all_filters">Hapus semua filter</string>
+    <string name="label_no_filters">Tanpa filter — semua notifikasi disimpan</string>
+    <string name="btn_save">Simpan</string>
+    <string name="btn_apply">Terapkan</string>
+    <string name="remove">Hapus</string>
+    <string name="back">Kembali</string>
+    <string name="premium_sheet_title">Jadi Premium</string>
+    <string name="premium_sheet_subtitle">Baca pesan yang dihapus, simpan riwayat selamanya, tanpa iklan, dan lainnya.</string>
+    <string name="premium_sheet_benefit_no_ads">Bebas iklan</string>
+    <string name="premium_sheet_benefit_themes">Semua tema warna</string>
+    <string name="premium_sheet_benefit_fingerprint">Buka dengan sidik jari</string>
+    <string name="premium_sheet_button_with_price">Buka seharga %1$s</string>
+    <string name="premium_sheet_button_loading">Memuat harga…</string>
+    <string name="premium_sheet_secure_note">Instal ulang kapan saja — Premium akan dipulihkan dengan akun Google yang sama.</string>
+    <string name="premium_welcome_title">Premium aktif</string>
+    <string name="premium_welcome_message">Terima kasih telah mendukung aplikasi ini! Mulai ulang aplikasi untuk menerapkan fitur Premium Anda.</string>
+    <string name="premium_welcome_connect_label">Terhubung dengan kami</string>
+    <string name="premium_welcome_instagram">Ikuti kami di Instagram</string>
+    <string name="premium_welcome_whatsapp">Gabung Komunitas WhatsApp kami</string>
+    <string name="premium_welcome_restart_hint">Memulai ulang membantu menerapkan manfaat Premium Anda dengan segera.</string>
+    <string name="premium_welcome_restart_button">Mulai ulang sekarang</string>
+    <string name="premium_welcome_later_button">Nanti</string>
+    <string name="premium_menu_remove_ads">Hapus Iklan</string>
+    <string name="premium_menu_already_unlocked">Premium aktif</string>
+    <string name="settings_privacy_options">Opsi privasi</string>
+
+    <!-- About screen -->
+    <string name="about_title">Tentang</string>
+    <string name="rate_us">Beri Rating</string>
+    <plurals name="rate_us_star_description">
+        <item quantity="other">%d bintang</item>
+    </plurals>
+    <string name="share_us">Bagikan</string>
+    <string name="report_bugs">Laporkan Bug</string>
+    <string name="follow_instagram">Ikuti kami di Instagram</string>
+    <string name="join_whatsapp">Gabung Komunitas WhatsApp kami</string>
+    <string name="about_version">Versi %1$s</string>
+    <string name="checkout_other_apps">Lihat Aplikasi Lain</string>
+    <string name="check_more_apps_playstore">Lihat aplikasi lain di Play Store</string>
+    <string name="other_app_clipboard_description">Simpan teks yang terakhir disalin agar bisa ditempel dengan cepat.</string>
+    <string name="other_app_flash_alert_description">Dapatkan peringatan lampu kilat untuk panggilan, pesan, dan notifikasi.</string>
+    <string name="bvr_app_description">Rekam video meski aplikasi ditutup, ponsel terkunci, atau aplikasi dihapus dari daftar terbaru.</string>
+    <string name="secret_calculator_app_description">Sembunyikan foto, video, dan file di balik tampilan kalkulator. Aman, mudah, dan rahasia.</string>
+    <string name="notification_history_app_title">Notification History</string>
+    <string name="notification_history_app_description">Pulihkan notifikasi yang terhapus seketika. Lihat panggilan tak terjawab, pesan, atau pengingat kapan saja.</string>
+
+    <!-- View model / utilities -->
+    <string name="share_via">Bagikan melalui</string>
+    <string name="copied_text_label">Teks yang disalin</string>
+    <string name="copy_failed_message">Gagal menyalin karena %1$s</string>
+    <string name="share_app_text">Coba aplikasi ini: https://play.google.com/store/apps/details?id=%1$s</string>
+    <string name="share_app_chooser">Bagikan aplikasi melalui</string>
+    <string name="export_success">Berhasil diekspor</string>
+    <string name="export_failed">Ekspor gagal: %1$s</string>
+    <string name="import_title">Impor</string>
+    <string name="import_instruction">Pilih teks yang ingin diimpor</string>
+    <string name="import_button">IMPOR</string>
+    <string name="import_invalid_file">Pilih file teks yang valid</string>
+    <string name="import_none_found">Tidak ada item valid di file yang dipilih</string>
+    <string name="import_read_error">Gagal membaca file: %1$s</string>
+    <string name="feedback_email_subject">Masukan untuk Aplikasi Anda</string>
+    <string name="report_bugs_title">Laporkan Bug</string>
+    <string name="no_email_client">Tidak ada aplikasi email yang terinstal.</string>
+    <string name="version_unknown">Versi: Tidak diketahui</string>
+    <string name="error_app_not_found_play_store">Aplikasi tidak ditemukan di Play Store</string>
+    <string name="unknown_value">Tidak diketahui</string>
+    <string name="feedback_email_subject_detailed">Masukan Aplikasi - %1$s (%2$s)</string>
+    <string name="feedback_email_body">Perangkat: %1$s %2$s Versi Android: %3$s (API %4$d) --- Tulis masukan Anda di bawah baris ini ---</string>
+    <string name="support_subject_bug">Laporan Bug - %1$s (%2$s)</string>
+    <string name="support_subject_feedback">Masukan - %1$s (%2$s)</string>
+    <string name="support_header_bug">Detail bug:</string>
+    <string name="support_header_feedback">Detail masukan:</string>
+    <string name="support_email_body">Perangkat: %1$s %2$s\nVersi Android: %3$s (API %4$d)\n\n%5$s\n</string>
+    <string name="unknown">Tidak diketahui\n</string>
+    <string name="something_went_wrong">Terjadi Kesalahan</string>
+    <string name="no_email_app_found">Email tidak ditemukan</string>
+
+    <string name="content_description_back">Kembali</string>
+    <string name="content_description_menu">Menu</string>
+    <string name="content_description_copy">Salin</string>
+    <string name="content_description_more_options">Opsi lainnya</string>
+    <string name="content_description_share">Bagikan</string>
+    <string name="content_description_delete">Hapus</string>
+    <string name="content_description_favourite">Favorit</string>
+    <string name="content_description_add_text">Tambah teks</string>
+    <string name="content_description_search">Cari</string>
+    <string name="content_description_close_search">Tutup pencarian</string>
+
+    <string name="notification_permission_title">Izinkan akses notifikasi</string>
+    <string name="notification_permission_description">
+Kami memerlukan akses notifikasi untuk menyimpan dan mengatur notifikasi Anda.\n\nCara mengaktifkan:\n1) Ketuk “Buka setelan”\n2) Buka “Akses notifikasi”\n3) Cari “Notification History”\n4) Aktifkan akses
+</string>
+
+    <string name="notification_permission_required_message">Anda perlu mengizinkan akses notifikasi untuk menggunakan aplikasi ini.</string>
+    <string name="notification_permission_toast_message">
+Cari “Notification History” → Aktifkan akses.
+</string>
+    <string name="manage_selected_apps_message">Untuk mengelola aplikasi pilihan, ketuk Pilih Aplikasi.</string>
+    <string name="go_to_settings">Buka setelan</string>
+
+    <!-- Home dashboard and general settings -->
+    <string name="settings_title">Setelan</string>
+    <string name="home_manage_apps">Kelola Aplikasi</string>
+    <string name="battery_warning_title">Tingkatkan keandalan</string>
+    <string name="fix">Perbaiki</string>
+    <string name="reliability_step_battery">Nonaktifkan pengoptimalan baterai</string>
+    <string name="reliability_step_samsung">Tambahkan Notification History ke “Aplikasi yang tidak pernah tidur” (Baterai › Batas penggunaan latar belakang)</string>
+    <string name="reliability_step_autostart">Izinkan Notification History untuk mulai otomatis dan berjalan di latar belakang</string>
+    <string name="reliability_open">Buka</string>
+    <string name="reliability_done">Selesai</string>
+    <string name="reliability_setup_title">Tetap simpan notifikasi</string>
+    <string name="reliability_setup_subtitle">Android dan pengelola baterai ponsel Anda bisa menghentikan aplikasi di latar belakang. Selesaikan langkah-langkah ini agar notifikasi tetap tersimpan.</string>
+    <string name="reliability_setup_access_title">Akses notifikasi</string>
+    <string name="reliability_setup_access_desc">Memungkinkan aplikasi membaca notifikasi untuk menyimpannya</string>
+    <string name="reliability_setup_battery_title">Pengoptimalan baterai nonaktif</string>
+    <string name="reliability_setup_battery_desc">Mencegah Android menidurkan aplikasi</string>
+    <string name="reliability_setup_oem_title">Berjalan di latar belakang</string>
+    <string name="reliability_setup_oem_confirm">Sudah saya aktifkan</string>
+    <string name="reliability_setup_alerts_title">Peringatan</string>
+    <string name="reliability_setup_alerts_desc">Memungkinkan aplikasi memberi tahu Anda jika penyimpanan berhenti</string>
+    <string name="reliability_setup_step_done">Selesai</string>
+    <string name="reliability_setup_finish">Semua siap</string>
+    <string name="reliability_setup_later">Nanti</string>
+    <string name="reliability_setup_open">Siapkan</string>
+    <string name="settings_background_activity">Aktivitas latar belakang</string>
+    <string name="settings_background_activity_value">Jaga aplikasi tetap aktif — ketuk untuk membuka</string>
+    <string name="home_auto_reconnect_offer">Penyimpanan berhenti. Aktifkan Sambung ulang otomatis</string>
+    <string name="auto_reconnect_turn_on">Aktifkan</string>
+    <string name="auto_reconnect_turned_on">Sambung ulang otomatis aktif</string>
+    <string name="auto_reconnect_sheet_title">Notifikasi baru tidak tersimpan</string>
+    <string name="auto_reconnect_sheet_message">Ponsel Anda menutup %1$s di latar belakang, sehingga notifikasi baru tidak tersimpan ke riwayat.\n\nAktifkan Sambung ulang otomatis dan %1$s akan memeriksa setiap 15 menit lalu mulai menyimpan lagi dengan sendirinya. Anda bisa menonaktifkannya kapan saja di Setelan.</string>
+    <string name="auto_reconnect_sheet_later">Jangan sekarang</string>
+    <string name="settings_background_recovery_card_title">Notifikasi tidak tersimpan?</string>
+    <string name="settings_background_recovery_card_off">Aktifkan sambung ulang otomatis. Aplikasi memeriksa setiap 15 menit dan mulai menyimpan lagi dengan sendirinya.</string>
+    <string name="settings_background_recovery_card_on">Sambung ulang otomatis aktif. Aplikasi memeriksa setiap 15 menit dan mulai menyimpan lagi dengan sendirinya.</string>
+    <string name="reliability_setup_recovery_title">Sambung ulang otomatis</string>
+    <string name="reliability_setup_recovery_desc">Jika penyimpanan terus berhenti, aplikasi memeriksa setiap 15 menit dan tersambung lagi dengan sendirinya</string>
+    <string name="reliability_setup_recovery_action">Aktifkan</string>
+    <string name="billing_unavailable">Pembayaran sedang tidak tersedia.</string>
+    <string name="purchase_unavailable">Tidak dapat memulai pembelian dari layar ini.</string>
+    <string name="settings_tracking_section">Pelacakan</string>
+    <string name="settings_history_section">Riwayat</string>
+    <string name="settings_notification_access">Akses notifikasi</string>
+    <string name="settings_permission_granted">Diizinkan</string>
+    <string name="settings_value_needed">Diperlukan — ketuk untuk mengizinkan</string>
+    <string name="settings_value_on">Aktif</string>
+    <string name="settings_value_off">Nonaktif</string>
+    <string name="settings_battery_unrestricted">Tidak dibatasi</string>
+    <string name="settings_battery_restricted">Dibatasi — ketuk untuk memperbaiki</string>
+    <string name="settings_general_section">Umum</string>
+    <string name="settings_app_section">Aplikasi</string>
+    <plurals name="settings_apps_count">
+        <item quantity="other">%d aplikasi</item>
+    </plurals>
+    <string name="settings_battery_optimization">Pengoptimalan baterai</string>
+    <string name="settings_premium_active">Premium aktif</string>
+    <string name="settings_feedback">Masukan dan dukungan</string>
+    <string name="delete">Hapus</string>
+    <string name="cancel">Batal</string>
+    <string name="move_to_trash">Pindahkan ke Sampah</string>
+    <string name="trash_title">Sampah</string>
+    <string name="trash_empty">Sampah kosong.</string>
+    <string name="trash_deleted_at">Dihapus %1$s</string>
+    <string name="trash_restore">Pulihkan</string>
+    <string name="trash_restore_all">Pulihkan semua</string>
+    <string name="trash_restore_all_question">Pulihkan semua notifikasi?</string>
+    <string name="trash_restore_all_confirmation">Semua notifikasi di Sampah akan dipulihkan ke riwayat.</string>
+    <string name="trash_delete_permanently">Hapus permanen</string>
+    <string name="trash_delete_permanently_question">Hapus permanen?</string>
+    <string name="trash_delete_confirmation">Notifikasi ini tidak dapat dipulihkan.</string>
+    <string name="trash_empty_action">Kosongkan Sampah</string>
+    <string name="trash_empty_question">Kosongkan Sampah?</string>
+    <string name="trash_empty_confirmation">Semua notifikasi di Sampah akan dihapus permanen dan tidak dapat dipulihkan.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Lewati</string>
+    <string name="onboarding_get_started">Mulai</string>
+    <string name="onboarding_continue">Lanjutkan</string>
+    <string name="onboarding_allow_access">Izinkan akses</string>
+    <string name="onboarding_done">Selesai</string>
+    <string name="onboarding_intro_title">Jangan pernah kehilangan notifikasi lagi</string>
+    <string name="onboarding_feature_saves">Menyimpan notifikasi yang Anda geser</string>
+    <string name="onboarding_feature_deleted">Baca pesan yang dihapus nanti</string>
+    <string name="onboarding_feature_private">Tidak ada data yang keluar dari ponsel Anda</string>
+    <string name="onboarding_access_title">Izinkan akses notifikasi</string>
+    <string name="onboarding_access_description">Android meminta izin sebelum aplikasi apa pun dapat membaca notifikasi. Tidak ada data yang keluar dari ponsel Anda.</string>
+    <string name="onboarding_access_granted_hint">Semua siap. Selanjutnya, pilih aplikasi yang notifikasinya disimpan.</string>
+    <string name="onboarding_apps_title">Pilih aplikasi yang disimpan</string>
+    <string name="onboarding_apps_description">Aplikasi pesan sudah dipilih. Bisa diubah kapan saja.</string>
+
+    <!-- Recording-stopped alert -->
+    <string name="alert_channel_name">Status perekaman</string>
+    <string name="alert_channel_description">Peringatan saat Notification History berhenti menyimpan notifikasi.</string>
+    <string name="alert_listener_stopped_title">Perekaman berhenti</string>
+    <string name="alert_listener_stopped_text">Notification History kehilangan koneksi dan tidak menyimpan notifikasi. Ketuk untuk menyambung ulang.</string>
+
+    <!-- Launcher shortcuts -->
+    <string name="shortcut_search_short">Cari</string>
+    <string name="shortcut_search_long">Cari notifikasi</string>
+    <string name="shortcut_history_short">Riwayat</string>
+    <string name="shortcut_history_long">Buka riwayat notifikasi</string>
+    <string name="shortcut_insights_short">Statistik</string>
+    <string name="shortcut_insights_long">Buka statistik</string>
+
+    <!-- Empty-state helpers -->
+    <string name="trash_empty_description">Notifikasi yang Anda hapus disimpan di sini selama %1$d hari sebelum dihapus selamanya.</string>
+    <string name="insights_empty_description">Setelah notifikasi tersimpan, tren dan aplikasi teratas akan muncul di sini.</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Beranda</string>
+
+    <!-- Home dashboard -->
+    <string name="home_status_recording">Merekam</string>
+    <string name="home_status_paused">Dijeda</string>
+    <string name="home_status_access_needed">Perlu akses</string>
+    <string name="home_status_reconnecting">Menyambung ulang…</string>
+    <string name="home_status_allow">Izinkan</string>
+    <string name="home_stat_apps">Aplikasi</string>
+    <string name="home_no_apps_selected_title">Belum ada aplikasi dipilih</string>
+    <string name="home_select_apps_action">Pilih</string>
+
+    <!-- History retention -->
+    <string name="settings_retention">Penyimpanan riwayat</string>
+    <string name="settings_retention_dialog_title">Simpan riwayat selama</string>
+    <string name="settings_retention_description">Notifikasi lama dihapus otomatis. Item di Sampah tidak terpengaruh.</string>
+    <string name="settings_retention_forever">Simpan selamanya</string>
+    <plurals name="settings_retention_days">
+        <item quantity="other">%d hari</item>
+    </plurals>
+
+    <!-- Appearance -->
+    <string name="settings_theme">Tema</string>
+    <string name="settings_app_color_cards">Warna kartu per aplikasi</string>
+    <string name="language_title">Bahasa aplikasi</string>
+    <string name="language_phone">Bahasa ponsel</string>
+    <string name="settings_theme_dialog_title">Pilih tema</string>
+    <string name="theme_system">Default sistem</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="theme_color_teal">Hijau Toska</string>
+    <string name="theme_color_blue">Biru</string>
+    <string name="theme_color_forest">Hutan</string>
+    <string name="theme_color_purple">Ungu</string>
+    <string name="theme_color_rose">Mawar</string>
+    <string name="theme_color_sunset">Senja</string>
+    <string name="theme_color_gold">Emas</string>
+
+    <!-- Shared -->
+    <string name="close">Tutup</string>
+    <string name="notification_fallback_title">Notifikasi</string>
+    <string name="share_notification_chooser">Bagikan notifikasi</string>
+    <string name="unable_to_open_app">Tidak dapat membuka aplikasi ini</string>
+    <string name="copied_to_clipboard">Disalin ke papan klip</string>
+    <string name="content_description_clear_search">Hapus pencarian</string>
+    <string name="date_today">Hari ini</string>
+    <string name="date_yesterday">Kemarin</string>
+    <string name="delete_confirmation_title">Pindahkan ke Sampah?</string>
+    <string name="delete_confirmation_message">Anda bisa memulihkan notifikasi ini nanti dari Sampah.</string>
+
+    <!-- History -->
+    <string name="history_title">Riwayat</string>
+    <string name="history_cap_hint">Menampilkan %1$d notifikasi terbaru. Gunakan pencarian atau filter untuk mempersempit.</string>
+    <string name="search_notifications_hint">Cari notifikasi</string>
+    <string name="history_tab_messages">Pesan</string>
+    <string name="history_tab_apps">Aplikasi</string>
+    <string name="history_mode_all">Semua</string>
+    <string name="history_mode_conversations">Chat</string>
+    <string name="history_filter_all_apps">Semua aplikasi</string>
+    <string name="history_clear_filters">Hapus filter</string>
+    <string name="history_empty">Belum ada notifikasi</string>
+    <string name="history_empty_search">Tidak ada hasil pencarian.</string>
+    <string name="history_empty_filters">Tidak ada notifikasi yang cocok dengan filter ini.</string>
+    <string name="history_custom_date_range">Rentang tanggal kustom</string>
+    <string name="history_date_start">Mulai: %1$s</string>
+    <string name="history_date_end">Selesai: %1$s</string>
+    <string name="history_date_range_error">Tanggal mulai tidak boleh setelah tanggal selesai.</string>
+    <string name="date_filter_all_time">Sepanjang waktu</string>
+    <string name="date_filter_last_7_days">7 hari terakhir</string>
+    <string name="date_filter_last_30_days">30 hari terakhir</string>
+    <string name="date_filter_custom">Rentang kustom</string>
+    <!-- Premium: home-screen widget -->
+    <string name="widget_title">Notifikasi terbaru</string>
+    <string name="widget_description">Notifikasi tersimpan terbaru Anda di layar utama.</string>
+    <string name="widget_premium_message">Widget layar utama adalah fitur Premium.</string>
+    <string name="widget_premium_action">Buka Premium</string>
+    <string name="widget_locked_message">Disembunyikan saat kunci aplikasi aktif.</string>
+    <string name="widget_open_app">Buka aplikasi</string>
+    <string name="widget_empty_message">Belum ada notifikasi.</string>
+    <!-- Sample rows for the widget picker preview (Android 12+). -->
+    <string name="widget_preview_title_1">Ibu</string>
+    <string name="widget_preview_text_1">Telepon aku kalau sudah sampai rumah</string>
+    <string name="widget_preview_title_2">Pesanan Anda sedang dikirim</string>
+    <string name="widget_preview_text_2">Tiba hari ini sebelum pukul 19.00</string>
+    <string name="widget_preview_title_3">Chat tim</string>
+    <string name="widget_preview_text_3">Rapat dipindah ke pukul 15.30</string>
+    <!-- Premium: time-of-day filter -->
+    <string name="time_filter_any">Kapan saja</string>
+    <string name="time_filter_range">%1$s – %2$s</string>
+    <string name="history_time_range_title">Waktu dalam sehari</string>
+    <string name="history_time_range_hint">Tampilkan hanya notifikasi yang masuk di antara jam-jam ini, pada setiap hari dalam filter tanggal.</string>
+    <string name="history_time_from">Dari: %1$s</string>
+    <string name="history_time_to">Sampai: %1$s</string>
+    <string name="history_time_range_error">Pilih dua waktu yang berbeda.</string>
+
+    <!-- Conversations -->
+    <string name="conversations_empty">Belum ada percakapan.\nPesan chat baru akan dikelompokkan di sini.</string>
+    <string name="conversations_empty_search">Tidak ada percakapan yang cocok dengan pencarian Anda.</string>
+    <string name="conversations_empty_filters">Tidak ada percakapan yang cocok dengan filter ini.</string>
+    <string name="conversation_empty_messages">Tidak ada pesan dalam percakapan ini.</string>
+    <!-- Sender shown on replies sent from the conversation screen; also marks them as outgoing. -->
+    <string name="conversation_reply_you">Anda</string>
+    <string name="conversation_reply_hint">Balas</string>
+    <string name="conversation_reply_unavailable">Balas di sini setelah ada pesan baru</string>
+    <string name="conversation_reply_premium">Balas dari sini dengan Premium</string>
+    <string name="premium_feature_badge">Fitur Premium</string>
+    <string name="conversation_reply_send">Kirim balasan</string>
+    <string name="conversation_reply_failed">Gagal mengirim. Buka aplikasinya untuk membalas.</string>
+
+    <!-- Manage apps -->
+    <string name="search_apps_hint">Cari aplikasi</string>
+    <string name="select_all">Pilih semua</string>
+    <string name="select_apps_count">%1$d dari %2$d aplikasi disimpan</string>
+    <string name="select_apps_filters">Filter judul untuk %1$s</string>
+    <string name="loading_apps">Memuat aplikasi…</string>
+    <string name="select_apps_bulk_selecting">Memilih aplikasi…</string>
+    <string name="select_apps_bulk_removing">Menghapus aplikasi…</string>
+
+
+    <!-- Insights (M7) -->
+    <string name="insights_title">Statistik</string>
+    <string name="home_insights">Statistik</string>
+    <string name="home_insights_description">Tren aktivitas dan aplikasi teratas</string>
+    <string name="insights_range_today">Hari ini</string>
+    <string name="insights_range_7_days">7 hari</string>
+    <string name="insights_range_30_days">30 hari</string>
+    <string name="insights_range_all_time">Sepanjang waktu</string>
+    <string name="insights_total">Notifikasi</string>
+    <string name="insights_active_apps">Aplikasi aktif</string>
+    <string name="insights_busiest_hour">Jam tersibuk</string>
+    <string name="insights_none">—</string>
+    <string name="insights_activity">Aktivitas</string>
+    <string name="insights_current_hour">Jam ini</string>
+    <string name="insights_current_day">Hari ini</string>
+    <string name="insights_current_week">Minggu ini</string>
+    <string name="insights_current_month">Bulan ini</string>
+    <string name="insights_current_year">Tahun ini</string>
+    <string name="insights_chart_description">Grafik aktivitas dengan %1$d periode. Puncak: %2$s dengan %3$d notifikasi.</string>
+    <string name="insights_chart_description_empty">Grafik aktivitas. Tidak ada notifikasi dalam rentang ini.</string>
+    <string name="insights_chart_bar_description">%1$s: %2$d notifikasi</string>
+    <string name="insights_top_apps">Aplikasi teratas</string>
+    <string name="insights_count_and_percent">%1$d · %2$d%%</string>
+    <string name="insights_top_app_description">%1$s, %2$d notifikasi, %3$d persen. Membuka riwayat untuk aplikasi ini.</string>
+    <string name="insights_empty">Tidak ada notifikasi dalam rentang ini.</string>
+    <string name="insights_error">Statistik tidak dapat dimuat.</string>
+    <string name="insights_retry">Coba lagi</string>
+    <string name="insights_locked_title">Buka statistik lengkap</string>
+    <string name="insights_locked_description">Lihat tren 30 hari dan sepanjang waktu serta aplikasi teratas dengan Premium.</string>
+    <string name="insights_locked_button">Buka Premium</string>
+
+    <!-- History multi-select -->
+    <string name="content_description_selected">Dipilih</string>
+    <string name="content_description_cancel_selection">Batalkan pilihan</string>
+    <string name="history_select_all">Pilih semua</string>
+    <plurals name="history_selected_count">
+        <item quantity="other">%1$d dipilih</item>
+    </plurals>
+    <plurals name="delete_selected_confirmation_message">
+        <item quantity="other">%1$d notifikasi akan dipindahkan ke Sampah. Anda bisa memulihkannya nanti.</item>
+    </plurals>
+
+    <!-- App lock: 4-digit PIN; forgot PIN → phone screen lock or recovery code -->
+    <string name="settings_app_lock">Kunci aplikasi</string>
+    <string name="app_lock_title">Kunci aplikasi</string>
+    <string name="app_lock_intro_title">Kunci riwayat notifikasi Anda</string>
+    <string name="app_lock_intro_body">Minta PIN 4 digit saat aplikasi dibuka. Notifikasi tetap disimpan selama aplikasi terkunci.</string>
+    <string name="app_lock_forgot_info">Lupa PIN? Anda bisa masuk lagi dengan kunci layar ponsel atau kode pemulihan.</string>
+    <string name="app_lock_turn_on">Aktifkan kunci aplikasi</string>
+    <string name="app_lock_status_on">Kunci aplikasi aktif</string>
+    <string name="app_lock_status_on_desc">PIN diperlukan untuk membuka aplikasi</string>
+    <string name="app_lock_change">Ubah PIN</string>
+    <string name="app_lock_timeout">Kunci setelah keluar dari aplikasi</string>
+    <string name="app_lock_timeout_dialog_title">Kunci setelah</string>
+    <string name="app_lock_timeout_immediately">Segera</string>
+    <string name="app_lock_timeout_30s">Setelah 30 detik</string>
+    <string name="app_lock_timeout_1m">Setelah 1 menit</string>
+    <string name="app_lock_timeout_5m">Setelah 5 menit</string>
+    <string name="app_lock_biometric">Buka dengan sidik jari</string>
+    <string name="app_lock_biometric_enable_title">Gunakan sidik jari</string>
+    <string name="app_lock_biometric_enable_subtitle">Konfirmasi untuk mengaktifkan buka dengan sidik jari</string>
+    <string name="app_lock_new_recovery_code">Kode pemulihan baru</string>
+    <string name="app_lock_turn_off">Nonaktifkan kunci aplikasi</string>
+    <string name="app_lock_turn_off_confirm_title">Nonaktifkan kunci aplikasi?</string>
+    <string name="app_lock_turn_off_confirm_body">Siapa pun yang memakai ponsel Anda akan bisa membuka riwayat Anda. PIN dan kode pemulihan Anda akan dihapus.</string>
+    <string name="app_lock_turn_off_confirm">Nonaktifkan</string>
+    <string name="app_lock_verify_title">Masukkan PIN Anda saat ini</string>
+    <string name="app_lock_turned_on">Kunci aplikasi aktif</string>
+    <string name="app_lock_changed">PIN diubah</string>
+    <string name="app_lock_turned_off">Kunci aplikasi dinonaktifkan</string>
+
+    <string name="lock_screen_title">Masukkan PIN Anda</string>
+    <string name="lock_screen_subtitle">Notification History terkunci</string>
+    <string name="lock_continue">Lanjutkan</string>
+    <string name="lock_forgot_pin">Lupa PIN?</string>
+    <string name="lock_biometric_prompt_title">Buka Notification History</string>
+    <string name="lock_biometric_prompt_subtitle">Konfirmasi bahwa ini Anda untuk melihat riwayat</string>
+    <string name="lock_locked_out">Terlalu banyak percobaan. Coba lagi dalam %1$s</string>
+    <plurals name="lock_wrong_attempts_left">
+        <item quantity="other">Salah. Sisa %1$d percobaan sebelum dijeda.</item>
+    </plurals>
+    <string name="pin_pad_delete">Hapus</string>
+    <string name="pin_pad_fingerprint">Buka dengan sidik jari</string>
+    <string name="pin_dots_description">%1$d dari %2$d digit dimasukkan</string>
+    <string name="lock_forgot_title">Lupa PIN?</string>
+    <string name="lock_forgot_subtitle">Konfirmasi bahwa ini Anda, lalu buat PIN baru.</string>
+    <string name="lock_use_screen_lock">Gunakan kunci layar ponsel</string>
+    <string name="lock_use_recovery_code">Gunakan kode pemulihan</string>
+    <string name="lock_no_screen_lock">Ponsel Anda tidak memiliki kunci layar, jadi gunakan kode pemulihan.</string>
+    <string name="lock_device_confirm_title">Konfirmasi bahwa ini Anda</string>
+    <string name="lock_device_confirm_desc">Gunakan kunci layar ponsel untuk mengatur ulang PIN aplikasi</string>
+    <string name="lock_device_failed">Tidak dapat mengonfirmasi kunci layar. Coba lagi.</string>
+    <string name="lock_recover_code_title">Masukkan kode pemulihan</string>
+    <string name="lock_recover_code_desc">Kode yang Anda simpan saat mengaktifkan kunci.</string>
+    <string name="lock_recovery_code_label">Kode pemulihan</string>
+    <string name="lock_enter_new_pin">Buat PIN 4 digit</string>
+    <string name="lock_confirm_pin">Masukkan lagi untuk konfirmasi</string>
+    <string name="lock_error_mismatch">PIN tidak cocok. Coba lagi.</string>
+    <string name="lock_recovery_code_title">Kode pemulihan Anda</string>
+    <string name="lock_recovery_code_body">Gunakan kode ini jika Anda lupa PIN dan tidak bisa memakai kunci layar ponsel. Catat atau simpan di tempat yang aman.</string>
+    <string name="lock_copy_code">Salin</string>
+    <string name="lock_code_copied">Kode pemulihan disalin</string>
+    <string name="lock_code_saved">Sudah saya simpan</string>
+    <string name="lock_timeout_short_now">Segera</string>
+    <string name="lock_timeout_short_30s">30 dtk</string>
+    <string name="lock_timeout_short_1m">1 mnt</string>
+    <string name="lock_timeout_short_5m">5 mnt</string>
+    <string name="lock_feature_pin">PIN</string>
+    <string name="lock_feature_fingerprint">Sidik jari</string>
+    <string name="lock_feature_recovery">Pemulihan</string>
+    <string name="hist_action_reply">Balas</string>
+    <string name="hist_action_archive">Arsipkan</string>
+    <string name="hist_action_unarchive">Batalkan arsip</string>
+    <string name="hist_action_pin">Sematkan</string>
+    <string name="hist_action_unpin">Lepas sematan</string>
+    <string name="history_section_pinned">Disematkan</string>
+    <string name="history_filter_archived">Diarsipkan</string>
+    <string name="history_empty_archived">Tidak ada notifikasi yang diarsipkan</string>
+    <string name="history_empty_archived_hint">Ketuk notifikasi lalu pilih Arsipkan untuk menyimpannya di sini, terpisah dari daftar utama.</string>
+    <string name="history_swipe_delete">Hapus</string>
+    <string name="history_swipe_details">Detail</string>
+    <!-- One-time notice before the first in-app reply. -->
+    <string name="reply_notice_title">Baru: balas dari sini</string>
+    <string name="reply_notice_message">Ini fitur baru dan mungkin tidak berfungsi di semua aplikasi. Silakan coba, lalu buka aplikasi chat untuk memastikan balasan Anda terkirim.</string>
+    <string name="reply_notice_got_it">Mengerti</string>
+    <string name="hist_action_details">Detail</string>
+    <string name="hist_action_open">Buka</string>
+    <string name="hist_action_trash">Sampah</string>
+    <!-- Settings redesign -->
+    <string name="set_retention_summary">Item lama dihapus otomatis · Sampah tetap disimpan</string>
+    <string name="set_retention_forever_short">Selamanya</string>
+    <string name="set_theme_system">Sistem</string>
+    <string name="set_filter_all">Semua</string>
+    <string name="set_filter_saved">Disimpan</string>
+    <string name="set_filter_not_saved">Tidak disimpan</string>
+    <string name="set_no_apps_match">Tidak ada aplikasi di sini</string>
+    <string name="set_instagram">Instagram</string>
+    <string name="set_whatsapp">WhatsApp</string>
+    <string name="set_more_apps">Aplikasi lainnya</string>
+    <string name="set_perm_subtitle">Diperlukan untuk menyimpan notifikasi Anda</string>
+    <string name="set_perm_step_1">Ketuk Buka setelan</string>
+    <string name="set_perm_step_2">Buka Akses notifikasi</string>
+    <string name="set_perm_step_3">Cari Notification History</string>
+    <string name="set_perm_step_4">Aktifkan</string>
+    <!-- Ads: native ad label and the rewarded "24 h ad-free" offer -->
+    <string name="ads_label">Iklan</string>
+    <string name="ads_rewarded_or">atau</string>
+    <string name="ads_rewarded_button">Tonton iklan · 24 jam bebas iklan</string>
+    <string name="ads_rewarded_loading">Menyiapkan iklan…</string>
+    <string name="ads_ad_free_until">Bebas iklan hingga %1$s</string>
+    <string name="ads_rewarded_earned">Tanpa iklan selama 24 jam ke depan</string>
+
+    <!-- Premium: deleted-message recovery -->
+    <string name="deleted_title">Pesan yang dihapus</string>
+    <string name="deleted_intro">Saat seseorang menghapus pesan WhatsApp ketika notifikasinya masih tampil, Notification History menyimpan pesan aslinya di sini.</string>
+    <string name="deleted_empty_title">Belum ada pesan yang dihapus</string>
+    <string name="deleted_locked_text">Buka Premium untuk membaca pesan yang dihapus ini</string>
+    <plurals name="deleted_unlock_button">
+        <item quantity="other">Buka untuk membaca %d pesan yang dihapus</item>
+    </plurals>
+    <string name="deleted_at">Dihapus %1$s</string>
+    <string name="home_deleted_none">Baca pesan yang dihapus orang</string>
+    <plurals name="home_deleted_count">
+        <item quantity="other">%d pesan dipulihkan</item>
+    </plurals>
+    <string name="alert_deleted_title">%1$s menghapus pesan</string>
+    <string name="alert_keyword_title">“%1$s” dari %2$s</string>
+    <string name="smart_alert_channel_name">Peringatan pesan dihapus &amp; kata kunci</string>
+    <string name="smart_alert_channel_description">Peringatan saat pesan yang dihapus dipulihkan atau kata kunci muncul</string>
+
+    <!-- Premium: settings -->
+    <string name="pro_badge">PRO</string>
+    <string name="settings_alerts_section">Peringatan pintar</string>
+    <string name="settings_deleted_alerts">Peringatan pesan dihapus</string>
+    <string name="settings_keyword_alerts">Peringatan kata kunci</string>
+    <string name="settings_daily_reminder">Pengingat harian</string>
+    <string name="settings_reminder_time">Waktu pengingat</string>
+    <string name="reminder_time_save">Simpan</string>
+    <string name="daily_reminder_channel_name">Pengingat harian</string>
+    <string name="daily_reminder_channel_description">Satu pengingat sehari, pada waktu pilihan Anda, di hari Anda belum membuka aplikasi</string>
+    <string name="daily_reminder_title">Ada yang terlewat hari ini?</string>
+    <plurals name="daily_reminder_text">
+        <item quantity="other">%1$d notifikasi disimpan hari ini. Ketuk untuk melihatnya.</item>
+    </plurals>
+    <string name="settings_hidden_apps">Aplikasi tersembunyi</string>
+    <string name="settings_backup_section">Cadangkan &amp; ekspor</string>
+    <string name="settings_backup">Cadangkan</string>
+    <string name="settings_restore">Pulihkan dari cadangan</string>
+    <string name="settings_export_csv">Ekspor sebagai spreadsheet (CSV)</string>
+    <string name="settings_transfer_running">Memproses…</string>
+    <plurals name="backup_done">
+        <item quantity="other">%d notifikasi dicadangkan</item>
+    </plurals>
+    <plurals name="restore_done">
+        <item quantity="other">%d notifikasi dipulihkan</item>
+    </plurals>
+    <plurals name="export_done">
+        <item quantity="other">%d notifikasi diekspor</item>
+    </plurals>
+    <string name="transfer_failed">Tidak dapat menyelesaikan. Coba lagi.</string>
+    <string name="restore_invalid">File tersebut bukan cadangan Notification History</string>
+    <string name="set_retention_year_short">1 tahun</string>
+
+    <!-- Premium: keyword alerts -->
+    <string name="keyword_intro">Dapatkan peringatan saat notifikasi tersimpan berisi salah satu kata ini: OTP, nama, “penting”.</string>
+    <string name="keyword_add_hint">Tambah kata kunci</string>
+    <string name="keyword_empty">Belum ada kata kunci</string>
+    <string name="alerts_blocked">Notification History tidak dapat menampilkan peringatan saat ini</string>
+    <string name="alerts_allow">Izinkan</string>
+
+    <!-- Premium: hidden apps -->
+    <string name="hidden_intro">Aplikasi tersembunyi tidak muncul di Riwayat, Beranda, dan Statistik. Notifikasinya tetap disimpan; buka dari sini.</string>
+    <string name="hidden_section">Tersembunyi</string>
+    <string name="hidden_add_section">Aplikasi yang disimpan</string>
+    <string name="hidden_hide">Sembunyikan</string>
+    <string name="hidden_unhide">Tampilkan</string>
+    <string name="hidden_empty">Pilih aplikasi yang disimpan terlebih dahulu</string>
+    <string name="hidden_verify_title">Buka aplikasi tersembunyi</string>
+    <string name="hidden_verify_desc">Konfirmasi bahwa ini Anda untuk melihat aplikasi tersembunyi</string>
+
+    <!-- Premium: smarter filters -->
+    <string name="filters_only_section">Hanya simpan judul yang berisi</string>
+    <string name="filters_block_section">Jangan simpan jika berisi</string>
+    <string name="label_add_block_word">Tambah kata yang diblokir</string>
+    <string name="label_no_block_words">Tidak ada kata yang diblokir</string>
+    <plurals name="filters_free_limit">
+        <item quantity="other">Paket gratis: hingga %d filter per aplikasi</item>
+    </plurals>
+
+    <!-- Premium sheet benefits -->
+    <string name="premium_sheet_benefit_deleted">Baca pesan yang dihapus</string>
+    <string name="premium_sheet_benefit_media">Simpan foto &amp; pesan suara</string>
+    <string name="media_photo_description">Foto tersimpan</string>
+    <string name="media_play_voice_note">Putar pesan suara</string>
+    <string name="media_pause_voice_note">Jeda pesan suara</string>
+    <string name="media_storage_title">Foto memakai %1$s</string>
+    <string name="media_storage_message">Foto dan pesan suara yang tersimpan memakan ruang di ponsel Anda. Hapus untuk mengosongkan ruang? Pesan Anda tetap ada.</string>
+    <string name="media_storage_delete">Hapus foto</string>
+    <string name="media_storage_keep">Tetap simpan</string>
+    <string name="media_storage_deleted">Foto dihapus. %1$s dikosongkan.</string>
+    <string name="message_edited_time">Diedit · %1$s</string>
+    <!-- Formats, not translated -->
+    <string name="message_edited_original">Pesan asli</string>
+    <string name="message_edited_locked">Buka Premium untuk melihat isi pesan sebelum diedit</string>
+    <string name="premium_sheet_benefit_edited">Lihat pesan yang diedit</string>
+    <string name="saved_media_title">Foto &amp; pesan suara</string>
+    <string name="saved_media_intro">Foto dan pesan suara yang dikirim orang lewat WhatsApp disimpan di sini, meskipun kemudian dihapus.</string>
+    <string name="saved_media_empty_title">Belum ada foto tersimpan</string>
+    <string name="saved_media_locked">Buka Premium untuk menyimpan foto dan pesan suara yang dikirim orang kepada Anda</string>
+    <string name="saved_media_delete_all">Hapus semua foto &amp; pesan suara</string>
+    <string name="saved_media_delete_all_title">Hapus semua foto &amp; pesan suara?</string>
+    <string name="saved_media_delete_all_message">Semua foto dan pesan suara tersimpan akan dihapus selamanya. Pesan Anda tetap ada.</string>
+    <plurals name="saved_media_delete_selected_title">
+        <item quantity="other">Hapus %1$d item?</item>
+    </plurals>
+    <string name="saved_media_delete_selected_message">Foto dan pesan suara yang dipilih akan dihapus selamanya. Pesannya tetap ada.</string>
+    <string name="saved_media_deleted">Dihapus. %1$s dikosongkan.</string>
+    <string name="saved_media_stop_saving">Berhenti menyimpan foto</string>
+    <string name="saved_media_start_saving">Mulai menyimpan foto</string>
+    <string name="saved_media_saving_stopped">Foto dan pesan suara baru tidak akan disimpan. Yang sudah ada tetap disimpan.</string>
+    <string name="saved_media_saving_started">Foto dan pesan suara baru akan disimpan lagi.</string>
+    <string name="saved_media_off_intro">Penyimpanan nonaktif. Foto dan pesan suara baru tidak disimpan; aktifkan lagi dari menu.</string>
+    <string name="home_saved_media_none">Simpan foto yang dikirim orang</string>
+    <plurals name="home_saved_media_count">
+        <item quantity="other">%d tersimpan</item>
+    </plurals>
+    <string name="premium_sheet_benefit_forever">Simpan riwayat selamanya</string>
+    <string name="premium_sheet_benefit_backup">Cadangkan &amp; ekspor</string>
+    <string name="premium_sheet_benefit_keywords">Peringatan kata kunci</string>
+    <string name="premium_sheet_benefit_hidden">Aplikasi tersembunyi</string>
+    <string name="premium_sheet_benefit_insights">Statistik lanjutan</string>
+    <string name="premium_sheet_benefit_block">Blokir kata</string>
+
+    <!-- Notification listener service -->
+    <string name="notification_listener_label">Pemantau Notifikasi</string>
+
+    <!-- Share / copy text -->
+    <string name="share_text_no_title">Tanpa judul</string>
+    <string name="share_text_no_message">Tanpa pesan</string>
+    <string name="share_text_unknown_time">Waktu tidak diketahui</string>
+    <string name="share_text_app">Aplikasi: %1$s</string>
+    <string name="share_text_title">Judul: %1$s</string>
+    <string name="share_text_message">Pesan: %1$s</string>
+    <string name="share_text_time">Waktu: %1$s</string>
+    <string name="separator_dot">" · "</string>
+
+    <!-- CSV export -->
+    <string name="csv_header">Tanggal,Aplikasi,Paket,Judul,Pesan,Dihapus pada</string>
+
+    <!-- Billing errors -->
+    <string name="billing_error_unavailable">Pembayaran sedang tidak tersedia. Coba lagi nanti.</string>
+    <string name="billing_error_disconnected_retry">Layanan pembayaran terputus. Kami akan mencoba lagi saat Anda mencoba lagi.</string>
+    <string name="billing_error_product_unavailable">Produk sedang tidak tersedia. Coba lagi nanti.</string>
+    <string name="billing_error_load_details">Gagal memuat detail produk. Coba lagi.</string>
+    <string name="billing_error_product_not_ready">Produk belum siap. Memuat harga…</string>
+    <string name="billing_error_start_purchase">Tidak dapat memulai pembelian. Coba lagi.</string>
+    <string name="billing_error_verify_unavailable">Tidak dapat memverifikasi pembelian saat ini.</string>
+    <string name="billing_error_canceled">Pembelian dibatalkan.</string>
+    <string name="billing_error_disconnected">Layanan pembayaran terputus. Coba lagi.</string>
+    <string name="billing_error_failed">Pembelian gagal: %1$s</string>
+    <string name="billing_error_verification_failed">Verifikasi pembelian gagal.</string>
+    <string name="billing_error_pending">Pembelian tertunda. Anda akan mendapatkan Premium setelah selesai.</string>
+    <string name="billing_error_acknowledge">Gagal mengonfirmasi pembelian. Hubungi dukungan.</string>
+</resources>

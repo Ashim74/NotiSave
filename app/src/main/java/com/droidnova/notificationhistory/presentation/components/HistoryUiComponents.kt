@@ -32,8 +32,12 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
@@ -44,7 +48,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.droidnova.notificationhistory.R
+import com.droidnova.notificationhistory.core.apps.AppAccent
 import com.droidnova.notificationhistory.core.apps.AppInfoCache
 import com.droidnova.notificationhistory.data.model.NotificationModel
 import com.droidnova.notificationhistory.presentation.ui.theme.Dimens
@@ -91,7 +97,10 @@ fun NotificationHistoryCard(
         color = containerColor
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .appColorWash(notification.packageName, enabled = !selected)
+                .padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.Top
         ) {
             Crossfade(targetState = selected, label = "notificationIcon") { isSelected ->
@@ -124,7 +133,8 @@ fun NotificationHistoryCard(
                     Text(
                         text = highlightedText(title, searchQuery),
                         modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleSmall,
+                        // A step above titleSmall so rows read at a glance.
+                        style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, lineHeight = 22.sp),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -145,7 +155,7 @@ fun NotificationHistoryCard(
                 if (body.isNotBlank()) {
                     Text(
                         text = highlightedText(body, searchQuery),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp, lineHeight = 19.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -202,6 +212,47 @@ fun rememberAppIcon(packageName: String): ImageBitmap? {
         if (value == null) value = AppInfoCache.icon(context, packageName)
     }
     return icon
+}
+
+/** Whether notification cards carry their app's color (Settings → Color cards by app). */
+val LocalAppColorCards = staticCompositionLocalOf { true }
+
+/** The app's icon colors, once extracted off the main thread; null for grey icons. */
+@Composable
+fun rememberAppAccent(packageName: String): AppAccent? {
+    val context = LocalContext.current
+    val accent by produceState(initialValue = AppInfoCache.peekAccent(packageName), packageName) {
+        if (value == null) value = AppInfoCache.accent(context, packageName)
+    }
+    return accent
+}
+
+/**
+ * Fills the card with a soft left-to-right gradient between [packageName]'s icon colors
+ * (one color fading lighter for single-color icons), light enough that text stays
+ * readable. Fades in once the colors are known.
+ */
+@Composable
+private fun Modifier.appColorWash(packageName: String, enabled: Boolean): Modifier {
+    val accent = if (LocalAppColorCards.current) rememberAppAccent(packageName) else null
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val alpha = if (dark) 0.20f else 0.14f
+    val show = enabled && accent != null
+    val twoTone = accent != null && accent.end != accent.start
+    val start by animateColorAsState(
+        if (show) Color(accent!!.start).copy(alpha = alpha) else Color.Transparent,
+        label = "appColorWashStart"
+    )
+    val end by animateColorAsState(
+        when {
+            !show -> Color.Transparent
+            twoTone -> Color(accent!!.end).copy(alpha = alpha * 0.9f)
+            else -> Color(accent!!.start).copy(alpha = alpha * 0.55f)
+        },
+        label = "appColorWashEnd"
+    )
+    if (start.alpha == 0f && end.alpha == 0f) return this
+    return background(Brush.horizontalGradient(listOf(start, end)))
 }
 
 @Composable

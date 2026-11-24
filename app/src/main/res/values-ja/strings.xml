@@ -1,0 +1,633 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Notification History</string>
+    <string name="warning_only_matching_titles">追加したタイトルに一致する通知のみ保存されます</string>
+    <string name="label_add_title_filter">次を含むタイトルのみ保存…</string>
+    <string name="btn_add">追加</string>
+    <string name="btn_clear_all_filters">すべてのフィルタをクリア</string>
+    <string name="label_no_filters">フィルタなし — すべての通知を保存します</string>
+    <string name="btn_save">保存</string>
+    <string name="btn_apply">適用</string>
+    <string name="remove">削除</string>
+    <string name="back">戻る</string>
+    <string name="premium_sheet_title">Premium にアップグレード</string>
+    <string name="premium_sheet_subtitle">削除されたメッセージの閲覧、履歴の無期限保存、広告なしなど。</string>
+    <string name="premium_sheet_benefit_no_ads">広告なし</string>
+    <string name="premium_sheet_benefit_themes">すべてのカラーテーマ</string>
+    <string name="premium_sheet_benefit_fingerprint">指紋でロック解除</string>
+    <string name="premium_sheet_button_with_price">%1$s でロック解除</string>
+    <string name="premium_sheet_button_loading">価格を読み込んでいます…</string>
+    <string name="premium_sheet_secure_note">再インストールしても、同じ Google アカウントで Premium が復元されます。</string>
+    <string name="premium_welcome_title">Premium を利用できるようになりました</string>
+    <string name="premium_welcome_message">ご支援ありがとうございます。Premium の特典を適用するには、アプリを再起動してください。</string>
+    <string name="premium_welcome_connect_label">フォローする</string>
+    <string name="premium_welcome_instagram">Instagram でフォロー</string>
+    <string name="premium_welcome_whatsapp">WhatsApp コミュニティに参加</string>
+    <string name="premium_welcome_restart_hint">再起動すると Premium の特典がすぐに適用されます。</string>
+    <string name="premium_welcome_restart_button">今すぐ再起動</string>
+    <string name="premium_welcome_later_button">後で</string>
+    <string name="premium_menu_remove_ads">広告を削除</string>
+    <string name="premium_menu_already_unlocked">Premium 利用中</string>
+    <string name="settings_privacy_options">プライバシー オプション</string>
+
+    <!-- About screen -->
+    <string name="about_title">アプリについて</string>
+    <string name="rate_us">評価する</string>
+    <plurals name="rate_us_star_description">
+        <item quantity="other">星 %d 個</item>
+    </plurals>
+    <string name="share_us">共有する</string>
+    <string name="report_bugs">不具合を報告</string>
+    <string name="follow_instagram">Instagram でフォロー</string>
+    <string name="join_whatsapp">WhatsApp コミュニティに参加</string>
+    <string name="about_version">バージョン %1$s</string>
+    <string name="checkout_other_apps">その他のアプリ</string>
+    <string name="check_more_apps_playstore">Play ストアで他のアプリを見る</string>
+    <string name="other_app_clipboard_description">最近コピーしたテキストを保存して、すぐに貼り付けられます。</string>
+    <string name="other_app_flash_alert_description">着信、メッセージ、通知をフラッシュでお知らせします。</string>
+    <string name="bvr_app_description">アプリを閉じた後や画面ロック中、履歴から消去した後でも動画を録画できます。</string>
+    <string name="secret_calculator_app_description">写真、動画、ファイルを電卓アプリの中に隠せます。安全・簡単・秘密。</string>
+    <string name="notification_history_app_title">Notification History</string>
+    <string name="notification_history_app_description">閉じてしまった通知をすぐに復元。不在着信、メッセージ、リマインダーをいつでも確認できます。</string>
+
+    <!-- View model / utilities -->
+    <string name="share_via">共有方法</string>
+    <string name="copied_text_label">コピーしたテキスト</string>
+    <string name="copy_failed_message">コピーできませんでした: %1$s</string>
+    <string name="share_app_text">このアプリをチェック: https://play.google.com/store/apps/details?id=%1$s</string>
+    <string name="share_app_chooser">アプリを共有</string>
+    <string name="export_success">エクスポートしました</string>
+    <string name="export_failed">エクスポートに失敗しました: %1$s</string>
+    <string name="import_title">インポート</string>
+    <string name="import_instruction">インポートするテキストを選択してください</string>
+    <string name="import_button">インポート</string>
+    <string name="import_invalid_file">有効なテキスト ファイルを選択してください</string>
+    <string name="import_none_found">選択したファイルに有効な項目がありません</string>
+    <string name="import_read_error">ファイルを読み込めませんでした: %1$s</string>
+    <string name="feedback_email_subject">アプリへのフィードバック</string>
+    <string name="report_bugs_title">不具合を報告</string>
+    <string name="no_email_client">メールアプリがインストールされていません。</string>
+    <string name="version_unknown">バージョン: 不明</string>
+    <string name="error_app_not_found_play_store">Play ストアでアプリが見つかりません</string>
+    <string name="unknown_value">不明</string>
+    <string name="feedback_email_subject_detailed">アプリへのフィードバック - %1$s（%2$s）</string>
+    <string name="feedback_email_body">端末: %1$s %2$s Android バージョン: %3$s（API %4$d）--- この行の下にフィードバックをご記入ください ---</string>
+    <string name="support_subject_bug">不具合報告 - %1$s（%2$s）</string>
+    <string name="support_subject_feedback">フィードバック - %1$s（%2$s）</string>
+    <string name="support_header_bug">不具合の詳細:</string>
+    <string name="support_header_feedback">フィードバックの詳細:</string>
+    <string name="support_email_body">端末: %1$s %2$s\nAndroid バージョン: %3$s（API %4$d）\n\n%5$s\n</string>
+    <string name="unknown">不明\n</string>
+    <string name="something_went_wrong">エラーが発生しました</string>
+    <string name="no_email_app_found">メールアプリが見つかりません</string>
+
+    <string name="content_description_back">戻る</string>
+    <string name="content_description_menu">メニュー</string>
+    <string name="content_description_copy">コピー</string>
+    <string name="content_description_more_options">その他のオプション</string>
+    <string name="content_description_share">共有</string>
+    <string name="content_description_delete">削除</string>
+    <string name="content_description_favourite">お気に入り</string>
+    <string name="content_description_add_text">テキストを追加</string>
+    <string name="content_description_search">検索</string>
+    <string name="content_description_close_search">検索を閉じる</string>
+
+    <string name="notification_permission_title">通知へのアクセスを許可</string>
+    <string name="notification_permission_description">通知を保存して整理するには、通知へのアクセスが必要です。\n\n有効にする方法:\n1)「設定に移動」をタップ\n2)「通知へのアクセス」を開く\n3)「Notification History」を探す\n4) アクセスを ON にする</string>
+
+    <string name="notification_permission_required_message">このアプリを使用するには、通知へのアクセスを許可する必要があります。</string>
+    <string name="notification_permission_toast_message">「Notification History」を探す → アクセスを ON にする</string>
+    <string name="manage_selected_apps_message">選択したアプリを管理するには、［アプリを選択］をタップしてください。</string>
+    <string name="go_to_settings">設定に移動</string>
+
+    <!-- Home dashboard and general settings -->
+    <string name="settings_title">設定</string>
+    <string name="home_manage_apps">アプリを管理</string>
+    <string name="battery_warning_title">安定性を改善</string>
+    <string name="fix">修正</string>
+    <string name="reliability_step_battery">電池の最適化をオフにする</string>
+    <string name="reliability_step_samsung">Notification History を「スリープしないアプリ」に追加します（電池 › バックグラウンドでの使用の制限）</string>
+    <string name="reliability_step_autostart">Notification History の自動起動とバックグラウンド実行を許可します</string>
+    <string name="reliability_open">開く</string>
+    <string name="reliability_done">完了</string>
+    <string name="reliability_setup_title">保存を継続する</string>
+    <string name="reliability_setup_subtitle">Android やスマートフォンの電池管理機能により、バックグラウンドのアプリが停止されることがあります。通知を保存し続けるには、以下の手順を完了してください。</string>
+    <string name="reliability_setup_access_title">通知へのアクセス</string>
+    <string name="reliability_setup_access_desc">通知を保存するために、アプリが通知を読み取れるようにします</string>
+    <string name="reliability_setup_battery_title">電池の最適化をオフ</string>
+    <string name="reliability_setup_battery_desc">Android がアプリをスリープさせないようにします</string>
+    <string name="reliability_setup_oem_title">バックグラウンドで実行</string>
+    <string name="reliability_setup_oem_confirm">オンにしました</string>
+    <string name="reliability_setup_alerts_title">アラート</string>
+    <string name="reliability_setup_alerts_desc">保存が停止したときにアプリがお知らせします</string>
+    <string name="reliability_setup_step_done">完了</string>
+    <string name="reliability_setup_finish">設定完了</string>
+    <string name="reliability_setup_later">後で</string>
+    <string name="reliability_setup_open">設定する</string>
+    <string name="settings_background_activity">バックグラウンド アクティビティ</string>
+    <string name="settings_background_activity_value">アプリをスリープさせない — タップして開く</string>
+    <string name="home_auto_reconnect_offer">保存が停止しました。自動再接続をオンにしてください</string>
+    <string name="auto_reconnect_turn_on">オンにする</string>
+    <string name="auto_reconnect_turned_on">自動再接続はオンです</string>
+    <string name="auto_reconnect_sheet_title">新しい通知が保存されていません</string>
+    <string name="auto_reconnect_sheet_message">スマートフォンがバックグラウンドで %1$s を終了したため、新しい通知が履歴に保存されませんでした。\n\n自動再接続をオンにすると、%1$s が 15 分ごとに確認し、自動的に保存を再開します。設定からいつでもオフにできます。</string>
+    <string name="auto_reconnect_sheet_later">後で</string>
+    <string name="settings_background_recovery_card_title">通知が保存されませんか？</string>
+    <string name="settings_background_recovery_card_off">自動再接続をオンにしてください。アプリが 15 分ごとに確認し、自動的に保存を再開します。</string>
+    <string name="settings_background_recovery_card_on">自動再接続はオンです。アプリが 15 分ごとに確認し、自動的に保存を再開します。</string>
+    <string name="reliability_setup_recovery_title">自動再接続</string>
+    <string name="reliability_setup_recovery_desc">保存が頻繁に停止する場合、アプリが 15 分ごとに確認して自動的に再接続します</string>
+    <string name="reliability_setup_recovery_action">オンにする</string>
+    <string name="billing_unavailable">現在、お支払いを利用できません。</string>
+    <string name="purchase_unavailable">この画面から購入を開始できません。</string>
+    <string name="settings_tracking_section">記録</string>
+    <string name="settings_history_section">履歴</string>
+    <string name="settings_notification_access">通知へのアクセス</string>
+    <string name="settings_permission_granted">許可済み</string>
+    <string name="settings_value_needed">必要 — タップして許可</string>
+    <string name="settings_value_on">オン</string>
+    <string name="settings_value_off">オフ</string>
+    <string name="settings_battery_unrestricted">制限なし</string>
+    <string name="settings_battery_restricted">制限あり — タップして修正</string>
+    <string name="settings_general_section">全般</string>
+    <string name="settings_app_section">アプリ</string>
+    <plurals name="settings_apps_count">
+        <item quantity="other">%d 個のアプリ</item>
+    </plurals>
+    <string name="settings_battery_optimization">電池の最適化</string>
+    <string name="settings_premium_active">Premium 利用中</string>
+    <string name="settings_feedback">フィードバックとサポート</string>
+    <string name="delete">削除</string>
+    <string name="cancel">キャンセル</string>
+    <string name="move_to_trash">ゴミ箱に移動</string>
+    <string name="trash_title">ゴミ箱</string>
+    <string name="trash_empty">ゴミ箱は空です。</string>
+    <string name="trash_deleted_at">%1$s に削除</string>
+    <string name="trash_restore">復元</string>
+    <string name="trash_restore_all">すべて復元</string>
+    <string name="trash_restore_all_question">すべての通知を復元しますか？</string>
+    <string name="trash_restore_all_confirmation">ゴミ箱内のすべての通知が履歴に復元されます。</string>
+    <string name="trash_delete_permanently">完全に削除</string>
+    <string name="trash_delete_permanently_question">完全に削除しますか？</string>
+    <string name="trash_delete_confirmation">この通知は復元できなくなります。</string>
+    <string name="trash_empty_action">ゴミ箱を空にする</string>
+    <string name="trash_empty_question">ゴミ箱を空にしますか？</string>
+    <string name="trash_empty_confirmation">ゴミ箱内のすべての通知が完全に削除され、復元できなくなります。</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">スキップ</string>
+    <string name="onboarding_get_started">始める</string>
+    <string name="onboarding_continue">続行</string>
+    <string name="onboarding_allow_access">アクセスを許可</string>
+    <string name="onboarding_done">完了</string>
+    <string name="onboarding_intro_title">もう通知を見逃しません</string>
+    <string name="onboarding_feature_saves">スワイプして消した通知も保存</string>
+    <string name="onboarding_feature_deleted">削除されたメッセージを後から読める</string>
+    <string name="onboarding_feature_private">データは端末の外に送信されません</string>
+    <string name="onboarding_access_title">通知へのアクセスを許可</string>
+    <string name="onboarding_access_description">アプリが通知を読み取る前に、Android が許可を求めます。データは端末の外に送信されません。</string>
+    <string name="onboarding_access_granted_hint">準備ができました。次に、保存するアプリを選択してください。</string>
+    <string name="onboarding_apps_title">保存するアプリを選択</string>
+    <string name="onboarding_apps_description">メッセージ アプリは選択済みです。いつでも変更できます。</string>
+
+    <!-- Recording-stopped alert -->
+    <string name="alert_channel_name">記録ステータス</string>
+    <string name="alert_channel_description">Notification History が通知の保存を停止したときにお知らせします。</string>
+    <string name="alert_listener_stopped_title">記録が停止しました</string>
+    <string name="alert_listener_stopped_text">Notification History の接続が切れたため、通知が保存されていません。タップして再接続してください。</string>
+
+    <!-- Launcher shortcuts -->
+    <string name="shortcut_search_short">検索</string>
+    <string name="shortcut_search_long">通知を検索</string>
+    <string name="shortcut_history_short">履歴</string>
+    <string name="shortcut_history_long">通知履歴を開く</string>
+    <string name="shortcut_insights_short">分析</string>
+    <string name="shortcut_insights_long">分析を開く</string>
+
+    <!-- Empty-state helpers -->
+    <string name="trash_empty_description">削除した通知はここに %1$d 日間保存され、その後完全に削除されます。</string>
+    <string name="insights_empty_description">通知が保存されると、傾向や上位のアプリがここに表示されます。</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">ホーム</string>
+
+    <!-- Home dashboard -->
+    <string name="home_status_recording">記録中</string>
+    <string name="home_status_paused">一時停止中</string>
+    <string name="home_status_access_needed">アクセスが必要</string>
+    <string name="home_status_reconnecting">再接続しています…</string>
+    <string name="home_status_allow">許可</string>
+    <string name="home_stat_apps">アプリ</string>
+    <string name="home_no_apps_selected_title">アプリが選択されていません</string>
+    <string name="home_select_apps_action">選択</string>
+
+    <!-- History retention -->
+    <string name="settings_retention">履歴の保存期間</string>
+    <string name="settings_retention_dialog_title">履歴の保存期間</string>
+    <string name="settings_retention_description">古い通知は自動的に削除されます。ゴミ箱内のアイテムは対象外です。</string>
+    <string name="settings_retention_forever">無期限に保存</string>
+    <plurals name="settings_retention_days">
+        <item quantity="other">%d 日</item>
+    </plurals>
+
+    <!-- Appearance -->
+    <string name="settings_theme">テーマ</string>
+    <string name="settings_app_color_cards">アプリごとにカードを色分け</string>
+    <string name="language_title">アプリの言語</string>
+    <string name="language_phone">端末の言語</string>
+    <string name="settings_theme_dialog_title">テーマを選択</string>
+    <string name="theme_system">システムのデフォルト</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
+    <string name="theme_color_teal">ティール</string>
+    <string name="theme_color_blue">ブルー</string>
+    <string name="theme_color_forest">フォレスト</string>
+    <string name="theme_color_purple">パープル</string>
+    <string name="theme_color_rose">ローズ</string>
+    <string name="theme_color_sunset">サンセット</string>
+    <string name="theme_color_gold">ゴールド</string>
+
+    <!-- Shared -->
+    <string name="close">閉じる</string>
+    <string name="notification_fallback_title">通知</string>
+    <string name="share_notification_chooser">通知を共有</string>
+    <string name="unable_to_open_app">このアプリを開けません</string>
+    <string name="copied_to_clipboard">クリップボードにコピーしました</string>
+    <string name="content_description_clear_search">検索をクリア</string>
+    <string name="date_today">今日</string>
+    <string name="date_yesterday">昨日</string>
+    <string name="delete_confirmation_title">ゴミ箱に移動しますか？</string>
+    <string name="delete_confirmation_message">この通知は後でゴミ箱から復元できます。</string>
+
+    <!-- History -->
+    <string name="history_title">履歴</string>
+    <string name="history_cap_hint">最新の %1$d 件の通知を表示しています。検索やフィルタで絞り込んでください。</string>
+    <string name="search_notifications_hint">通知を検索</string>
+    <string name="history_tab_messages">メッセージ</string>
+    <string name="history_tab_apps">アプリ</string>
+    <string name="history_mode_all">すべて</string>
+    <string name="history_mode_conversations">チャット</string>
+    <string name="history_filter_all_apps">すべてのアプリ</string>
+    <string name="history_clear_filters">フィルタをクリア</string>
+    <string name="history_empty">通知はまだありません</string>
+    <string name="history_empty_search">検索結果はありません。</string>
+    <string name="history_empty_filters">このフィルタに一致する通知はありません。</string>
+    <string name="history_custom_date_range">期間を指定</string>
+    <string name="history_date_start">開始: %1$s</string>
+    <string name="history_date_end">終了: %1$s</string>
+    <string name="history_date_range_error">開始日は終了日より前にしてください。</string>
+    <string name="date_filter_all_time">全期間</string>
+    <string name="date_filter_last_7_days">過去 7 日間</string>
+    <string name="date_filter_last_30_days">過去 30 日間</string>
+    <string name="date_filter_custom">期間を指定</string>
+    <!-- Premium: home-screen widget -->
+    <string name="widget_title">最近の通知</string>
+    <string name="widget_description">保存された最新の通知をホーム画面に表示します。</string>
+    <string name="widget_premium_message">ホーム画面ウィジェットは Premium 機能です。</string>
+    <string name="widget_premium_action">Premium にアップグレード</string>
+    <string name="widget_locked_message">アプリのロック中は表示されません。</string>
+    <string name="widget_open_app">アプリを開く</string>
+    <string name="widget_empty_message">通知はまだありません。</string>
+    <!-- Sample rows for the widget picker preview (Android 12+). -->
+    <string name="widget_preview_title_1">お母さん</string>
+    <string name="widget_preview_text_1">家に着いたら電話してね</string>
+    <string name="widget_preview_title_2">ご注文の商品を発送しました</string>
+    <string name="widget_preview_text_2">本日 19 時までにお届け予定</string>
+    <string name="widget_preview_title_3">チームチャット</string>
+    <string name="widget_preview_text_3">会議は 15:30 に変更になりました</string>
+    <!-- Premium: time-of-day filter -->
+    <string name="time_filter_any">すべての時間帯</string>
+    <string name="time_filter_range">%1$s～%2$s</string>
+    <string name="history_time_range_title">時間帯</string>
+    <string name="history_time_range_hint">日付フィルタの各日で、この時間帯に届いた通知のみを表示します。</string>
+    <string name="history_time_from">開始: %1$s</string>
+    <string name="history_time_to">終了: %1$s</string>
+    <string name="history_time_range_error">異なる 2 つの時刻を選択してください。</string>
+
+    <!-- Conversations -->
+    <string name="conversations_empty">会話はまだありません。\n新しいチャット メッセージはここにまとめて表示されます。</string>
+    <string name="conversations_empty_search">検索に一致する会話はありません。</string>
+    <string name="conversations_empty_filters">このフィルタに一致する会話はありません。</string>
+    <string name="conversation_empty_messages">この会話にはメッセージがありません。</string>
+    <!-- Sender shown on replies sent from the conversation screen; also marks them as outgoing. -->
+    <string name="conversation_reply_you">自分</string>
+    <string name="conversation_reply_hint">返信</string>
+    <string name="conversation_reply_unavailable">新しいメッセージが届くとここから返信できます</string>
+    <string name="conversation_reply_premium">Premium ならここから返信できます</string>
+    <string name="premium_feature_badge">Premium 機能</string>
+    <string name="conversation_reply_send">返信を送信</string>
+    <string name="conversation_reply_failed">送信できませんでした。アプリを開いて返信してください。</string>
+
+    <!-- Manage apps -->
+    <string name="search_apps_hint">アプリを検索</string>
+    <string name="select_all">すべて選択</string>
+    <string name="select_apps_count">%2$d 個中 %1$d 個のアプリを保存</string>
+    <string name="select_apps_filters">%1$s のタイトル フィルタ</string>
+    <string name="loading_apps">アプリを読み込んでいます…</string>
+    <string name="select_apps_bulk_selecting">アプリを選択しています…</string>
+    <string name="select_apps_bulk_removing">アプリを削除しています…</string>
+
+
+    <!-- Insights (M7) -->
+    <string name="insights_title">分析</string>
+    <string name="home_insights">分析</string>
+    <string name="home_insights_description">アクティビティの傾向と上位のアプリ</string>
+    <string name="insights_range_today">今日</string>
+    <string name="insights_range_7_days">7 日間</string>
+    <string name="insights_range_30_days">30 日間</string>
+    <string name="insights_range_all_time">全期間</string>
+    <string name="insights_total">通知</string>
+    <string name="insights_active_apps">アクティブなアプリ</string>
+    <string name="insights_busiest_hour">最も多い時間帯</string>
+    <string name="insights_none">—</string>
+    <string name="insights_activity">アクティビティ</string>
+    <string name="insights_current_hour">この 1 時間</string>
+    <string name="insights_current_day">今日</string>
+    <string name="insights_current_week">今週</string>
+    <string name="insights_current_month">今月</string>
+    <string name="insights_current_year">今年</string>
+    <string name="insights_chart_description">%1$d 期間のアクティビティ グラフ。ピーク: %2$s（%3$d 件の通知）。</string>
+    <string name="insights_chart_description_empty">アクティビティ グラフ。この期間の通知はありません。</string>
+    <string name="insights_chart_bar_description">%1$s: %2$d 件の通知</string>
+    <string name="insights_top_apps">上位のアプリ</string>
+    <string name="insights_count_and_percent">%1$d · %2$d%%</string>
+    <string name="insights_top_app_description">%1$s、%2$d 件の通知、%3$d パーセント。このアプリの履歴を開きます。</string>
+    <string name="insights_empty">この期間の通知はありません。</string>
+    <string name="insights_error">分析を読み込めませんでした。</string>
+    <string name="insights_retry">再試行</string>
+    <string name="insights_locked_title">すべての分析を利用する</string>
+    <string name="insights_locked_description">Premium なら 30 日間と全期間の傾向や上位のアプリを確認できます。</string>
+    <string name="insights_locked_button">Premium にアップグレード</string>
+
+    <!-- History multi-select -->
+    <string name="content_description_selected">選択済み</string>
+    <string name="content_description_cancel_selection">選択をキャンセル</string>
+    <string name="history_select_all">すべて選択</string>
+    <plurals name="history_selected_count">
+        <item quantity="other">%1$d 件選択</item>
+    </plurals>
+    <plurals name="delete_selected_confirmation_message">
+        <item quantity="other">%1$d 件の通知をゴミ箱に移動します。後で復元できます。</item>
+    </plurals>
+
+    <!-- App lock: 4-digit PIN; forgot PIN → phone screen lock or recovery code -->
+    <string name="settings_app_lock">アプリのロック</string>
+    <string name="app_lock_title">アプリのロック</string>
+    <string name="app_lock_intro_title">通知履歴をロック</string>
+    <string name="app_lock_intro_body">アプリを開くときに 4 桁の PIN を要求します。ロック中も通知は保存されます。</string>
+    <string name="app_lock_forgot_info">PIN を忘れた場合は、端末の画面ロックまたは復元コードで解除できます。</string>
+    <string name="app_lock_turn_on">アプリのロックをオン</string>
+    <string name="app_lock_status_on">アプリのロックはオンです</string>
+    <string name="app_lock_status_on_desc">アプリを開くには PIN が必要です</string>
+    <string name="app_lock_change">PIN を変更</string>
+    <string name="app_lock_timeout">アプリを離れた後にロック</string>
+    <string name="app_lock_timeout_dialog_title">ロックするまでの時間</string>
+    <string name="app_lock_timeout_immediately">すぐに</string>
+    <string name="app_lock_timeout_30s">30 秒後</string>
+    <string name="app_lock_timeout_1m">1 分後</string>
+    <string name="app_lock_timeout_5m">5 分後</string>
+    <string name="app_lock_biometric">指紋でロック解除</string>
+    <string name="app_lock_biometric_enable_title">指紋を使用</string>
+    <string name="app_lock_biometric_enable_subtitle">確認して指紋によるロック解除をオンにします</string>
+    <string name="app_lock_new_recovery_code">新しい復元コード</string>
+    <string name="app_lock_turn_off">アプリのロックをオフ</string>
+    <string name="app_lock_turn_off_confirm_title">アプリのロックをオフにしますか？</string>
+    <string name="app_lock_turn_off_confirm_body">スマートフォンを使う誰もが履歴を開けるようになります。PIN と復元コードは削除されます。</string>
+    <string name="app_lock_turn_off_confirm">オフにする</string>
+    <string name="app_lock_verify_title">現在の PIN を入力</string>
+    <string name="app_lock_turned_on">アプリのロックをオンにしました</string>
+    <string name="app_lock_changed">PIN を変更しました</string>
+    <string name="app_lock_turned_off">アプリのロックをオフにしました</string>
+
+    <string name="lock_screen_title">PIN を入力</string>
+    <string name="lock_screen_subtitle">Notification History はロックされています</string>
+    <string name="lock_continue">続行</string>
+    <string name="lock_forgot_pin">PIN をお忘れですか？</string>
+    <string name="lock_biometric_prompt_title">Notification History のロックを解除</string>
+    <string name="lock_biometric_prompt_subtitle">履歴を表示するには本人確認を行ってください</string>
+    <string name="lock_locked_out">試行回数が多すぎます。%1$s後にもう一度お試しください</string>
+    <plurals name="lock_wrong_attempts_left">
+        <item quantity="other">正しくありません。あと %1$d 回間違えると一時的にロックされます。</item>
+    </plurals>
+    <string name="pin_pad_delete">削除</string>
+    <string name="pin_pad_fingerprint">指紋でロック解除</string>
+    <string name="pin_dots_description">%2$d 桁中 %1$d 桁入力済み</string>
+    <string name="lock_forgot_title">PIN をお忘れですか？</string>
+    <string name="lock_forgot_subtitle">本人確認を行ってから、新しい PIN を設定してください。</string>
+    <string name="lock_use_screen_lock">端末の画面ロックを使用</string>
+    <string name="lock_use_recovery_code">復元コードを使用</string>
+    <string name="lock_no_screen_lock">端末に画面ロックが設定されていないため、復元コードを使用してください。</string>
+    <string name="lock_device_confirm_title">本人確認</string>
+    <string name="lock_device_confirm_desc">端末の画面ロックを使ってアプリの PIN をリセットします</string>
+    <string name="lock_device_failed">画面ロックを確認できませんでした。もう一度お試しください。</string>
+    <string name="lock_recover_code_title">復元コードを入力</string>
+    <string name="lock_recover_code_desc">ロックをオンにしたときに保存したコードです。</string>
+    <string name="lock_recovery_code_label">復元コード</string>
+    <string name="lock_enter_new_pin">4 桁の PIN を作成</string>
+    <string name="lock_confirm_pin">確認のためもう一度入力してください</string>
+    <string name="lock_error_mismatch">PIN が一致しません。もう一度お試しください。</string>
+    <string name="lock_recovery_code_title">復元コード</string>
+    <string name="lock_recovery_code_body">PIN を忘れて端末の画面ロックも使えない場合に使用します。書き留めるか、安全な場所に保管してください。</string>
+    <string name="lock_copy_code">コピー</string>
+    <string name="lock_code_copied">復元コードをコピーしました</string>
+    <string name="lock_code_saved">保存しました</string>
+    <string name="lock_timeout_short_now">すぐ</string>
+    <string name="lock_timeout_short_30s">30 秒</string>
+    <string name="lock_timeout_short_1m">1 分</string>
+    <string name="lock_timeout_short_5m">5 分</string>
+    <string name="lock_feature_pin">PIN</string>
+    <string name="lock_feature_fingerprint">指紋</string>
+    <string name="lock_feature_recovery">復元</string>
+    <string name="hist_action_reply">返信</string>
+    <string name="hist_action_archive">アーカイブ</string>
+    <string name="hist_action_unarchive">アーカイブ解除</string>
+    <string name="hist_action_pin">固定</string>
+    <string name="hist_action_unpin">固定を解除</string>
+    <string name="history_section_pinned">固定済み</string>
+    <string name="history_filter_archived">アーカイブ済み</string>
+    <string name="history_empty_archived">アーカイブした通知はありません</string>
+    <string name="history_empty_archived_hint">通知をタップして［アーカイブ］を選ぶと、メインのリストから外してここに保管できます。</string>
+    <string name="history_swipe_delete">削除</string>
+    <string name="history_swipe_details">詳細</string>
+    <!-- One-time notice before the first in-app reply. -->
+    <string name="reply_notice_title">新機能: ここから返信</string>
+    <string name="reply_notice_message">この新機能は、一部のアプリでは動作しない場合があります。お試しいただいた後、チャット アプリを開いて返信が送信されたかご確認ください。</string>
+    <string name="reply_notice_got_it">OK</string>
+    <string name="hist_action_details">詳細</string>
+    <string name="hist_action_open">開く</string>
+    <string name="hist_action_trash">ゴミ箱</string>
+    <!-- Settings redesign -->
+    <string name="set_retention_summary">古いアイテムは自動削除 · ゴミ箱は保持</string>
+    <string name="set_retention_forever_short">無期限</string>
+    <string name="set_theme_system">システム</string>
+    <string name="set_filter_all">すべて</string>
+    <string name="set_filter_saved">保存中</string>
+    <string name="set_filter_not_saved">保存しない</string>
+    <string name="set_no_apps_match">アプリはありません</string>
+    <string name="set_instagram">Instagram</string>
+    <string name="set_whatsapp">WhatsApp</string>
+    <string name="set_more_apps">その他のアプリ</string>
+    <string name="set_perm_subtitle">通知を保存するために必要です</string>
+    <string name="set_perm_step_1">［設定に移動］をタップ</string>
+    <string name="set_perm_step_2">［通知へのアクセス］を開く</string>
+    <string name="set_perm_step_3">Notification History を探す</string>
+    <string name="set_perm_step_4">オンにする</string>
+    <!-- Ads: native ad label and the rewarded "24 h ad-free" offer -->
+    <string name="ads_label">広告</string>
+    <string name="ads_rewarded_or">または</string>
+    <string name="ads_rewarded_button">広告を見る · 24 時間広告なし</string>
+    <string name="ads_rewarded_loading">広告を準備しています…</string>
+    <string name="ads_ad_free_until">%1$s まで広告なし</string>
+    <string name="ads_rewarded_earned">今から 24 時間は広告が表示されません</string>
+
+    <!-- Premium: deleted-message recovery -->
+    <string name="deleted_title">削除されたメッセージ</string>
+    <string name="deleted_intro">通知が表示されている間に WhatsApp のメッセージが削除されると、Notification History が元のメッセージをここに保存します。</string>
+    <string name="deleted_empty_title">削除されたメッセージはまだありません</string>
+    <string name="deleted_locked_text">この削除されたメッセージを読むには Premium にアップグレードしてください</string>
+    <plurals name="deleted_unlock_button">
+        <item quantity="other">ロックを解除して削除された %d 件のメッセージを読む</item>
+    </plurals>
+    <string name="deleted_at">%1$s に削除</string>
+    <string name="home_deleted_none">相手が削除したメッセージを読む</string>
+    <plurals name="home_deleted_count">
+        <item quantity="other">%d 件のメッセージを復元</item>
+    </plurals>
+    <string name="alert_deleted_title">%1$s さんがメッセージを削除しました</string>
+    <string name="alert_keyword_title">%2$s からの「%1$s」</string>
+    <string name="smart_alert_channel_name">削除されたメッセージとキーワードのアラート</string>
+    <string name="smart_alert_channel_description">削除されたメッセージの復元時やキーワードの検出時にお知らせします</string>
+
+    <!-- Premium: settings -->
+    <string name="pro_badge">PRO</string>
+    <string name="settings_alerts_section">スマート アラート</string>
+    <string name="settings_deleted_alerts">削除されたメッセージのアラート</string>
+    <string name="settings_keyword_alerts">キーワード アラート</string>
+    <string name="settings_daily_reminder">毎日のリマインダー</string>
+    <string name="settings_reminder_time">リマインダーの時刻</string>
+    <string name="reminder_time_save">保存</string>
+    <string name="daily_reminder_channel_name">毎日のリマインダー</string>
+    <string name="daily_reminder_channel_description">アプリを開かなかった日に、指定した時刻に 1 日 1 回お知らせします</string>
+    <string name="daily_reminder_title">今日、見逃した通知はありませんか？</string>
+    <plurals name="daily_reminder_text">
+        <item quantity="other">今日は %1$d 件の通知を保存しました。タップして確認してください。</item>
+    </plurals>
+    <string name="settings_hidden_apps">非表示のアプリ</string>
+    <string name="settings_backup_section">バックアップとエクスポート</string>
+    <string name="settings_backup">バックアップ</string>
+    <string name="settings_restore">バックアップから復元</string>
+    <string name="settings_export_csv">スプレッドシート（CSV）としてエクスポート</string>
+    <string name="settings_transfer_running">処理しています…</string>
+    <plurals name="backup_done">
+        <item quantity="other">%d 件の通知をバックアップしました</item>
+    </plurals>
+    <plurals name="restore_done">
+        <item quantity="other">%d 件の通知を復元しました</item>
+    </plurals>
+    <plurals name="export_done">
+        <item quantity="other">%d 件の通知をエクスポートしました</item>
+    </plurals>
+    <string name="transfer_failed">完了できませんでした。もう一度お試しください。</string>
+    <string name="restore_invalid">このファイルは Notification History のバックアップではありません</string>
+    <string name="set_retention_year_short">1 年</string>
+
+    <!-- Premium: keyword alerts -->
+    <string name="keyword_intro">保存された通知にこれらの単語（ワンタイム パスワード、名前、「至急」など）が含まれていると、アラートでお知らせします。</string>
+    <string name="keyword_add_hint">キーワードを追加</string>
+    <string name="keyword_empty">キーワードはまだありません</string>
+    <string name="alerts_blocked">現在 Notification History はアラートを表示できません</string>
+    <string name="alerts_allow">許可</string>
+
+    <!-- Premium: hidden apps -->
+    <string name="hidden_intro">非表示のアプリは履歴、ホーム、分析に表示されません。通知は引き続き保存され、ここから開けます。</string>
+    <string name="hidden_section">非表示</string>
+    <string name="hidden_add_section">保存中のアプリ</string>
+    <string name="hidden_hide">非表示</string>
+    <string name="hidden_unhide">再表示</string>
+    <string name="hidden_empty">まず保存するアプリを選択してください</string>
+    <string name="hidden_verify_title">非表示のアプリのロックを解除</string>
+    <string name="hidden_verify_desc">非表示のアプリを表示するには本人確認を行ってください</string>
+
+    <!-- Premium: smarter filters -->
+    <string name="filters_only_section">次を含むタイトルのみ保存</string>
+    <string name="filters_block_section">次を含む場合は保存しない</string>
+    <string name="label_add_block_word">ブロックする単語を追加</string>
+    <string name="label_no_block_words">ブロックする単語はありません</string>
+    <plurals name="filters_free_limit">
+        <item quantity="other">無料プラン: アプリごとに最大 %d 個のフィルタ</item>
+    </plurals>
+
+    <!-- Premium sheet benefits -->
+    <string name="premium_sheet_benefit_deleted">削除されたメッセージを読む</string>
+    <string name="premium_sheet_benefit_media">写真とボイスメッセージを保存</string>
+    <string name="media_photo_description">保存された写真</string>
+    <string name="media_play_voice_note">ボイスメッセージを再生</string>
+    <string name="media_pause_voice_note">ボイスメッセージを一時停止</string>
+    <string name="media_storage_title">写真が %1$s を使用しています</string>
+    <string name="media_storage_message">保存された写真とボイスメッセージが端末の容量を使用しています。削除して空き容量を増やしますか？メッセージは残ります。</string>
+    <string name="media_storage_delete">写真を削除</string>
+    <string name="media_storage_keep">保存を続ける</string>
+    <string name="media_storage_deleted">写真を削除しました。%1$s の空き容量を確保しました。</string>
+    <string name="message_edited_time">編集済み · %1$s</string>
+    <string name="message_edited_original">元のメッセージ</string>
+    <string name="message_edited_locked">編集前の内容を見るには Premium にアップグレードしてください</string>
+    <string name="premium_sheet_benefit_edited">編集されたメッセージを確認</string>
+    <string name="saved_media_title">写真とボイスメッセージ</string>
+    <string name="saved_media_intro">WhatsApp で受け取った写真とボイスメッセージは、相手が後で削除してもここに保存されます。</string>
+    <string name="saved_media_empty_title">保存された写真はまだありません</string>
+    <string name="saved_media_locked">受け取った写真とボイスメッセージを保存するには Premium にアップグレードしてください</string>
+    <string name="saved_media_delete_all">写真とボイスメッセージをすべて削除</string>
+    <string name="saved_media_delete_all_title">写真とボイスメッセージをすべて削除しますか？</string>
+    <string name="saved_media_delete_all_message">保存されたすべての写真とボイスメッセージが完全に削除されます。メッセージは残ります。</string>
+    <plurals name="saved_media_delete_selected_title">
+        <item quantity="other">%1$d 個のアイテムを削除しますか？</item>
+    </plurals>
+    <string name="saved_media_delete_selected_message">選択した写真とボイスメッセージが完全に削除されます。メッセージは残ります。</string>
+    <string name="saved_media_deleted">削除しました。%1$s の空き容量を確保しました。</string>
+    <string name="saved_media_stop_saving">写真の保存を停止</string>
+    <string name="saved_media_start_saving">写真の保存を開始</string>
+    <string name="saved_media_saving_stopped">新しい写真とボイスメッセージは保存されません。保存済みのものは残ります。</string>
+    <string name="saved_media_saving_started">新しい写真とボイスメッセージの保存を再開します。</string>
+    <string name="saved_media_off_intro">保存はオフです。新しい写真とボイスメッセージは保存されません。メニューからオンに戻せます。</string>
+    <string name="home_saved_media_none">受け取った写真を保存</string>
+    <plurals name="home_saved_media_count">
+        <item quantity="other">%d 件保存済み</item>
+    </plurals>
+    <string name="premium_sheet_benefit_forever">履歴を無期限に保存</string>
+    <string name="premium_sheet_benefit_backup">バックアップとエクスポート</string>
+    <string name="premium_sheet_benefit_keywords">キーワード アラート</string>
+    <string name="premium_sheet_benefit_hidden">非表示のアプリ</string>
+    <string name="premium_sheet_benefit_insights">高度な分析</string>
+    <string name="premium_sheet_benefit_block">単語をブロック</string>
+
+    <!-- Notification listener service -->
+    <string name="notification_listener_label">通知リスナー</string>
+
+    <!-- Share / copy text -->
+    <string name="share_text_no_title">タイトルなし</string>
+    <string name="share_text_no_message">メッセージなし</string>
+    <string name="share_text_unknown_time">時刻不明</string>
+    <string name="share_text_app">アプリ: %1$s</string>
+    <string name="share_text_title">タイトル: %1$s</string>
+    <string name="share_text_message">メッセージ: %1$s</string>
+    <string name="share_text_time">時刻: %1$s</string>
+    <string name="separator_dot">" · "</string>
+
+    <!-- CSV export -->
+    <string name="csv_header">日付,アプリ,パッケージ,タイトル,メッセージ,削除日時</string>
+
+    <!-- Billing errors -->
+    <string name="billing_error_unavailable">現在、お支払いを利用できません。しばらくしてからもう一度お試しください。</string>
+    <string name="billing_error_disconnected_retry">お支払いサービスとの接続が切れました。次回の操作時に再試行します。</string>
+    <string name="billing_error_product_unavailable">現在、この商品は利用できません。しばらくしてからもう一度お試しください。</string>
+    <string name="billing_error_load_details">商品の詳細を読み込めませんでした。もう一度お試しください。</string>
+    <string name="billing_error_product_not_ready">商品の準備ができていません。価格を読み込んでいます…</string>
+    <string name="billing_error_start_purchase">購入を開始できませんでした。もう一度お試しください。</string>
+    <string name="billing_error_verify_unavailable">現在、購入を確認できません。</string>
+    <string name="billing_error_canceled">購入がキャンセルされました。</string>
+    <string name="billing_error_disconnected">お支払いサービスとの接続が切れました。もう一度お試しください。</string>
+    <string name="billing_error_failed">購入に失敗しました: %1$s</string>
+    <string name="billing_error_verification_failed">購入を確認できませんでした。</string>
+    <string name="billing_error_pending">購入を処理しています。完了すると Premium をご利用いただけます。</string>
+    <string name="billing_error_acknowledge">購入を承認できませんでした。サポートにお問い合わせください。</string>
+</resources>

@@ -44,13 +44,13 @@
     <string name="about_version">Version %1$s</string>
     <string name="checkout_other_apps">Check Out Other Apps</string>
     <string name="check_more_apps_playstore">Check more apps on Play Store</string>
-    <string name="other_app_clipboard_title">Clipboard History</string>
+    <string name="other_app_clipboard_title" translatable="false">Clipboard History</string>
     <string name="other_app_clipboard_description">Save your latest copied text so you can paste it quickly.</string>
-    <string name="other_app_flash_alert_title">Flash Alert</string>
+    <string name="other_app_flash_alert_title" translatable="false">Flash Alert</string>
     <string name="other_app_flash_alert_description">Get flash alerts for calls, messages, and notifications.</string>
-    <string name="bvr_app_title">Background Video Recorder</string>
+    <string name="bvr_app_title" translatable="false">Background Video Recorder</string>
     <string name="bvr_app_description">Record videos even after closing the app, with the phone locked or after clearing it from recent apps.</string>
-    <string name="secret_calculator_app_title">Secret Calculator</string>
+    <string name="secret_calculator_app_title" translatable="false">Secret Calculator</string>
     <string name="secret_calculator_app_description">Hide photos, videos, and files behind a smart calculator interface. Secure, simple, and secret.</string>
     <string name="notification_history_app_title">Notification History</string>
     <string name="notification_history_app_description">Recover dismissed notifications instantly. Check missed calls, messages, or reminders anytime.</string>
@@ -243,6 +243,9 @@ Find “Notification History” → Turn ON access.
 
     <!-- Appearance -->
     <string name="settings_theme">Theme</string>
+    <string name="settings_app_color_cards">Color cards by app</string>
+    <string name="language_title">App language</string>
+    <string name="language_phone">Phone language</string>
     <string name="settings_theme_dialog_title">Choose theme</string>
     <string name="theme_system">System default</string>
     <string name="theme_light">Light</string>
@@ -497,7 +500,7 @@ Find “Notification History” → Turn ON access.
 
     <!-- Premium: deleted-message recovery -->
     <string name="deleted_title">Deleted messages</string>
-    <string name="deleted_intro">When someone deletes a WhatsApp message while its notification is still showing, NotiSave keeps the original here.</string>
+    <string name="deleted_intro">When someone deletes a WhatsApp message while its notification is still showing, Notification History keeps the original here.</string>
     <string name="deleted_empty_title">No deleted messages yet</string>
     <string name="deleted_locked_text">Unlock Premium to read this deleted message</string>
     <plurals name="deleted_unlock_button">
@@ -549,14 +552,14 @@ Find “Notification History” → Turn ON access.
         <item quantity="other">Exported %d notifications</item>
     </plurals>
     <string name="transfer_failed">Couldn\'t finish. Please try again.</string>
-    <string name="restore_invalid">That file isn\'t a NotiSave backup</string>
+    <string name="restore_invalid">That file isn\'t a Notification History backup</string>
     <string name="set_retention_year_short">1 year</string>
 
     <!-- Premium: keyword alerts -->
     <string name="keyword_intro">Get an alert when a saved notification contains one of these words: an OTP, a name, “urgent”.</string>
     <string name="keyword_add_hint">Add a keyword</string>
     <string name="keyword_empty">No keywords yet</string>
-    <string name="alerts_blocked">NotiSave can\'t show alerts right now</string>
+    <string name="alerts_blocked">Notification History can\'t show alerts right now</string>
     <string name="alerts_allow">Allow</string>
 
     <!-- Premium: hidden apps -->

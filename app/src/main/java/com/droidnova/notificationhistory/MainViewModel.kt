@@ -213,6 +213,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { userPrefs.removeKeywordAlert(word) }
     }
 
+    val appColorCards: StateFlow<Boolean> =
+        userPrefs.appColorCards.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    fun setAppColorCards(enabled: Boolean) {
+        viewModelScope.launch { userPrefs.setAppColorCards(enabled) }
+    }
+
     val deletedAlertsEnabled: StateFlow<Boolean> =
         userPrefs.deletedAlertsEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 

@@ -15,6 +15,8 @@ import com.droidnova.notificationhistory.data.db.NotificationEntity
 import com.droidnova.notificationhistory.data.db.SavedMessageRow
 import com.droidnova.notificationhistory.data.mapper.fetchAppName
 import com.droidnova.notificationhistory.data_shared.SettingState
+import android.content.Context
+import com.droidnova.notificationhistory.utils.AppLanguage
 import com.droidnova.notificationhistory.utils.CrashReporter
 import com.droidnova.notificationhistory.widget.WidgetUpdater
 import java.util.Collections
@@ -38,10 +40,14 @@ import kotlinx.coroutines.sync.withLock
 
 class NotificationListener : NotificationListenerService() {
 
+    // Alerts it raises (deleted message, keyword) follow the app's language.
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(AppLanguage.wrap(newBase))
+
     private val cache = DedupeCache(ttlMs = 2000L)
     private val activeContent = ActiveContentTracker()
     private val shownThreads = ShownThreads()
     private val loneSurvivors = LoneSurvivors()
+    private val soloMessages = SoloMessages()
     private val persistMutex = Mutex()
     private val crashHandler = CoroutineExceptionHandler { _, throwable ->
         CrashReporter.record(throwable)
@@ -250,6 +256,9 @@ class NotificationListener : NotificationListenerService() {
         // re-posts a thread without a deleted message and cancels it a moment later.
         val previouslyShown = shownThreads.swap(notificationKey, messages)
         loneSurvivors.onPosted(notificationKey, previouslyShown, messages, SystemClock.elapsedRealtime())
+        if (packageName in SoloMessages.PACKAGES) {
+            soloMessages.onPosted(notificationKey, messages, SystemClock.elapsedRealtime())
+        }
 
         serviceScope.launch {
             prefsPrimed.await()
@@ -670,11 +679,15 @@ class NotificationListener : NotificationListenerService() {
     ) {
         NotificationProbe.removed(sbn, reason)
         val key = sbn.key
-        val survivor = key?.let { loneSurvivors.take(it, SystemClock.elapsedRealtime()) }
-        if (survivor != null &&
+        val now = SystemClock.elapsedRealtime()
+        // Both are taken so neither outlives the notification.
+        val survivor = key?.let { loneSurvivors.take(it, now) }
+        val solo = key?.let { soloMessages.take(it, now) }
+        val deleted = survivor ?: solo
+        if (deleted != null &&
             (reason == REASON_APP_CANCEL || reason == REASON_GROUP_SUMMARY_CANCELED)
         ) {
-            recoverLoneSurvivor(key, survivor)
+            recoverLoneSurvivor(key, deleted)
         }
         super.onNotificationRemoved(sbn, rankingMap, reason)
     }

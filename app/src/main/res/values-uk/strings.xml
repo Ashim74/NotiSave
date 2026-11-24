@@ -1,0 +1,678 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Notification History</string>
+    <string name="warning_only_matching_titles">Зберігатимуться лише сповіщення із доданими заголовками</string>
+    <string name="label_add_title_filter">Зберігати лише заголовки, що містять…</string>
+    <string name="btn_add">Додати</string>
+    <string name="btn_clear_all_filters">Очистити всі фільтри</string>
+    <string name="label_no_filters">Немає фільтрів — зберігаються всі сповіщення</string>
+    <string name="btn_save">Зберегти</string>
+    <string name="btn_apply">Застосувати</string>
+    <string name="remove">Вилучити</string>
+    <string name="back">Назад</string>
+    <string name="premium_sheet_title">Перейти на Premium</string>
+    <string name="premium_sheet_subtitle">Читайте видалені повідомлення, зберігайте історію назавжди, без реклами й не лише.</string>
+    <string name="premium_sheet_benefit_no_ads">Без реклами</string>
+    <string name="premium_sheet_benefit_themes">Усі кольорові теми</string>
+    <string name="premium_sheet_benefit_fingerprint">Розблокування відбитком пальця</string>
+    <string name="premium_sheet_button_with_price">Розблокувати за %1$s</string>
+    <string name="premium_sheet_button_loading">Завантаження ціни…</string>
+    <string name="premium_sheet_secure_note">Перевстановлюйте будь-коли — Premium відновиться з тим самим обліковим записом Google.</string>
+    <string name="premium_welcome_title">Premium розблоковано</string>
+    <string name="premium_welcome_message">Дякуємо за підтримку! Перезапустіть застосунок, щоб активувати переваги Premium.</string>
+    <string name="premium_welcome_connect_label">Залишаймося на зв\'язку</string>
+    <string name="premium_welcome_instagram">Стежте за нами в Instagram</string>
+    <string name="premium_welcome_whatsapp">Приєднуйтеся до нашої спільноти в WhatsApp</string>
+    <string name="premium_welcome_restart_hint">Перезапуск допоможе одразу застосувати переваги Premium.</string>
+    <string name="premium_welcome_restart_button">Перезапустити</string>
+    <string name="premium_welcome_later_button">Пізніше</string>
+    <string name="premium_menu_remove_ads">Вимкнути рекламу</string>
+    <string name="premium_menu_already_unlocked">Premium розблоковано</string>
+    <string name="settings_privacy_options">Налаштування конфіденційності</string>
+
+    <!-- About screen -->
+    <string name="about_title">Про застосунок</string>
+    <string name="rate_us">Оцініть нас</string>
+    <plurals name="rate_us_star_description">
+        <item quantity="one">%d зірка</item>
+        <item quantity="few">%d зірки</item>
+        <item quantity="many">%d зірок</item>
+        <item quantity="other">%d зірки</item>
+    </plurals>
+    <string name="share_us">Поділитися</string>
+    <string name="report_bugs">Повідомити про помилку</string>
+    <string name="follow_instagram">Стежте за нами в Instagram</string>
+    <string name="join_whatsapp">Приєднуйтеся до нашої спільноти в WhatsApp</string>
+    <string name="about_version">Версія %1$s</string>
+    <string name="checkout_other_apps">Інші наші застосунки</string>
+    <string name="check_more_apps_playstore">Більше застосунків у Play Store</string>
+    <string name="other_app_clipboard_description">Зберігає останній скопійований текст, щоб ви могли швидко його вставити.</string>
+    <string name="other_app_flash_alert_description">Спалахи камери під час дзвінків, повідомлень і сповіщень.</string>
+    <string name="bvr_app_description">Записуйте відео навіть після закриття застосунку, із заблокованим телефоном або після видалення його з недавніх.</string>
+    <string name="secret_calculator_app_description">Ховайте фото, відео й файли за інтерфейсом калькулятора. Надійно, просто й таємно.</string>
+    <string name="notification_history_app_title">Notification History</string>
+    <string name="notification_history_app_description">Миттєво відновлюйте закриті сповіщення. Переглядайте пропущені дзвінки, повідомлення й нагадування будь-коли.</string>
+
+    <!-- View model / utilities -->
+    <string name="share_via">Поділитися через</string>
+    <string name="copied_text_label">Скопійований текст</string>
+    <string name="copy_failed_message">Не вдалося скопіювати: %1$s</string>
+    <string name="share_app_text">Спробуйте цей застосунок: https://play.google.com/store/apps/details?id=%1$s</string>
+    <string name="share_app_chooser">Поділитися застосунком через</string>
+    <string name="export_success">Експорт виконано</string>
+    <string name="export_failed">Помилка експорту: %1$s</string>
+    <string name="import_title">Імпорт</string>
+    <string name="import_instruction">Виберіть тексти для імпорту</string>
+    <string name="import_button">ІМПОРТУВАТИ</string>
+    <string name="import_invalid_file">Виберіть дійсний текстовий файл</string>
+    <string name="import_none_found">У вибраному файлі немає дійсних елементів</string>
+    <string name="import_read_error">Не вдалося прочитати файл: %1$s</string>
+    <string name="feedback_email_subject">Відгук про застосунок</string>
+    <string name="report_bugs_title">Повідомити про помилку</string>
+    <string name="no_email_client">Не встановлено поштового клієнта.</string>
+    <string name="version_unknown">Версія: невідома</string>
+    <string name="error_app_not_found_play_store">Застосунок не знайдено в Play Store</string>
+    <string name="unknown_value">Невідомо</string>
+    <string name="feedback_email_subject_detailed">Відгук про застосунок - %1$s (%2$s)</string>
+    <string name="feedback_email_body">Пристрій: %1$s %2$s Версія Android: %3$s (API %4$d) --- Напишіть відгук під цим рядком ---</string>
+    <string name="support_subject_bug">Звіт про помилку - %1$s (%2$s)</string>
+    <string name="support_subject_feedback">Відгук - %1$s (%2$s)</string>
+    <string name="support_header_bug">Опис помилки:</string>
+    <string name="support_header_feedback">Ваш відгук:</string>
+    <string name="support_email_body">Пристрій: %1$s %2$s\nВерсія Android: %3$s (API %4$d)\n\n%5$s\n</string>
+    <string name="unknown">Невідомо\n</string>
+    <string name="something_went_wrong">Щось пішло не так</string>
+    <string name="no_email_app_found">Поштовий застосунок не знайдено</string>
+
+    <string name="content_description_back">Назад</string>
+    <string name="content_description_menu">Меню</string>
+    <string name="content_description_copy">Копіювати</string>
+    <string name="content_description_more_options">Інші параметри</string>
+    <string name="content_description_share">Поділитися</string>
+    <string name="content_description_delete">Видалити</string>
+    <string name="content_description_favourite">Вибране</string>
+    <string name="content_description_add_text">Додати текст</string>
+    <string name="content_description_search">Пошук</string>
+    <string name="content_description_close_search">Закрити пошук</string>
+
+    <string name="notification_permission_title">Надайте доступ до сповіщень</string>
+    <string name="notification_permission_description">Доступ до сповіщень потрібен, щоб зберігати й упорядковувати ваші сповіщення.\n\nЯк увімкнути:\n1) Натисніть «Перейти в налаштування»\n2) Відкрийте «Доступ до сповіщень»\n3) Знайдіть «Notification History»\n4) Увімкніть доступ</string>
+
+    <string name="notification_permission_required_message">Щоб користуватися застосунком, надайте доступ до сповіщень.</string>
+    <string name="notification_permission_toast_message">Знайдіть «Notification History» → увімкніть доступ.</string>
+    <string name="manage_selected_apps_message">Щоб керувати вибраними застосунками, натисніть «Вибрати застосунки».</string>
+    <string name="go_to_settings">Перейти в налаштування</string>
+
+    <!-- Home dashboard and general settings -->
+    <string name="settings_title">Налаштування</string>
+    <string name="home_manage_apps">Керувати застосунками</string>
+    <string name="battery_warning_title">Підвищте надійність</string>
+    <string name="fix">Виправити</string>
+    <string name="reliability_step_battery">Вимкніть оптимізацію батареї</string>
+    <string name="reliability_step_samsung">Додайте Notification History до «Ніколи не присиплені застосунки» (Батарея › Обмеження фонового використання)</string>
+    <string name="reliability_step_autostart">Дозвольте Notification History автозапуск і роботу у фоні</string>
+    <string name="reliability_open">Відкрити</string>
+    <string name="reliability_done">Готово</string>
+    <string name="reliability_setup_title">Не зупиняти збереження</string>
+    <string name="reliability_setup_subtitle">Android і диспетчер батареї телефона можуть зупиняти застосунки у фоні. Виконайте ці кроки, щоб сповіщення й далі зберігалися.</string>
+    <string name="reliability_setup_access_title">Доступ до сповіщень</string>
+    <string name="reliability_setup_access_desc">Дозволяє застосунку читати сповіщення, щоб їх зберігати</string>
+    <string name="reliability_setup_battery_title">Оптимізацію батареї вимкнено</string>
+    <string name="reliability_setup_battery_desc">Не дає Android присипляти застосунок</string>
+    <string name="reliability_setup_oem_title">Робота у фоні</string>
+    <string name="reliability_setup_oem_confirm">Я це ввімкнув</string>
+    <string name="reliability_setup_alerts_title">Сповіщення</string>
+    <string name="reliability_setup_alerts_desc">Застосунок попередить, якщо збереження зупиниться</string>
+    <string name="reliability_setup_step_done">Готово</string>
+    <string name="reliability_setup_finish">Усе готово</string>
+    <string name="reliability_setup_later">Пізніше</string>
+    <string name="reliability_setup_open">Налаштувати</string>
+    <string name="settings_background_activity">Робота у фоні</string>
+    <string name="settings_background_activity_value">Не давати застосунку засинати — натисніть, щоб відкрити</string>
+    <string name="home_auto_reconnect_offer">Збереження зупинилося. Увімкніть автопідключення</string>
+    <string name="auto_reconnect_turn_on">Увімкнути</string>
+    <string name="auto_reconnect_turned_on">Автопідключення ввімкнено</string>
+    <string name="auto_reconnect_sheet_title">Нові сповіщення не зберігаються</string>
+    <string name="auto_reconnect_sheet_message">Телефон закрив %1$s у фоні, тому нові сповіщення не потрапили в історію.\n\nУвімкніть автопідключення, і %1$s перевірятиме стан кожні 15 хвилин та самостійно відновлюватиме збереження. Вимкнути його можна будь-коли в налаштуваннях.</string>
+    <string name="auto_reconnect_sheet_later">Не зараз</string>
+    <string name="settings_background_recovery_card_title">Сповіщення не зберігаються?</string>
+    <string name="settings_background_recovery_card_off">Увімкніть автопідключення. Застосунок перевірятиме стан кожні 15 хвилин і сам відновлюватиме збереження.</string>
+    <string name="settings_background_recovery_card_on">Автопідключення ввімкнено. Застосунок перевіряє стан кожні 15 хвилин і сам відновлює збереження.</string>
+    <string name="reliability_setup_recovery_title">Автопідключення</string>
+    <string name="reliability_setup_recovery_desc">Якщо збереження постійно зупиняється, застосунок перевіряє стан кожні 15 хвилин і сам підключається знову</string>
+    <string name="reliability_setup_recovery_action">Увімкнути</string>
+    <string name="billing_unavailable">Оплата зараз недоступна.</string>
+    <string name="purchase_unavailable">Не вдається почати покупку з цього екрана.</string>
+    <string name="settings_tracking_section">Відстеження</string>
+    <string name="settings_history_section">Історія</string>
+    <string name="settings_notification_access">Доступ до сповіщень</string>
+    <string name="settings_permission_granted">Дозволено</string>
+    <string name="settings_value_needed">Потрібно — натисніть, щоб дозволити</string>
+    <string name="settings_value_on">Увімкнено</string>
+    <string name="settings_value_off">Вимкнено</string>
+    <string name="settings_battery_unrestricted">Без обмежень</string>
+    <string name="settings_battery_restricted">Обмежено — натисніть, щоб виправити</string>
+    <string name="settings_general_section">Загальні</string>
+    <string name="settings_app_section">Застосунок</string>
+    <plurals name="settings_apps_count">
+        <item quantity="one">%d застосунок</item>
+        <item quantity="few">%d застосунки</item>
+        <item quantity="many">%d застосунків</item>
+        <item quantity="other">%d застосунку</item>
+    </plurals>
+    <string name="settings_battery_optimization">Оптимізація батареї</string>
+    <string name="settings_premium_active">Premium активний</string>
+    <string name="settings_feedback">Відгуки та підтримка</string>
+    <string name="delete">Видалити</string>
+    <string name="cancel">Скасувати</string>
+    <string name="move_to_trash">Перемістити в кошик</string>
+    <string name="trash_title">Кошик</string>
+    <string name="trash_empty">Кошик порожній.</string>
+    <string name="trash_deleted_at">Видалено %1$s</string>
+    <string name="trash_restore">Відновити</string>
+    <string name="trash_restore_all">Відновити все</string>
+    <string name="trash_restore_all_question">Відновити всі сповіщення?</string>
+    <string name="trash_restore_all_confirmation">Усі сповіщення з кошика буде повернено в історію.</string>
+    <string name="trash_delete_permanently">Видалити назавжди</string>
+    <string name="trash_delete_permanently_question">Видалити назавжди?</string>
+    <string name="trash_delete_confirmation">Це сповіщення не можна буде відновити.</string>
+    <string name="trash_empty_action">Очистити кошик</string>
+    <string name="trash_empty_question">Очистити кошик?</string>
+    <string name="trash_empty_confirmation">Усі сповіщення в кошику буде видалено назавжди без можливості відновлення.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Пропустити</string>
+    <string name="onboarding_get_started">Почати</string>
+    <string name="onboarding_continue">Продовжити</string>
+    <string name="onboarding_allow_access">Надати доступ</string>
+    <string name="onboarding_done">Готово</string>
+    <string name="onboarding_intro_title">Більше жодного втраченого сповіщення</string>
+    <string name="onboarding_feature_saves">Зберігає сповіщення, які ви змахуєте</string>
+    <string name="onboarding_feature_deleted">Читайте видалені повідомлення пізніше</string>
+    <string name="onboarding_feature_private">Усе залишається на вашому телефоні</string>
+    <string name="onboarding_access_title">Надайте доступ до сповіщень</string>
+    <string name="onboarding_access_description">Android запитує дозвіл, перш ніж будь-який застосунок зможе читати сповіщення. Усе залишається на вашому телефоні.</string>
+    <string name="onboarding_access_granted_hint">Усе готово. Тепер виберіть застосунки для збереження.</string>
+    <string name="onboarding_apps_title">Виберіть застосунки для збереження</string>
+    <string name="onboarding_apps_description">Месенджери вже вибрано. Це можна змінити будь-коли.</string>
+
+    <!-- Recording-stopped alert -->
+    <string name="alert_channel_name">Стан запису</string>
+    <string name="alert_channel_description">Сповіщає, коли Notification History перестає зберігати сповіщення.</string>
+    <string name="alert_listener_stopped_title">Запис зупинено</string>
+    <string name="alert_listener_stopped_text">Notification History втратив з\'єднання й не зберігає сповіщення. Натисніть, щоб підключитися знову.</string>
+
+    <!-- Launcher shortcuts -->
+    <string name="shortcut_search_short">Пошук</string>
+    <string name="shortcut_search_long">Пошук сповіщень</string>
+    <string name="shortcut_history_short">Історія</string>
+    <string name="shortcut_history_long">Відкрити історію сповіщень</string>
+    <string name="shortcut_insights_short">Статистика</string>
+    <string name="shortcut_insights_long">Відкрити статистику</string>
+
+    <!-- Empty-state helpers -->
+    <string name="trash_empty_description">Видалені сповіщення зберігаються тут %1$d дн., а потім видаляються назавжди.</string>
+    <string name="insights_empty_description">Щойно сповіщення почнуть зберігатися, тут з\'являться тенденції та найактивніші застосунки.</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Головна</string>
+
+    <!-- Home dashboard -->
+    <string name="home_status_recording">Запис</string>
+    <string name="home_status_paused">Призупинено</string>
+    <string name="home_status_access_needed">Потрібен доступ</string>
+    <string name="home_status_reconnecting">Повторне підключення…</string>
+    <string name="home_status_allow">Дозволити</string>
+    <string name="home_stat_apps">Застосунки</string>
+    <string name="home_no_apps_selected_title">Не вибрано жодного застосунку</string>
+    <string name="home_select_apps_action">Вибрати</string>
+
+    <!-- History retention -->
+    <string name="settings_retention">Зберігання історії</string>
+    <string name="settings_retention_dialog_title">Зберігати історію</string>
+    <string name="settings_retention_description">Старіші сповіщення видаляються автоматично. Це не стосується кошика.</string>
+    <string name="settings_retention_forever">Зберігати назавжди</string>
+    <plurals name="settings_retention_days">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дні</item>
+        <item quantity="many">%d днів</item>
+        <item quantity="other">%d дня</item>
+    </plurals>
+
+    <!-- Appearance -->
+    <string name="settings_theme">Тема</string>
+    <string name="settings_app_color_cards">Кольорові картки за застосунком</string>
+    <string name="language_title">Мова застосунку</string>
+    <string name="language_phone">Мова телефона</string>
+    <string name="settings_theme_dialog_title">Виберіть тему</string>
+    <string name="theme_system">Як у системі</string>
+    <string name="theme_light">Світла</string>
+    <string name="theme_dark">Темна</string>
+    <string name="theme_color_teal">Бірюзова</string>
+    <string name="theme_color_blue">Синя</string>
+    <string name="theme_color_forest">Лісова</string>
+    <string name="theme_color_purple">Фіолетова</string>
+    <string name="theme_color_rose">Рожева</string>
+    <string name="theme_color_sunset">Захід сонця</string>
+    <string name="theme_color_gold">Золота</string>
+
+    <!-- Shared -->
+    <string name="close">Закрити</string>
+    <string name="notification_fallback_title">Сповіщення</string>
+    <string name="share_notification_chooser">Поділитися сповіщенням</string>
+    <string name="unable_to_open_app">Не вдається відкрити цей застосунок</string>
+    <string name="copied_to_clipboard">Скопійовано в буфер обміну</string>
+    <string name="content_description_clear_search">Очистити пошук</string>
+    <string name="date_today">Сьогодні</string>
+    <string name="date_yesterday">Учора</string>
+    <string name="delete_confirmation_title">Перемістити в кошик?</string>
+    <string name="delete_confirmation_message">Це сповіщення можна буде відновити з кошика.</string>
+
+    <!-- History -->
+    <string name="history_title">Історія</string>
+    <string name="history_cap_hint">Показано останні %1$d сповіщень. Скористайтеся пошуком або фільтрами, щоб звузити список.</string>
+    <string name="search_notifications_hint">Пошук сповіщень</string>
+    <string name="history_tab_messages">Повідомлення</string>
+    <string name="history_tab_apps">Застосунки</string>
+    <string name="history_mode_all">Усі</string>
+    <string name="history_mode_conversations">Чати</string>
+    <string name="history_filter_all_apps">Усі застосунки</string>
+    <string name="history_clear_filters">Очистити фільтри</string>
+    <string name="history_empty">Сповіщень поки немає</string>
+    <string name="history_empty_search">Нічого не знайдено.</string>
+    <string name="history_empty_filters">Немає сповіщень, що відповідають цим фільтрам.</string>
+    <string name="history_custom_date_range">Власний діапазон дат</string>
+    <string name="history_date_start">Початок: %1$s</string>
+    <string name="history_date_end">Кінець: %1$s</string>
+    <string name="history_date_range_error">Дата початку не може бути пізнішою за дату кінця.</string>
+    <string name="date_filter_all_time">За весь час</string>
+    <string name="date_filter_last_7_days">Останні 7 днів</string>
+    <string name="date_filter_last_30_days">Останні 30 днів</string>
+    <string name="date_filter_custom">Власний діапазон</string>
+    <!-- Premium: home-screen widget -->
+    <string name="widget_title">Останні сповіщення</string>
+    <string name="widget_description">Найновіші збережені сповіщення на головному екрані.</string>
+    <string name="widget_premium_message">Віджет для головного екрана доступний у Premium.</string>
+    <string name="widget_premium_action">Розблокувати Premium</string>
+    <string name="widget_locked_message">Приховано, поки ввімкнено блокування застосунку.</string>
+    <string name="widget_open_app">Відкрити застосунок</string>
+    <string name="widget_empty_message">Сповіщень поки немає.</string>
+    <!-- Sample rows for the widget picker preview (Android 12+). -->
+    <string name="widget_preview_title_1">Мама</string>
+    <string name="widget_preview_text_1">Подзвони, коли будеш удома</string>
+    <string name="widget_preview_title_2">Ваше замовлення в дорозі</string>
+    <string name="widget_preview_text_2">Прибуде сьогодні до 19:00</string>
+    <string name="widget_preview_title_3">Чат команди</string>
+    <string name="widget_preview_text_3">Нараду перенесено на 15:30</string>
+    <!-- Premium: time-of-day filter -->
+    <string name="time_filter_any">Будь-який час</string>
+    <string name="time_filter_range">%1$s – %2$s</string>
+    <string name="history_time_range_title">Час доби</string>
+    <string name="history_time_range_hint">Показувати лише сповіщення, що надійшли в цей проміжок часу, у кожен день вибраного періоду.</string>
+    <string name="history_time_from">З: %1$s</string>
+    <string name="history_time_to">До: %1$s</string>
+    <string name="history_time_range_error">Виберіть два різні моменти часу.</string>
+
+    <!-- Conversations -->
+    <string name="conversations_empty">Розмов поки немає.\nНові повідомлення чатів групуватимуться тут.</string>
+    <string name="conversations_empty_search">Немає розмов, що відповідають запиту.</string>
+    <string name="conversations_empty_filters">Немає розмов, що відповідають цим фільтрам.</string>
+    <string name="conversation_empty_messages">У цій розмові немає повідомлень.</string>
+    <!-- Sender shown on replies sent from the conversation screen; also marks them as outgoing. -->
+    <string name="conversation_reply_you">Ви</string>
+    <string name="conversation_reply_hint">Відповісти</string>
+    <string name="conversation_reply_unavailable">Відповісти тут можна, коли надійде нове повідомлення</string>
+    <string name="conversation_reply_premium">Відповідайте звідси з Premium</string>
+    <string name="premium_feature_badge">Функція Premium</string>
+    <string name="conversation_reply_send">Надіслати відповідь</string>
+    <string name="conversation_reply_failed">Не вдалося надіслати. Відкрийте застосунок, щоб відповісти.</string>
+
+    <!-- Manage apps -->
+    <string name="search_apps_hint">Пошук застосунків</string>
+    <string name="select_all">Вибрати все</string>
+    <string name="select_apps_count">Зберігається застосунків: %1$d з %2$d</string>
+    <string name="select_apps_filters">Фільтри заголовків для %1$s</string>
+    <string name="loading_apps">Завантаження застосунків…</string>
+    <string name="select_apps_bulk_selecting">Вибір застосунків…</string>
+    <string name="select_apps_bulk_removing">Вилучення застосунків…</string>
+
+
+    <!-- Insights (M7) -->
+    <string name="insights_title">Статистика</string>
+    <string name="home_insights">Статистика</string>
+    <string name="home_insights_description">Тенденції активності та найактивніші застосунки</string>
+    <string name="insights_range_today">Сьогодні</string>
+    <string name="insights_range_7_days">7 днів</string>
+    <string name="insights_range_30_days">30 днів</string>
+    <string name="insights_range_all_time">Увесь час</string>
+    <string name="insights_total">Сповіщення</string>
+    <string name="insights_active_apps">Активні застосунки</string>
+    <string name="insights_busiest_hour">Найактивніша година</string>
+    <string name="insights_none">—</string>
+    <string name="insights_activity">Активність</string>
+    <string name="insights_current_hour">Ця година</string>
+    <string name="insights_current_day">Сьогодні</string>
+    <string name="insights_current_week">Цей тиждень</string>
+    <string name="insights_current_month">Цей місяць</string>
+    <string name="insights_current_year">Цей рік</string>
+    <string name="insights_chart_description">Діаграма активності, періодів: %1$d. Пік: %2$s, сповіщень: %3$d.</string>
+    <string name="insights_chart_description_empty">Діаграма активності. У цьому періоді немає сповіщень.</string>
+    <string name="insights_chart_bar_description">%1$s: сповіщень – %2$d</string>
+    <string name="insights_top_apps">Найактивніші застосунки</string>
+    <string name="insights_count_and_percent">%1$d · %2$d%%</string>
+    <string name="insights_top_app_description">%1$s, сповіщень: %2$d, %3$d відсотків. Відкриває історію цього застосунку.</string>
+    <string name="insights_empty">У цьому періоді немає сповіщень.</string>
+    <string name="insights_error">Не вдалося завантажити статистику.</string>
+    <string name="insights_retry">Повторити</string>
+    <string name="insights_locked_title">Розблокуйте повну статистику</string>
+    <string name="insights_locked_description">Тенденції та найактивніші застосунки за 30 днів і весь час доступні в Premium.</string>
+    <string name="insights_locked_button">Розблокувати Premium</string>
+
+    <!-- History multi-select -->
+    <string name="content_description_selected">Вибрано</string>
+    <string name="content_description_cancel_selection">Скасувати вибір</string>
+    <string name="history_select_all">Вибрати все</string>
+    <plurals name="history_selected_count">
+        <item quantity="one">Вибрано: %1$d</item>
+        <item quantity="few">Вибрано: %1$d</item>
+        <item quantity="many">Вибрано: %1$d</item>
+        <item quantity="other">Вибрано: %1$d</item>
+    </plurals>
+    <plurals name="delete_selected_confirmation_message">
+        <item quantity="one">%1$d сповіщення буде переміщено в кошик. Його можна буде відновити.</item>
+        <item quantity="few">%1$d сповіщення буде переміщено в кошик. Їх можна буде відновити.</item>
+        <item quantity="many">%1$d сповіщень буде переміщено в кошик. Їх можна буде відновити.</item>
+        <item quantity="other">%1$d сповіщення буде переміщено в кошик. Їх можна буде відновити.</item>
+    </plurals>
+
+    <!-- App lock: 4-digit PIN; forgot PIN → phone screen lock or recovery code -->
+    <string name="settings_app_lock">Блокування застосунку</string>
+    <string name="app_lock_title">Блокування застосунку</string>
+    <string name="app_lock_intro_title">Захистіть історію сповіщень</string>
+    <string name="app_lock_intro_body">Запитувати 4-значний PIN-код під час відкриття застосунку. Сповіщення зберігаються й тоді, коли його заблоковано.</string>
+    <string name="app_lock_forgot_info">Забули PIN-код? Увійти можна за допомогою блокування екрана телефона або коду відновлення.</string>
+    <string name="app_lock_turn_on">Увімкнути блокування</string>
+    <string name="app_lock_status_on">Блокування ввімкнено</string>
+    <string name="app_lock_status_on_desc">Щоб відкрити застосунок, потрібен PIN-код</string>
+    <string name="app_lock_change">Змінити PIN-код</string>
+    <string name="app_lock_timeout">Блокувати після виходу з застосунку</string>
+    <string name="app_lock_timeout_dialog_title">Блокувати через</string>
+    <string name="app_lock_timeout_immediately">Одразу</string>
+    <string name="app_lock_timeout_30s">Через 30 секунд</string>
+    <string name="app_lock_timeout_1m">Через 1 хвилину</string>
+    <string name="app_lock_timeout_5m">Через 5 хвилин</string>
+    <string name="app_lock_biometric">Розблокування відбитком пальця</string>
+    <string name="app_lock_biometric_enable_title">Використовувати відбиток пальця</string>
+    <string name="app_lock_biometric_enable_subtitle">Підтвердьте, щоб увімкнути розблокування відбитком</string>
+    <string name="app_lock_new_recovery_code">Новий код відновлення</string>
+    <string name="app_lock_turn_off">Вимкнути блокування</string>
+    <string name="app_lock_turn_off_confirm_title">Вимкнути блокування?</string>
+    <string name="app_lock_turn_off_confirm_body">Будь-хто з вашим телефоном зможе відкрити історію. PIN-код і код відновлення буде видалено.</string>
+    <string name="app_lock_turn_off_confirm">Вимкнути</string>
+    <string name="app_lock_verify_title">Введіть поточний PIN-код</string>
+    <string name="app_lock_turned_on">Блокування ввімкнено</string>
+    <string name="app_lock_changed">PIN-код змінено</string>
+    <string name="app_lock_turned_off">Блокування вимкнено</string>
+
+    <string name="lock_screen_title">Введіть PIN-код</string>
+    <string name="lock_screen_subtitle">Notification History заблоковано</string>
+    <string name="lock_continue">Продовжити</string>
+    <string name="lock_forgot_pin">Забули PIN-код?</string>
+    <string name="lock_biometric_prompt_title">Розблокувати Notification History</string>
+    <string name="lock_biometric_prompt_subtitle">Підтвердьте, що це ви, щоб переглянути історію</string>
+    <string name="lock_locked_out">Забагато спроб. Повторіть через %1$s</string>
+    <plurals name="lock_wrong_attempts_left">
+        <item quantity="one">Неправильно. Залишилася %1$d спроба до тимчасового блокування.</item>
+        <item quantity="few">Неправильно. Залишилося %1$d спроби до тимчасового блокування.</item>
+        <item quantity="many">Неправильно. Залишилося %1$d спроб до тимчасового блокування.</item>
+        <item quantity="other">Неправильно. Залишилося %1$d спроби до тимчасового блокування.</item>
+    </plurals>
+    <string name="pin_pad_delete">Видалити</string>
+    <string name="pin_pad_fingerprint">Розблокувати відбитком пальця</string>
+    <string name="pin_dots_description">Введено цифр: %1$d з %2$d</string>
+    <string name="lock_forgot_title">Забули PIN-код?</string>
+    <string name="lock_forgot_subtitle">Підтвердьте, що це ви, і задайте новий PIN-код.</string>
+    <string name="lock_use_screen_lock">Блокування екрана телефона</string>
+    <string name="lock_use_recovery_code">Код відновлення</string>
+    <string name="lock_no_screen_lock">На телефоні не налаштовано блокування екрана, тож скористайтеся кодом відновлення.</string>
+    <string name="lock_device_confirm_title">Підтвердьте, що це ви</string>
+    <string name="lock_device_confirm_desc">Скористайтеся блокуванням екрана телефона, щоб скинути PIN-код застосунку</string>
+    <string name="lock_device_failed">Не вдалося підтвердити блокування екрана. Спробуйте ще раз.</string>
+    <string name="lock_recover_code_title">Введіть код відновлення</string>
+    <string name="lock_recover_code_desc">Код, який ви зберегли, коли вмикали блокування.</string>
+    <string name="lock_recovery_code_label">Код відновлення</string>
+    <string name="lock_enter_new_pin">Створіть 4-значний PIN-код</string>
+    <string name="lock_confirm_pin">Введіть його ще раз для підтвердження</string>
+    <string name="lock_error_mismatch">PIN-коди не збігаються. Спробуйте ще раз.</string>
+    <string name="lock_recovery_code_title">Ваш код відновлення</string>
+    <string name="lock_recovery_code_body">Використайте його, якщо забудете PIN-код і не зможете скористатися блокуванням екрана телефона. Запишіть його або збережіть у надійному місці.</string>
+    <string name="lock_copy_code">Копіювати</string>
+    <string name="lock_code_copied">Код відновлення скопійовано</string>
+    <string name="lock_code_saved">Я його зберіг</string>
+    <string name="lock_timeout_short_now">Одразу</string>
+    <string name="lock_timeout_short_30s">30 с</string>
+    <string name="lock_timeout_short_1m">1 хв</string>
+    <string name="lock_timeout_short_5m">5 хв</string>
+    <string name="lock_feature_pin">PIN-код</string>
+    <string name="lock_feature_fingerprint">Відбиток пальця</string>
+    <string name="lock_feature_recovery">Відновлення</string>
+    <string name="hist_action_reply">Відповісти</string>
+    <string name="hist_action_archive">Архівувати</string>
+    <string name="hist_action_unarchive">Розархівувати</string>
+    <string name="hist_action_pin">Закріпити</string>
+    <string name="hist_action_unpin">Відкріпити</string>
+    <string name="history_section_pinned">Закріплені</string>
+    <string name="history_filter_archived">Архів</string>
+    <string name="history_empty_archived">Немає архівованих сповіщень</string>
+    <string name="history_empty_archived_hint">Натисніть сповіщення й виберіть «Архівувати», щоб зберігати його тут, окремо від основного списку.</string>
+    <string name="history_swipe_delete">Видалити</string>
+    <string name="history_swipe_details">Деталі</string>
+    <!-- One-time notice before the first in-app reply. -->
+    <string name="reply_notice_title">Нове: відповідайте звідси</string>
+    <string name="reply_notice_message">Це нова функція, і вона може працювати не з усіма застосунками. Спробуйте, а потім відкрийте чат, щоб перевірити, чи надіслано відповідь.</string>
+    <string name="reply_notice_got_it">Зрозуміло</string>
+    <string name="hist_action_details">Деталі</string>
+    <string name="hist_action_open">Відкрити</string>
+    <string name="hist_action_trash">У кошик</string>
+    <!-- Settings redesign -->
+    <string name="set_retention_summary">Старі записи видаляються автоматично · Кошик зберігається</string>
+    <string name="set_retention_forever_short">Назавжди</string>
+    <string name="set_theme_system">Системна</string>
+    <string name="set_filter_all">Усі</string>
+    <string name="set_filter_saved">Зберігаються</string>
+    <string name="set_filter_not_saved">Не зберігаються</string>
+    <string name="set_no_apps_match">Тут немає застосунків</string>
+    <string name="set_instagram">Instagram</string>
+    <string name="set_whatsapp">WhatsApp</string>
+    <string name="set_more_apps">Інші застосунки</string>
+    <string name="set_perm_subtitle">Потрібно для збереження сповіщень</string>
+    <string name="set_perm_step_1">Натисніть «Перейти в налаштування»</string>
+    <string name="set_perm_step_2">Відкрийте «Доступ до сповіщень»</string>
+    <string name="set_perm_step_3">Знайдіть Notification History</string>
+    <string name="set_perm_step_4">Увімкніть його</string>
+    <!-- Ads: native ad label and the rewarded "24 h ad-free" offer -->
+    <string name="ads_label">Реклама</string>
+    <string name="ads_rewarded_or">або</string>
+    <string name="ads_rewarded_button">Перегляньте рекламу · 24 год без реклами</string>
+    <string name="ads_rewarded_loading">Готуємо рекламу…</string>
+    <string name="ads_ad_free_until">Без реклами до %1$s</string>
+    <string name="ads_rewarded_earned">Без реклами наступні 24 години</string>
+
+    <!-- Premium: deleted-message recovery -->
+    <string name="deleted_title">Видалені повідомлення</string>
+    <string name="deleted_intro">Коли хтось видаляє повідомлення WhatsApp, поки його сповіщення ще показується, Notification History зберігає оригінал тут.</string>
+    <string name="deleted_empty_title">Видалених повідомлень поки немає</string>
+    <string name="deleted_locked_text">Розблокуйте Premium, щоб прочитати це видалене повідомлення</string>
+    <plurals name="deleted_unlock_button">
+        <item quantity="one">Розблокуйте, щоб прочитати %d видалене повідомлення</item>
+        <item quantity="few">Розблокуйте, щоб прочитати %d видалені повідомлення</item>
+        <item quantity="many">Розблокуйте, щоб прочитати %d видалених повідомлень</item>
+        <item quantity="other">Розблокуйте, щоб прочитати %d видаленого повідомлення</item>
+    </plurals>
+    <string name="deleted_at">Видалено %1$s</string>
+    <string name="home_deleted_none">Читайте повідомлення, які видаляють співрозмовники</string>
+    <plurals name="home_deleted_count">
+        <item quantity="one">Відновлено %d повідомлення</item>
+        <item quantity="few">Відновлено %d повідомлення</item>
+        <item quantity="many">Відновлено %d повідомлень</item>
+        <item quantity="other">Відновлено %d повідомлення</item>
+    </plurals>
+    <string name="alert_deleted_title">%1$s видаляє повідомлення</string>
+    <string name="alert_keyword_title">«%1$s» від %2$s</string>
+    <string name="smart_alert_channel_name">Сповіщення про видалені повідомлення й ключові слова</string>
+    <string name="smart_alert_channel_description">Сповіщає, коли відновлено видалене повідомлення або трапилося ключове слово</string>
+
+    <!-- Premium: settings -->
+    <string name="pro_badge">PRO</string>
+    <string name="settings_alerts_section">Розумні сповіщення</string>
+    <string name="settings_deleted_alerts">Сповіщення про видалені повідомлення</string>
+    <string name="settings_keyword_alerts">Сповіщення за ключовими словами</string>
+    <string name="settings_daily_reminder">Щоденне нагадування</string>
+    <string name="settings_reminder_time">Час нагадування</string>
+    <string name="reminder_time_save">Зберегти</string>
+    <string name="daily_reminder_channel_name">Щоденне нагадування</string>
+    <string name="daily_reminder_channel_description">Одне нагадування на день у вибраний час, у дні, коли ви не відкривали застосунок</string>
+    <string name="daily_reminder_title">Нічого не пропустили сьогодні?</string>
+    <plurals name="daily_reminder_text">
+        <item quantity="one">Сьогодні збережено %1$d сповіщення. Натисніть, щоб переглянути.</item>
+        <item quantity="few">Сьогодні збережено %1$d сповіщення. Натисніть, щоб переглянути.</item>
+        <item quantity="many">Сьогодні збережено %1$d сповіщень. Натисніть, щоб переглянути.</item>
+        <item quantity="other">Сьогодні збережено %1$d сповіщення. Натисніть, щоб переглянути.</item>
+    </plurals>
+    <string name="settings_hidden_apps">Приховані застосунки</string>
+    <string name="settings_backup_section">Резервне копіювання й експорт</string>
+    <string name="settings_backup">Створити резервну копію</string>
+    <string name="settings_restore">Відновити з резервної копії</string>
+    <string name="settings_export_csv">Експортувати як таблицю (CSV)</string>
+    <string name="settings_transfer_running">Виконується…</string>
+    <plurals name="backup_done">
+        <item quantity="one">Збережено в резервну копію %d сповіщення</item>
+        <item quantity="few">Збережено в резервну копію %d сповіщення</item>
+        <item quantity="many">Збережено в резервну копію %d сповіщень</item>
+        <item quantity="other">Збережено в резервну копію %d сповіщення</item>
+    </plurals>
+    <plurals name="restore_done">
+        <item quantity="one">Відновлено %d сповіщення</item>
+        <item quantity="few">Відновлено %d сповіщення</item>
+        <item quantity="many">Відновлено %d сповіщень</item>
+        <item quantity="other">Відновлено %d сповіщення</item>
+    </plurals>
+    <plurals name="export_done">
+        <item quantity="one">Експортовано %d сповіщення</item>
+        <item quantity="few">Експортовано %d сповіщення</item>
+        <item quantity="many">Експортовано %d сповіщень</item>
+        <item quantity="other">Експортовано %d сповіщення</item>
+    </plurals>
+    <string name="transfer_failed">Не вдалося завершити. Спробуйте ще раз.</string>
+    <string name="restore_invalid">Цей файл не є резервною копією Notification History</string>
+    <string name="set_retention_year_short">1 рік</string>
+
+    <!-- Premium: keyword alerts -->
+    <string name="keyword_intro">Отримуйте сповіщення, коли збережене сповіщення містить одне з цих слів: одноразовий код, ім\'я, «терміново».</string>
+    <string name="keyword_add_hint">Додати ключове слово</string>
+    <string name="keyword_empty">Ключових слів поки немає</string>
+    <string name="alerts_blocked">Notification History зараз не може показувати сповіщення</string>
+    <string name="alerts_allow">Дозволити</string>
+
+    <!-- Premium: hidden apps -->
+    <string name="hidden_intro">Приховані застосунки не показуються в історії, на головному екрані й у статистиці. Їхні сповіщення й далі зберігаються — відкривайте їх звідси.</string>
+    <string name="hidden_section">Приховані</string>
+    <string name="hidden_add_section">Збережені застосунки</string>
+    <string name="hidden_hide">Приховати</string>
+    <string name="hidden_unhide">Показати</string>
+    <string name="hidden_empty">Спершу виберіть застосунки для збереження</string>
+    <string name="hidden_verify_title">Розблокувати приховані застосунки</string>
+    <string name="hidden_verify_desc">Підтвердьте, що це ви, щоб побачити приховані застосунки</string>
+
+    <!-- Premium: smarter filters -->
+    <string name="filters_only_section">Зберігати лише заголовки, що містять</string>
+    <string name="filters_block_section">Ніколи не зберігати, якщо містить</string>
+    <string name="label_add_block_word">Додати слово для блокування</string>
+    <string name="label_no_block_words">Немає заблокованих слів</string>
+    <plurals name="filters_free_limit">
+        <item quantity="one">Безкоштовний план: %d фільтр на застосунок</item>
+        <item quantity="few">Безкоштовний план: до %d фільтрів на застосунок</item>
+        <item quantity="many">Безкоштовний план: до %d фільтрів на застосунок</item>
+        <item quantity="other">Безкоштовний план: до %d фільтра на застосунок</item>
+    </plurals>
+
+    <!-- Premium sheet benefits -->
+    <string name="premium_sheet_benefit_deleted">Читайте видалені повідомлення</string>
+    <string name="premium_sheet_benefit_media">Зберігайте фото й голосові повідомлення</string>
+    <string name="media_photo_description">Збережене фото</string>
+    <string name="media_play_voice_note">Відтворити голосове повідомлення</string>
+    <string name="media_pause_voice_note">Призупинити голосове повідомлення</string>
+    <string name="media_storage_title">Фото займають %1$s</string>
+    <string name="media_storage_message">Збережені фото й голосові повідомлення займають місце на телефоні. Видалити їх, щоб звільнити місце? Повідомлення залишаться.</string>
+    <string name="media_storage_delete">Видалити фото</string>
+    <string name="media_storage_keep">Зберігати далі</string>
+    <string name="media_storage_deleted">Фото видалено. Звільнено %1$s.</string>
+    <string name="message_edited_time">Змінено · %1$s</string>
+    <string name="message_edited_original">Оригінальне повідомлення</string>
+    <string name="message_edited_locked">Розблокуйте Premium, щоб побачити текст до редагування</string>
+    <string name="premium_sheet_benefit_edited">Переглядайте змінені повідомлення</string>
+    <string name="saved_media_title">Фото й голосові повідомлення</string>
+    <string name="saved_media_intro">Фото й голосові повідомлення, які вам надсилають у WhatsApp, зберігаються тут, навіть якщо відправник їх потім видалить.</string>
+    <string name="saved_media_empty_title">Збережених фото поки немає</string>
+    <string name="saved_media_locked">Розблокуйте Premium, щоб зберігати фото й голосові повідомлення, які вам надсилають</string>
+    <string name="saved_media_delete_all">Видалити всі фото й голосові повідомлення</string>
+    <string name="saved_media_delete_all_title">Видалити всі фото й голосові повідомлення?</string>
+    <string name="saved_media_delete_all_message">Усі збережені фото й голосові повідомлення буде видалено назавжди. Повідомлення залишаться.</string>
+    <plurals name="saved_media_delete_selected_title">
+        <item quantity="one">Видалити %1$d елемент?</item>
+        <item quantity="few">Видалити %1$d елементи?</item>
+        <item quantity="many">Видалити %1$d елементів?</item>
+        <item quantity="other">Видалити %1$d елемента?</item>
+    </plurals>
+    <string name="saved_media_delete_selected_message">Вибрані фото й голосові повідомлення буде видалено назавжди. Самі повідомлення залишаться.</string>
+    <string name="saved_media_deleted">Видалено. Звільнено %1$s.</string>
+    <string name="saved_media_stop_saving">Не зберігати фото</string>
+    <string name="saved_media_start_saving">Зберігати фото</string>
+    <string name="saved_media_saving_stopped">Нові фото й голосові повідомлення не зберігатимуться. Наявні залишаться тут.</string>
+    <string name="saved_media_saving_started">Нові фото й голосові повідомлення знову зберігатимуться.</string>
+    <string name="saved_media_off_intro">Збереження вимкнено. Нові фото й голосові повідомлення не зберігаються; увімкнути можна в меню.</string>
+    <string name="home_saved_media_none">Зберігайте фото, які вам надсилають</string>
+    <plurals name="home_saved_media_count">
+        <item quantity="one">Збережено: %d</item>
+        <item quantity="few">Збережено: %d</item>
+        <item quantity="many">Збережено: %d</item>
+        <item quantity="other">Збережено: %d</item>
+    </plurals>
+    <string name="premium_sheet_benefit_forever">Зберігайте історію назавжди</string>
+    <string name="premium_sheet_benefit_backup">Резервне копіювання й експорт</string>
+    <string name="premium_sheet_benefit_keywords">Сповіщення за ключовими словами</string>
+    <string name="premium_sheet_benefit_hidden">Приховані застосунки</string>
+    <string name="premium_sheet_benefit_insights">Розширена статистика</string>
+    <string name="premium_sheet_benefit_block">Блокування слів</string>
+
+    <!-- Notification listener service -->
+    <string name="notification_listener_label">Відстеження сповіщень</string>
+
+    <!-- Share / copy text -->
+    <string name="share_text_no_title">Без заголовка</string>
+    <string name="share_text_no_message">Без повідомлення</string>
+    <string name="share_text_unknown_time">Невідомий час</string>
+    <string name="share_text_app">Застосунок: %1$s</string>
+    <string name="share_text_title">Заголовок: %1$s</string>
+    <string name="share_text_message">Повідомлення: %1$s</string>
+    <string name="share_text_time">Час: %1$s</string>
+    <string name="separator_dot">" · "</string>
+
+    <!-- CSV export -->
+    <string name="csv_header">Дата,Застосунок,Пакет,Заголовок,Повідомлення,Видалено</string>
+
+    <!-- Billing errors -->
+    <string name="billing_error_unavailable">Оплата зараз недоступна. Спробуйте пізніше.</string>
+    <string name="billing_error_disconnected_retry">Службу оплати від\'єднано. Ми повторимо спробу, коли ви спробуєте знову.</string>
+    <string name="billing_error_product_unavailable">Продукт зараз недоступний. Спробуйте пізніше.</string>
+    <string name="billing_error_load_details">Не вдалося завантажити інформацію про продукт. Спробуйте ще раз.</string>
+    <string name="billing_error_product_not_ready">Продукт ще не готовий. Завантаження ціни…</string>
+    <string name="billing_error_start_purchase">Не вдалося почати покупку. Спробуйте ще раз.</string>
+    <string name="billing_error_verify_unavailable">Зараз не вдається перевірити покупки.</string>
+    <string name="billing_error_canceled">Покупку скасовано.</string>
+    <string name="billing_error_disconnected">Службу оплати від\'єднано. Спробуйте ще раз.</string>
+    <string name="billing_error_failed">Помилка покупки: %1$s</string>
+    <string name="billing_error_verification_failed">Не вдалося перевірити покупку.</string>
+    <string name="billing_error_pending">Покупка в обробці. Premium стане доступним після її завершення.</string>
+    <string name="billing_error_acknowledge">Не вдалося підтвердити покупку. Зверніться до служби підтримки.</string>
+</resources>

@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.ALLOWED_APPS_KEY
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.BLOCK_PREFIX
+import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.APP_COLOR_CARDS
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.DELETED_ALERTS
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.SAVE_MEDIA
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.MEDIA_WARN_AT_BYTES
@@ -189,6 +190,13 @@ class UserPreferences(private val context: Context) {
     suspend fun addKeywordAlert(word: String) = editStringSet(KEYWORD_ALERTS) { it + word.trim() }
 
     suspend fun removeKeywordAlert(word: String) = editStringSet(KEYWORD_ALERTS) { it - word }
+
+    /** Notification cards carry a light gradient of their app's icon color. On by default. */
+    val appColorCards: Flow<Boolean> = context.dataStore.data.map { it[APP_COLOR_CARDS] ?: true }
+
+    suspend fun setAppColorCards(enabled: Boolean) {
+        context.dataStore.edit { it[APP_COLOR_CARDS] = enabled }
+    }
 
     /** On by default: recovering a deleted message is worth a heads-up. */
     val deletedAlertsEnabled: Flow<Boolean> = context.dataStore.data.map { it[DELETED_ALERTS] ?: true }
