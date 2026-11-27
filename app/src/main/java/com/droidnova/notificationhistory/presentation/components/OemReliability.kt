@@ -37,6 +37,27 @@ internal fun shouldShowOemStep(
     listenerConnected: Boolean
 ): Boolean = hasStep && (!dismissed || (captureExpected && !listenerConnected))
 
+/**
+ * Whether the maker's autostart / background switch is on, when the phone lets an app read it;
+ * null when it can't be read (then only the user can confirm it).
+ *
+ * Xiaomi keeps it as MIUI app-op 10008 (seen on a Redmi 8A, Android 10: "ignore" while
+ * Autostart is off). checkOpNoThrow(int, ...) is hidden API, so any failure means unknown.
+ */
+fun oemAutostartAllowed(context: Context): Boolean? {
+    if (oemVendorOf(Build.MANUFACTURER) != OemVendor.Xiaomi) return null
+    return runCatching {
+        val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as android.app.AppOpsManager
+        val check = android.app.AppOpsManager::class.java.getMethod(
+            "checkOpNoThrow", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, String::class.java
+        )
+        val mode = check.invoke(appOps, MIUI_OP_AUTO_START, android.os.Process.myUid(), context.packageName) as Int
+        mode == android.app.AppOpsManager.MODE_ALLOWED
+    }.getOrNull()
+}
+
+private const val MIUI_OP_AUTO_START = 10008
+
 /** One extra "let the app run in the background" step for this phone's maker. */
 class OemReliabilityStep(
     @StringRes val textRes: Int,

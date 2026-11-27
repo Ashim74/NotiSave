@@ -55,6 +55,7 @@ import com.droidnova.notificationhistory.presentation.components.IconBadge
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
 import com.droidnova.notificationhistory.presentation.components.appearIn
 import com.droidnova.notificationhistory.presentation.components.areAlertsEnabled
+import com.droidnova.notificationhistory.presentation.components.oemAutostartAllowed
 import com.droidnova.notificationhistory.presentation.components.oemReliabilityStep
 import com.droidnova.notificationhistory.presentation.components.openAppNotificationSettings
 import com.droidnova.notificationhistory.presentation.components.openNotificationAccessSettings
@@ -85,6 +86,8 @@ fun ReliabilitySetupScreen(
     val oemConfirmed by homeViewModel.oemGuidanceDismissed.collectAsState()
     var oemOpened by rememberSaveable { mutableStateOf(false) }
     var alertsEnabled by remember { mutableStateOf(areAlertsEnabled(context)) }
+    // Read from the phone where it can be (Xiaomi); null leaves it to the user's confirmation.
+    var oemAllowed by remember { mutableStateOf(oemAutostartAllowed(context)) }
     var backgroundRecovery by remember { mutableStateOf(ListenerWatchdog.isEnabled(context)) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -93,6 +96,7 @@ fun ReliabilitySetupScreen(
             if (event == Lifecycle.Event.ON_RESUME) {
                 mainViewModel.onResume()
                 alertsEnabled = areAlertsEnabled(context)
+                oemAllowed = oemAutostartAllowed(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -142,10 +146,11 @@ fun ReliabilitySetupScreen(
                     accent = AccentColors.Amber,
                     title = R.string.reliability_setup_oem_title,
                     description = oemStep.textRes,
-                    done = oemConfirmed,
-                    action = if (oemOpened) R.string.reliability_setup_oem_confirm else R.string.reliability_open,
+                    // A switch the phone reports decides by itself: no "I turned it on" to tap.
+                    done = oemAllowed ?: oemConfirmed,
+                    action = if (oemOpened && oemAllowed == null) R.string.reliability_setup_oem_confirm else R.string.reliability_open,
                     onAction = {
-                        if (oemOpened) {
+                        if (oemOpened && oemAllowed == null) {
                             homeViewModel.dismissOemGuidance()
                         } else {
                             // "I turned it on" only once the phone's screen really opened.
