@@ -494,7 +494,7 @@
 
     <!-- Premium: deleted-message recovery -->
     <string name="deleted_title">Mensajes eliminados</string>
-    <string name="deleted_intro">Cuando alguien elimina un mensaje de WhatsApp mientras su notificación sigue visible, Notification History guarda aquí el original.</string>
+    <string name="deleted_intro">Aquí aparecen los mensajes que otros eliminan.</string>
     <string name="deleted_empty_title">Aún no hay mensajes eliminados</string>
     <string name="deleted_locked_text">Desbloquea Premium para leer este mensaje eliminado</string>
     <plurals name="deleted_unlock_button">
@@ -661,4 +661,14 @@
     <string name="billing_error_verification_failed">No se pudo verificar la compra.</string>
     <string name="billing_error_pending">Compra pendiente. Obtendrás Premium cuando se complete.</string>
     <string name="billing_error_acknowledge">No se pudo confirmar la compra. Contacta con soporte.</string>
+    <string name="deleted_possibly_at">Posiblemente eliminado %1$s</string>
+    <string name="deleted_wrong_hint">¿Error? Mantén pulsado para quitarlo.</string>
+    <string name="deleted_not_deleted_title">¿No se eliminó?</string>
+    <string name="deleted_not_deleted_text">¿Quitarlo de esta lista?</string>
+    <string name="deleted_not_deleted_confirm">Quitar</string>
+    <string name="alert_possibly_deleted_title">Es posible que %1$s haya eliminado un mensaje</string>
+    <string name="deleted_clear_all_title">¿Eliminar todo?</string>
+    <string name="deleted_clear_all_text">Se moverán a la papelera.</string>
+    <string name="settings_setup_title">Permisos</string>
+    <string name="settings_setup_desc">Todo en un solo lugar</string>
 </resources>

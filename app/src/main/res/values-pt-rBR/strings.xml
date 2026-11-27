@@ -494,7 +494,7 @@
 
     <!-- Premium: deleted-message recovery -->
     <string name="deleted_title">Mensagens apagadas</string>
-    <string name="deleted_intro">Quando alguém apaga uma mensagem do WhatsApp enquanto a notificação ainda está visível, o Notification History guarda a original aqui.</string>
+    <string name="deleted_intro">Mensagens que outros apagam aparecem aqui.</string>
     <string name="deleted_empty_title">Nenhuma mensagem apagada ainda</string>
     <string name="deleted_locked_text">Desbloqueie o Premium para ler esta mensagem apagada</string>
     <plurals name="deleted_unlock_button">
@@ -661,4 +661,14 @@
     <string name="billing_error_verification_failed">Falha na verificação da compra.</string>
     <string name="billing_error_pending">Compra pendente. Você vai receber o Premium quando ela for concluída.</string>
     <string name="billing_error_acknowledge">Falha ao confirmar a compra. Entre em contato com o suporte.</string>
+    <string name="deleted_possibly_at">Possivelmente apagada %1$s</string>
+    <string name="deleted_wrong_hint">Errado? Toque e segure para remover.</string>
+    <string name="deleted_not_deleted_title">Não foi apagada?</string>
+    <string name="deleted_not_deleted_text">Remover desta lista?</string>
+    <string name="deleted_not_deleted_confirm">Remover</string>
+    <string name="alert_possibly_deleted_title">%1$s pode ter apagado uma mensagem</string>
+    <string name="deleted_clear_all_title">Apagar tudo?</string>
+    <string name="deleted_clear_all_text">Elas vão para a Lixeira.</string>
+    <string name="settings_setup_title">Permissões</string>
+    <string name="settings_setup_desc">Tudo em um só lugar</string>
 </resources>

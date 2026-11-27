@@ -482,7 +482,7 @@
 
     <!-- Premium: deleted-message recovery -->
     <string name="deleted_title">削除されたメッセージ</string>
-    <string name="deleted_intro">通知が表示されている間に WhatsApp のメッセージが削除されると、Notification History が元のメッセージをここに保存します。</string>
+    <string name="deleted_intro">相手が削除したメッセージがここに表示されます。</string>
     <string name="deleted_empty_title">削除されたメッセージはまだありません</string>
     <string name="deleted_locked_text">この削除されたメッセージを読むには Premium にアップグレードしてください</string>
     <plurals name="deleted_unlock_button">
@@ -630,4 +630,14 @@
     <string name="billing_error_verification_failed">購入を確認できませんでした。</string>
     <string name="billing_error_pending">購入を処理しています。完了すると Premium をご利用いただけます。</string>
     <string name="billing_error_acknowledge">購入を承認できませんでした。サポートにお問い合わせください。</string>
+    <string name="deleted_possibly_at">%1$s に削除された可能性</string>
+    <string name="deleted_wrong_hint">間違い？長押しで外せます。</string>
+    <string name="deleted_not_deleted_title">削除されていませんか？</string>
+    <string name="deleted_not_deleted_text">この一覧から外しますか？</string>
+    <string name="deleted_not_deleted_confirm">外す</string>
+    <string name="alert_possibly_deleted_title">%1$s がメッセージを削除した可能性があります</string>
+    <string name="deleted_clear_all_title">すべて削除しますか？</string>
+    <string name="deleted_clear_all_text">ゴミ箱に移動します。</string>
+    <string name="settings_setup_title">権限</string>
+    <string name="settings_setup_desc">すべてを1か所で</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.droidnova.notificationhistory.presentation.screens.app_settings
 
 import android.content.Context
+import com.droidnova.notificationhistory.BuildConfig
 import android.app.Activity
 import android.widget.Toast
 import androidx.compose.ui.res.vectorResource
@@ -41,7 +42,8 @@ import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.AutoDelete
-import androidx.compose.material.icons.outlined.Autorenew
+import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.BrightnessAuto
@@ -117,7 +119,6 @@ import com.droidnova.notificationhistory.presentation.ui.theme.AccentColors
 import com.droidnova.notificationhistory.presentation.ui.theme.Dimens
 import com.droidnova.notificationhistory.presentation.ui.theme.isDark
 import com.droidnova.notificationhistory.presentation.ui.theme.scheme
-import com.droidnova.notificationhistory.service.ListenerWatchdog
 import com.droidnova.notificationhistory.service.DailyReminder
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Schedule
@@ -152,7 +153,6 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
         ?.formattedPrice
     val batteryOptimization = rememberBatteryOptimizationState()
     val oemStep = remember { oemReliabilityStep(context) }
-    var backgroundRecovery by remember { mutableStateOf(ListenerWatchdog.isEnabled(context)) }
     var dailyReminder by remember { mutableStateOf(DailyReminder.isEnabled(context)) }
     var reminderTime by remember { mutableStateOf(DailyReminder.reminderTime(context)) }
     var showReminderTimePicker by remember { mutableStateOf(false) }
@@ -165,6 +165,7 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
     val isTransferring by mainViewModel.isTransferring.collectAsState()
     val deletedAlertsEnabled by mainViewModel.deletedAlertsEnabled.collectAsState()
     val appColorCards by mainViewModel.appColorCards.collectAsState()
+    val debugPremium by mainViewModel.debugPremium.collectAsState()
     val keywordAlerts by mainViewModel.keywordAlerts.collectAsState()
     val hiddenApps by mainViewModel.hiddenApps.collectAsState()
 
@@ -234,17 +235,34 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
             contentPadding = PaddingValues(start = Dimens.ScreenHorizontal, end = Dimens.ScreenHorizontal, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // First thing on the screen, so users whose saving keeps stopping find the opt-in
-            // switch without scrolling.
-            item(key = "background-recovery") {
-                BackgroundRecoveryCard(
+            // First thing on the screen: every permission in one place, so users whose saving
+            // keeps stopping find it without scrolling.
+            item(key = "permissions-setup") {
+                PermissionsSetupCard(
                     modifier = Modifier.appearIn(0),
-                    enabled = backgroundRecovery,
-                    onToggle = {
-                        backgroundRecovery = !backgroundRecovery
-                        ListenerWatchdog.setEnabled(context, backgroundRecovery)
-                    }
+                    onClick = { navController.navigate(Screens.ReliabilitySetup.route) }
                 )
+            }
+
+            // Debug builds only: test Premium features, or the free state, without a purchase.
+            if (BuildConfig.DEBUG) {
+                item(key = "debug-premium") {
+                    SettingsGroup("Debug", Modifier.appearIn(0)) {
+                        SettingRow(
+                            icon = Icons.Filled.WorkspacePremium,
+                            accent = AccentColors.Purple,
+                            title = "Premium (debug)",
+                            trailing = { Switch(checked = debugPremium, onCheckedChange = null) },
+                            onClick = { mainViewModel.setDebugPremium(!debugPremium) }
+                        )
+                        SettingRow(
+                            icon = Icons.Outlined.DeleteForever,
+                            accent = AccentColors.Purple,
+                            title = "Deletion log",
+                            onClick = { navController.navigate(Screens.DeletionLog.route) }
+                        )
+                    }
+                }
             }
 
             item(key = "general") {
@@ -667,38 +685,39 @@ private fun ReminderTimeDialog(
 }
 
 /**
- * "Notifications not saving?" with the opt-in background recovery switch. Background recovery
- * is off by default; this card is how users who need it turn it on (or off again).
+ * Opens the permissions setup (every permission and background setting in one place,
+ * including the auto-reconnect switch that used to live on this card).
  */
 @Composable
-private fun BackgroundRecoveryCard(modifier: Modifier, enabled: Boolean, onToggle: () -> Unit) {
-    AppCard(modifier = modifier.fillMaxWidth(), onClick = onToggle) {
+private fun PermissionsSetupCard(modifier: Modifier, onClick: () -> Unit) {
+    AppCard(modifier = modifier.fillMaxWidth(), onClick = onClick) {
         Row(
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconBadge(
-                Icons.Outlined.Autorenew,
-                accent = if (enabled) AccentColors.Green else AccentColors.Amber,
+                Icons.Outlined.Security,
+                accent = AccentColors.Green,
                 modifier = Modifier.size(38.dp)
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.settings_background_recovery_card_title),
+                    text = stringResource(R.string.settings_setup_title),
                     style = MaterialTheme.typography.titleSmall
                 )
                 Text(
-                    text = stringResource(
-                        if (enabled) R.string.settings_background_recovery_card_on
-                        else R.string.settings_background_recovery_card_off
-                    ),
+                    text = stringResource(R.string.settings_setup_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Spacer(Modifier.width(8.dp))
-            Switch(checked = enabled, onCheckedChange = null)
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

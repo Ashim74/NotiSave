@@ -20,6 +20,8 @@ import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.KEY_USER_W
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.LAUNCH_COUNT
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.HISTORY_RETENTION_DAYS
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.IS_PREMIUM
+import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.DEBUG_PREMIUM
+import com.droidnova.notificationhistory.BuildConfig
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.LISTENER_CONNECTED
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.ONBOARDING_COMPLETE
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.SHOW_RATE_US_CARD
@@ -96,9 +98,19 @@ class UserPreferences(private val context: Context) {
         map
     }
 
-    val isPremium: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[IS_PREMIUM] ?: false
+    val isPremium: Flow<Boolean> = context.dataStore.data.map { prefs -> prefs.hasPremium() }
+
+    /** Debug builds: Premium unlocked without a purchase; the billing check never clears it. */
+    val debugPremium: Flow<Boolean> = context.dataStore.data.map { prefs -> prefs.debugPremium() }
+
+    suspend fun setDebugPremium(enabled: Boolean) {
+        context.dataStore.edit { it[DEBUG_PREMIUM] = enabled }
     }
+
+    private fun Preferences.debugPremium(): Boolean =
+        BuildConfig.DEBUG && (this[DEBUG_PREMIUM] ?: true)
+
+    private fun Preferences.hasPremium(): Boolean = this[IS_PREMIUM] == true || debugPremium()
 
     suspend fun setPremium(isPremium: Boolean) {
         context.dataStore.edit { prefs ->
@@ -229,7 +241,7 @@ class UserPreferences(private val context: Context) {
      * Premium user never sees hidden apps flash in while preferences load.
      */
     val effectiveHiddenApps: Flow<Set<String>> = context.dataStore.data
-        .map { prefs -> if (prefs[IS_PREMIUM] == true) prefs[HIDDEN_APPS] ?: emptySet() else emptySet() }
+        .map { prefs -> if (prefs.hasPremium()) prefs[HIDDEN_APPS] ?: emptySet() else emptySet() }
         .distinctUntilChanged()
 
     suspend fun setAppHidden(packageName: String, hidden: Boolean) =

@@ -15,8 +15,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.DeleteSweep
+import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -62,11 +66,23 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
     val isPremium by mainViewModel.isPremium.collectAsState()
     var showPremium by remember { mutableStateOf(false) }
     var openedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var notDeletedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var confirmClearAll by rememberSaveable { mutableStateOf(false) }
     val lockedText = stringResource(R.string.deleted_locked_text)
 
     Scaffold(
         topBar = {
-            ScreenTopBar(title = stringResource(R.string.deleted_title), onBack = { navController.popBackStack() })
+            ScreenTopBar(
+                title = stringResource(R.string.deleted_title),
+                onBack = { navController.popBackStack() },
+                actions = {
+                    if (!deleted.isNullOrEmpty()) {
+                        IconButton(onClick = { confirmClearAll = true }) {
+                            Icon(Icons.Outlined.DeleteSweep, contentDescription = stringResource(R.string.deleted_clear_all_title))
+                        }
+                    }
+                }
+            )
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -77,7 +93,12 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
                 .padding(padding),
             contentPadding = PaddingValues(bottom = 16.dp)
         ) {
-            item(key = "intro") { IntroCard(Modifier.padding(horizontal = Dimens.ScreenHorizontal).appearIn(0)) }
+            item(key = "intro") {
+                IntroCard(
+                    showWrongHint = !rows.isNullOrEmpty(),
+                    modifier = Modifier.padding(horizontal = Dimens.ScreenHorizontal).appearIn(0)
+                )
+            }
             if (!isPremium && !rows.isNullOrEmpty()) {
                 item(key = "unlock") {
                     Button(
@@ -109,9 +130,13 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
                         notification = shown,
                         searchQuery = "",
                         footerText = row.deletedAtEpoch?.let {
-                            stringResource(R.string.deleted_at, it.toReadableTime())
+                            stringResource(
+                                if (row.deletedGuess) R.string.deleted_possibly_at else R.string.deleted_at,
+                                it.toReadableTime()
+                            )
                         },
                         onClick = { if (isPremium) openedId = row.id else showPremium = true },
+                        onLongClick = { notDeletedId = row.id },
                         shape = groupedShape(index, rows.size),
                         spacing = GroupRowGap
                     )
@@ -125,10 +150,46 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
         NotificationDetailsDialog(notification = opened, onDismiss = { openedId = null }, mainViewModel = mainViewModel)
     }
     PremiumUpsell(mainViewModel, visible = showPremium, onDismiss = { showPremium = false })
+
+    // Clears this list only (to Trash, restorable), without emptying History.
+    if (confirmClearAll) {
+        AlertDialog(
+            onDismissRequest = { confirmClearAll = false },
+            title = { Text(stringResource(R.string.deleted_clear_all_title)) },
+            text = { Text(stringResource(R.string.deleted_clear_all_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    deleted?.map { it.id }?.toSet()?.let(mainViewModel::moveNotificationsToTrash)
+                    confirmClearAll = false
+                }) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClearAll = false }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
+    }
+
+    // Long-press: the user says this one was never deleted (often a chat they only read).
+    notDeletedId?.let { id ->
+        AlertDialog(
+            onDismissRequest = { notDeletedId = null },
+            title = { Text(stringResource(R.string.deleted_not_deleted_title)) },
+            text = { Text(stringResource(R.string.deleted_not_deleted_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    mainViewModel.markNotDeleted(id)
+                    notDeletedId = null
+                }) { Text(stringResource(R.string.deleted_not_deleted_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { notDeletedId = null }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
+    }
 }
 
 @Composable
-private fun IntroCard(modifier: Modifier = Modifier) {
+private fun IntroCard(showWrongHint: Boolean, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -141,7 +202,11 @@ private fun IntroCard(modifier: Modifier = Modifier) {
         Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(12.dp))
         Text(
-            stringResource(R.string.deleted_intro),
+            if (showWrongHint) {
+                stringResource(R.string.deleted_intro) + "\n" + stringResource(R.string.deleted_wrong_hint)
+            } else {
+                stringResource(R.string.deleted_intro)
+            },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

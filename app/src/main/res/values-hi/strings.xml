@@ -438,7 +438,7 @@
     <string name="ads_ad_free_until">%1$s तक बिना विज्ञापन</string>
     <string name="ads_rewarded_earned">अगले 24 घंटे तक कोई विज्ञापन नहीं</string>
     <string name="deleted_title">मिटाए गए मैसेज</string>
-    <string name="deleted_intro">जब कोई WhatsApp मैसेज उसका नोटिफ़िकेशन दिखते समय मिटा देता है, तो Notification History असली मैसेज यहां रखता है।</string>
+    <string name="deleted_intro">लोगों के मिटाए मैसेज यहां दिखते हैं।</string>
     <string name="deleted_empty_title">अभी कोई मिटाया गया मैसेज नहीं</string>
     <string name="deleted_locked_text">यह मिटाया गया मैसेज पढ़ने के लिए प्रीमियम अनलॉक करें</string>
     <plurals name="deleted_unlock_button">
@@ -577,4 +577,14 @@
     <string name="billing_error_verification_failed">खरीदारी की पुष्टि नहीं हो सकी।</string>
     <string name="billing_error_pending">खरीदारी बाकी है। पूरी होने पर आपको प्रीमियम मिल जाएगा।</string>
     <string name="billing_error_acknowledge">खरीदारी की पुष्टि दर्ज नहीं हो सकी। कृपया सहायता टीम से संपर्क करें।</string>
+    <string name="deleted_possibly_at">शायद %1$s को मिटाया गया</string>
+    <string name="deleted_wrong_hint">गलत है? दबाकर रखें और हटाएं।</string>
+    <string name="deleted_not_deleted_title">मिटाया नहीं गया?</string>
+    <string name="deleted_not_deleted_text">इसे इस सूची से हटाएं?</string>
+    <string name="deleted_not_deleted_confirm">हटाएं</string>
+    <string name="alert_possibly_deleted_title">%1$s ने शायद एक मैसेज मिटाया</string>
+    <string name="deleted_clear_all_title">सब मिटाएं?</string>
+    <string name="deleted_clear_all_text">ये ट्रैश में चले जाएंगे।</string>
+    <string name="settings_setup_title">अनुमतियां</string>
+    <string name="settings_setup_desc">सब कुछ एक जगह</string>
 </resources>

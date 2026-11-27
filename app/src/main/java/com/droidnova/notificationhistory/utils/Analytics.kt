@@ -49,6 +49,8 @@ object Analytics {
     const val REWARDED_SHOWN = "rewarded_ad_shown"
     const val REWARDED_EARNED = "rewarded_ad_free_earned"
     const val APP_LOCK_LOCKOUT = "app_lock_lockout"
+    /** The user said a message in Deleted messages was never deleted; param [PARAM_GUESS]. */
+    const val DELETED_MARKED_WRONG = "deleted_marked_wrong"
 
     // Event params. Never the PIN, its length or any hash.
     const val PARAM_METHOD = "method"
@@ -58,6 +60,8 @@ object Analytics {
     const val PARAM_ENABLED = "enabled"
     const val PARAM_SOURCE = "source"
     const val PARAM_HOUR = "hour"
+    /** Whether a deletion was a best guess ("Possibly deleted"). */
+    const val PARAM_GUESS = "guess"
 
     @Volatile
     private var appContext: Context? = null

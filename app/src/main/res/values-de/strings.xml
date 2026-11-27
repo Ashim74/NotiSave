@@ -492,7 +492,7 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
 
     <!-- Premium: deleted-message recovery -->
     <string name="deleted_title">Gelöschte Nachrichten</string>
-    <string name="deleted_intro">Wenn jemand eine WhatsApp-Nachricht löscht, während ihre Benachrichtigung noch angezeigt wird, behält Notification History das Original hier.</string>
+    <string name="deleted_intro">Gelöschte Nachrichten anderer erscheinen hier.</string>
     <string name="deleted_empty_title">Noch keine gelöschten Nachrichten</string>
     <string name="deleted_locked_text">Schalte Premium frei, um diese gelöschte Nachricht zu lesen</string>
     <plurals name="deleted_unlock_button">
@@ -650,4 +650,14 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="billing_error_verification_failed">Kaufüberprüfung fehlgeschlagen.</string>
     <string name="billing_error_pending">Kauf ausstehend. Du erhältst Premium, sobald er abgeschlossen ist.</string>
     <string name="billing_error_acknowledge">Kauf konnte nicht bestätigt werden. Bitte kontaktiere den Support.</string>
+    <string name="deleted_possibly_at">Möglicherweise gelöscht %1$s</string>
+    <string name="deleted_wrong_hint">Falsch? Lange drücken zum Entfernen.</string>
+    <string name="deleted_not_deleted_title">Nicht gelöscht?</string>
+    <string name="deleted_not_deleted_text">Aus dieser Liste entfernen?</string>
+    <string name="deleted_not_deleted_confirm">Entfernen</string>
+    <string name="alert_possibly_deleted_title">%1$s hat möglicherweise eine Nachricht gelöscht</string>
+    <string name="deleted_clear_all_title">Alle löschen?</string>
+    <string name="deleted_clear_all_text">Sie landen im Papierkorb.</string>
+    <string name="settings_setup_title">Berechtigungen</string>
+    <string name="settings_setup_desc">Alles an einem Ort</string>
 </resources>

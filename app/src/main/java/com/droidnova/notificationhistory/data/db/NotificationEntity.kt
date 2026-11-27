@@ -48,6 +48,11 @@ data class NotificationEntity(
     val conversationName: String? = null,
     /** When the sender deleted this message ("This message was deleted"); null while it stands. */
     val deletedAt: Long? = null,
+    /**
+     * True when [deletedAt] is a best guess (a lone WhatsApp message whose notification was
+     * cancelled soon after arrival, which reading the chat also does), not a sure deletion.
+     */
+    @ColumnInfo(defaultValue = "0") val deletedGuess: Boolean = false,
     /** Archived by the user: hidden from the History list (shown under Archived) and kept past retention. */
     @ColumnInfo(defaultValue = "0") val isArchived: Boolean = false,
     /** Pinned by the user: shown at the top of History and kept past retention. */

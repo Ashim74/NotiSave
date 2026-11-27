@@ -33,6 +33,7 @@ fun convertEntityToModel(
     isTrashed = notificationEntity.isTrashed,
     trashedAtEpoch = notificationEntity.trashedAt,
     deletedAtEpoch = notificationEntity.deletedAt,
+    deletedGuess = notificationEntity.deletedGuess,
     conversationKey = notificationEntity.conversationKey,
     isArchived = notificationEntity.isArchived,
     isPinned = notificationEntity.isPinned,

@@ -498,7 +498,7 @@ Trouvez « Notification History » → Activez l\'accès.
 
     <!-- Premium: deleted-message recovery -->
     <string name="deleted_title">Messages supprimés</string>
-    <string name="deleted_intro">Quand quelqu\'un supprime un message WhatsApp alors que sa notification est encore affichée, Notification History conserve l\'original ici.</string>
+    <string name="deleted_intro">Les messages supprimés par les autres apparaissent ici.</string>
     <string name="deleted_empty_title">Aucun message supprimé pour l\'instant</string>
     <string name="deleted_locked_text">Débloquez Premium pour lire ce message supprimé</string>
     <plurals name="deleted_unlock_button">
@@ -665,4 +665,14 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="billing_error_verification_failed">Échec de la vérification de l\'achat.</string>
     <string name="billing_error_pending">Achat en attente. Vous obtiendrez Premium une fois qu\'il sera finalisé.</string>
     <string name="billing_error_acknowledge">Impossible de confirmer l\'achat. Veuillez contacter l\'assistance.</string>
+    <string name="deleted_possibly_at">Peut-être supprimé %1$s</string>
+    <string name="deleted_wrong_hint">Une erreur ? Appui long pour retirer.</string>
+    <string name="deleted_not_deleted_title">Pas supprimé ?</string>
+    <string name="deleted_not_deleted_text">Le retirer de cette liste ?</string>
+    <string name="deleted_not_deleted_confirm">Retirer</string>
+    <string name="alert_possibly_deleted_title">%1$s a peut-être supprimé un message</string>
+    <string name="deleted_clear_all_title">Tout supprimer ?</string>
+    <string name="deleted_clear_all_text">Ils iront dans la corbeille.</string>
+    <string name="settings_setup_title">Autorisations</string>
+    <string name="settings_setup_desc">Tout au même endroit</string>
 </resources>

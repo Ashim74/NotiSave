@@ -486,7 +486,7 @@ Cari “Notification History” → Aktifkan akses.
 
     <!-- Premium: deleted-message recovery -->
     <string name="deleted_title">Pesan yang dihapus</string>
-    <string name="deleted_intro">Saat seseorang menghapus pesan WhatsApp ketika notifikasinya masih tampil, Notification History menyimpan pesan aslinya di sini.</string>
+    <string name="deleted_intro">Pesan yang dihapus orang lain muncul di sini.</string>
     <string name="deleted_empty_title">Belum ada pesan yang dihapus</string>
     <string name="deleted_locked_text">Buka Premium untuk membaca pesan yang dihapus ini</string>
     <plurals name="deleted_unlock_button">
@@ -635,4 +635,14 @@ Cari “Notification History” → Aktifkan akses.
     <string name="billing_error_verification_failed">Verifikasi pembelian gagal.</string>
     <string name="billing_error_pending">Pembelian tertunda. Anda akan mendapatkan Premium setelah selesai.</string>
     <string name="billing_error_acknowledge">Gagal mengonfirmasi pembelian. Hubungi dukungan.</string>
+    <string name="deleted_possibly_at">Mungkin dihapus %1$s</string>
+    <string name="deleted_wrong_hint">Salah? Tekan lama untuk menghapus.</string>
+    <string name="deleted_not_deleted_title">Tidak dihapus?</string>
+    <string name="deleted_not_deleted_text">Hapus dari daftar ini?</string>
+    <string name="deleted_not_deleted_confirm">Hapus dari daftar</string>
+    <string name="alert_possibly_deleted_title">%1$s mungkin menghapus pesan</string>
+    <string name="deleted_clear_all_title">Hapus semua?</string>
+    <string name="deleted_clear_all_text">Akan dipindah ke Sampah.</string>
+    <string name="settings_setup_title">Izin</string>
+    <string name="settings_setup_desc">Semua di satu tempat</string>
 </resources>

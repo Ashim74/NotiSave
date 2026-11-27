@@ -11,7 +11,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 // migrations can be verified with MigrationTestHelper against the real historical schema.
 @Database(
     entities = [NotificationEntity::class, DeletedMessageEntity::class],
-    version = 9,
+    version = 10,
     exportSchema = true
 )
 abstract class AppDatabase: RoomDatabase() {
@@ -26,7 +26,7 @@ abstract class AppDatabase: RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "notification_db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
                     .addCallback(DeletedMessageTrigger)
                     .build()
                     .also { instance = it }
@@ -129,6 +129,13 @@ abstract class AppDatabase: RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE `apps` ADD COLUMN `originalMessage` TEXT")
                 db.execSQL("ALTER TABLE `apps` ADD COLUMN `editedAt` INTEGER")
+            }
+        }
+
+        /** Tells best-guess deletions apart from sure ones; existing rows count as sure. */
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `apps` ADD COLUMN `deletedGuess` INTEGER NOT NULL DEFAULT 0")
             }
         }
 

@@ -535,8 +535,15 @@ interface NotificationDao {
     )
     suspend fun standingMessagesFrom(notificationKey: String, fromMessageTime: Long): List<NotificationEntity>
 
-    @Query("UPDATE apps SET deletedAt = :deletedAt WHERE id = :id AND deletedAt IS NULL")
-    suspend fun markDeleted(id: Long, deletedAt: Long): Int
+    @Query("UPDATE apps SET deletedAt = :deletedAt, deletedGuess = :guess WHERE id = :id AND deletedAt IS NULL")
+    suspend fun markDeleted(id: Long, deletedAt: Long, guess: Boolean = false): Int
+
+    /** The user says this message was never deleted: it stands again, out of Deleted messages. */
+    @Query("UPDATE apps SET deletedAt = NULL, deletedGuess = 0 WHERE id = :id")
+    suspend fun clearDeleted(id: Long): Int
+
+    @Query("SELECT * FROM apps WHERE id = :id")
+    suspend fun findById(id: Long): NotificationEntity?
 
     // ---- Saved photos / voice notes ----
 

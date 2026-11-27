@@ -504,7 +504,7 @@
 
     <!-- Premium: deleted-message recovery -->
     <string name="deleted_title">Удалённые сообщения</string>
-    <string name="deleted_intro">Если кто-то удаляет сообщение WhatsApp, пока его уведомление ещё видно, Notification History сохраняет оригинал здесь.</string>
+    <string name="deleted_intro">Здесь появляются сообщения, которые удалили другие.</string>
     <string name="deleted_empty_title">Удалённых сообщений пока нет</string>
     <string name="deleted_locked_text">Откройте Premium, чтобы прочитать это удалённое сообщение</string>
     <plurals name="deleted_unlock_button">
@@ -680,4 +680,14 @@
     <string name="billing_error_verification_failed">Не удалось проверить покупку.</string>
     <string name="billing_error_pending">Покупка ожидает подтверждения. Premium станет доступен после её завершения.</string>
     <string name="billing_error_acknowledge">Не удалось подтвердить покупку. Обратитесь в поддержку.</string>
+    <string name="deleted_possibly_at">Возможно, удалено %1$s</string>
+    <string name="deleted_wrong_hint">Ошибка? Удерживайте, чтобы убрать.</string>
+    <string name="deleted_not_deleted_title">Не удалено?</string>
+    <string name="deleted_not_deleted_text">Убрать из этого списка?</string>
+    <string name="deleted_not_deleted_confirm">Убрать</string>
+    <string name="alert_possibly_deleted_title">%1$s, возможно, удалил(а) сообщение</string>
+    <string name="deleted_clear_all_title">Удалить всё?</string>
+    <string name="deleted_clear_all_text">Они попадут в корзину.</string>
+    <string name="settings_setup_title">Разрешения</string>
+    <string name="settings_setup_desc">Всё в одном месте</string>
 </resources>

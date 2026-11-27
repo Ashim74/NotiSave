@@ -48,6 +48,7 @@ class NotificationListener : NotificationListenerService() {
     private val shownThreads = ShownThreads()
     private val loneSurvivors = LoneSurvivors()
     private val soloMessages = SoloMessages()
+    private val soloCancels = SoloCancels()
     private val persistMutex = Mutex()
     private val crashHandler = CoroutineExceptionHandler { _, throwable ->
         CrashReporter.record(throwable)
@@ -255,6 +256,14 @@ class NotificationListener : NotificationListenerService() {
         // Swapped here, in posting order: the jobs below may run out of order, and WhatsApp
         // re-posts a thread without a deleted message and cancels it a moment later.
         val previouslyShown = shownThreads.swap(notificationKey, messages)
+        if (DeletionLog.enabled && packageName in SoloMessages.PACKAGES && messages.isNotEmpty() &&
+            messages != previouslyShown
+        ) {
+            DeletionLog.log(applicationContext) {
+                "Thread posted: [${messages.joinToString { DeletionLog.quote(it.text) }}]" +
+                    (previouslyShown?.let { " (was ${it.size})" } ?: " (new)")
+            }
+        }
         loneSurvivors.onPosted(notificationKey, previouslyShown, messages, SystemClock.elapsedRealtime())
         if (packageName in SoloMessages.PACKAGES) {
             soloMessages.onPosted(notificationKey, messages, SystemClock.elapsedRealtime())
@@ -509,6 +518,16 @@ class NotificationListener : NotificationListenerService() {
             posted = messages,
             previouslyShown = previouslyShown
         ).toSet()
+        // Logged when the thread lost a message or something was flagged: a drop with nothing
+        // flagged is a possible miss, worth seeing too.
+        if (vanished.isNotEmpty() || (previouslyShown != null && messages.size < previouslyShown.size)) {
+            DeletionLog.log(applicationContext) {
+                val gone = standing.filter { it.id in vanished }.joinToString { DeletionLog.quote(it.message) }
+                "Thread ${DeletionLog.quote(row.title)} re-posted: " +
+                    "${previouslyShown?.size ?: "?"} → ${messages.size} messages; " +
+                    if (vanished.isEmpty()) "nothing flagged (scrolled out or unknown)" else "vanished → DELETED: $gone"
+            }
+        }
         if (vanished.isEmpty()) return
         val now = System.currentTimeMillis()
         standing.filter { it.id in vanished }.forEach { target ->
@@ -535,9 +554,20 @@ class NotificationListener : NotificationListenerService() {
             dao.findStandingMessage(key, messageTime = messageTime ?: -1L, receivedAt = receivedAt)
         } else {
             dao.recentStandingForKey(key, since = now - KEY_DEDUPE_WINDOW_MS, limit = 1).firstOrNull()
-        } ?: return null
+        }
+        if (target == null) {
+            DeletionLog.log(applicationContext) {
+                "\"This message was deleted\" in ${DeletionLog.quote(row.title)}: no saved original found"
+            }
+            return null
+        }
         if (isDeletedPlaceholder(target.message)) return null
-        return if (dao.markDeleted(target.id, now) > 0) target else null
+        val marked = dao.markDeleted(target.id, now) > 0
+        DeletionLog.log(applicationContext) {
+            "\"This message was deleted\" in ${DeletionLog.quote(row.title)} → " +
+                (if (marked) "DELETED: " else "already flagged: ") + DeletionLog.quote(target.message)
+        }
+        return if (marked) target else null
     }
 
     /**
@@ -606,7 +636,8 @@ class NotificationListener : NotificationListenerService() {
                     context,
                     appName = fetchAppName(packageManager, original.packageName),
                     sender = original.title,
-                    original = original.message
+                    original = original.message,
+                    possibly = original.deletedGuess
                 )
             }
         }
@@ -683,17 +714,100 @@ class NotificationListener : NotificationListenerService() {
         // Both are taken so neither outlives the notification.
         val survivor = key?.let { loneSurvivors.take(it, now) }
         val solo = key?.let { soloMessages.take(it, now) }
-        val deleted = survivor ?: solo
-        if (deleted != null &&
-            (reason == REASON_APP_CANCEL || reason == REASON_GROUP_SUMMARY_CANCELED)
-        ) {
-            recoverLoneSurvivor(key, deleted)
+        val packageName = sbn.packageName
+        val whatsApp = packageName in SoloMessages.PACKAGES
+        val title = { DeletionLog.quote(sbn.notification.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()) }
+
+        if (whatsApp && isGroupSummary(sbn.notification)) {
+            // A lone message waiting for its summary is decided by how close the two went.
+            val decided = soloCancels.onSummaryRemoved(packageName, now, reason)
+            DeletionLog.log(applicationContext) { "Summary removed (${removalReasonName(reason)})" }
+            decided?.let { onLoneMessageDecided(it, "removed") }
+            super.onNotificationRemoved(sbn, rankingMap, reason)
+            return
+        }
+
+        val appCancelled = reason == REASON_APP_CANCEL || reason == REASON_GROUP_SUMMARY_CANCELED
+        val verdict: String = when {
+            key == null || (survivor == null && solo == null) -> "no candidate (not one message, or older than the window) → not deleted"
+            !appCancelled -> "removed by ${removalReasonName(reason)}, not the app → not deleted"
+            // A thread left with one message after a deletion is near certain, unless the user
+            // swiped its summary away.
+            survivor != null -> {
+                val swiped = whatsApp && reason == REASON_GROUP_SUMMARY_CANCELED &&
+                    soloCancels.onThreadRemoved(packageName, key, survivor, now, reason) != SoloCancels.Verdict.Deleted
+                if (swiped) {
+                    "last one left after a deletion, but its summary was not cancelled by the app → not deleted"
+                } else {
+                    recoverLoneSurvivor(key, survivor, guess = false)
+                    "last one left after a deletion: ${DeletionLog.quote(survivor.text)} → DELETED"
+                }
+            }
+            // A lone message: WhatsApp's own cancel looks the same for a deletion and a read;
+            // when its summary goes tells them apart.
+            whatsApp -> when (soloCancels.onThreadRemoved(packageName, key, solo!!, now, reason)) {
+                SoloCancels.Verdict.Deleted -> {
+                    recoverLoneSurvivor(key, solo, guess = false)
+                    "lone message ${DeletionLog.quote(solo.text)}: summary went with it → DELETED"
+                }
+                SoloCancels.Verdict.NotDeleted ->
+                    "lone message ${DeletionLog.quote(solo.text)}: summary swiped or went separately → not deleted"
+                SoloCancels.Verdict.Wait -> {
+                    serviceScope.launch {
+                        delay(SoloCancels.SUMMARY_WAIT_MS)
+                        // The summary stayed (other chats showing): no signal. Most phones keep
+                        // some chat's notification up, so guessing here flagged nearly every chat
+                        // the user read (seen on a device); a missed deletion is the lesser harm.
+                        soloCancels.expire(packageName, solo)?.let { message ->
+                            DeletionLog.log(applicationContext) {
+                                "Lone message ${DeletionLog.quote(message.text)}: summary stayed → not marked (no signal)"
+                            }
+                        }
+                    }
+                    "lone message ${DeletionLog.quote(solo.text)}: waiting for its summary"
+                }
+            }
+            else -> {
+                recoverLoneSurvivor(key, solo!!, guess = true)
+                "lone message ${DeletionLog.quote(solo.text)} → POSSIBLY DELETED"
+            }
+        }
+        if (whatsApp) {
+            DeletionLog.log(applicationContext) { "Thread ${title()} removed (${removalReasonName(reason)}); $verdict" }
         }
         super.onNotificationRemoved(sbn, rankingMap, reason)
     }
 
-    /** The last message of a thread was deleted for everyone and WhatsApp cancelled the thread. */
-    private fun recoverLoneSurvivor(key: String, survivor: ExtractedMessage) {
+    /**
+     * A lone message waiting for its summary, decided when the summary was [how]. A summary that
+     * stays and is only updated (other chats showing) tells nothing: measured 183-320 ms after a
+     * deletion and 355 ms after a read, so updates are deliberately not used.
+     */
+    private fun onLoneMessageDecided(decided: SoloCancels.Decided, how: String) {
+        val deleted = decided.verdict == SoloCancels.Verdict.Deleted
+        if (deleted) recoverLoneSurvivor(decided.key, decided.message, guess = false)
+        DeletionLog.log(applicationContext) {
+            "Lone message ${DeletionLog.quote(decided.message.text)}: summary $how " +
+                (if (deleted) "with it → DELETED" else "later → not deleted (read)")
+        }
+    }
+
+    private fun removalReasonName(reason: Int): String = when (reason) {
+        REASON_APP_CANCEL -> "app cancel"
+        REASON_GROUP_SUMMARY_CANCELED -> "group cancel"
+        REASON_CLICK -> "tap"
+        REASON_CANCEL -> "swipe"
+        REASON_CANCEL_ALL -> "clear all"
+        REASON_LISTENER_CANCEL -> "listener"
+        REASON_TIMEOUT -> "timeout"
+        else -> "reason $reason"
+    }
+
+    /**
+     * The last message of a thread was deleted for everyone and WhatsApp cancelled the thread.
+     * [guess] marks a lone message cancelled soon after arrival, which reading the chat also does.
+     */
+    private fun recoverLoneSurvivor(key: String, survivor: ExtractedMessage, guess: Boolean) {
         serviceScope.launch {
             try {
                 val dao = AppDatabase.getInstance(applicationContext).notificationDao()
@@ -704,8 +818,8 @@ class NotificationListener : NotificationListenerService() {
                         it.messageTime == survivor.timestamp && it.contentFingerprint == fingerprint
                     } ?: return@withLock
                     if (isDeletedPlaceholder(target.message)) return@withLock
-                    if (dao.markDeleted(target.id, System.currentTimeMillis()) > 0) {
-                        outcome.recovered += target
+                    if (dao.markDeleted(target.id, System.currentTimeMillis(), guess) > 0) {
+                        outcome.recovered += target.copy(deletedGuess = guess)
                     }
                 }
                 raiseAlerts(outcome)

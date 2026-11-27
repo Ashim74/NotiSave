@@ -14,6 +14,8 @@ object DataStoreKeys {
     val SHOW_RATE_US_CARD = booleanPreferencesKey("show_us_rate_card")
     val HISTORY_RETENTION_DAYS = intPreferencesKey("history_retention_days")
     val IS_PREMIUM = booleanPreferencesKey("is_premium")
+    /** Debug builds only: Premium unlocked for testing without a purchase. On by default there. */
+    val DEBUG_PREMIUM = booleanPreferencesKey("debug_premium")
     val LISTENER_CONNECTED = booleanPreferencesKey("listener_connected")
     val THEME_MODE = stringPreferencesKey("theme_mode")
     val THEME_COLOR = stringPreferencesKey("theme_color")

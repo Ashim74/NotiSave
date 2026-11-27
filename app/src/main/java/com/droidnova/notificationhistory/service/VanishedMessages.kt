@@ -186,3 +186,81 @@ internal class ShownThreads(private val maxSize: Int = 256) {
         synchronized(threads) { threads.remove(key) }
     }
 }
+
+/**
+ * Tells a lone WhatsApp message deleted for everyone from one the user read, by when WhatsApp
+ * removes the group summary relative to the chat's own notification (seen on a Vivo, Android
+ * 16): a deletion takes both down together (summary -13 to +29 ms from the chat), a read or a
+ * tap takes the chat first and the summary 160-420 ms later. A summary the user swiped is
+ * never a deletion. When the summary stays (other chats still showing) there is no signal, and
+ * the caller falls back to a best guess after [waitMs].
+ *
+ * Times are elapsedRealtime milliseconds; reasons are NotificationListenerService.REASON_*.
+ */
+internal class SoloCancels(
+    private val togetherMs: Long = TOGETHER_MS,
+    private val waitMs: Long = SUMMARY_WAIT_MS
+) {
+    enum class Verdict { Deleted, NotDeleted, Wait }
+
+    private data class Removal(val at: Long, val reason: Int)
+    private data class Pending(val key: String, val message: ExtractedMessage, val at: Long)
+
+    /** A lone message decided when its summary went; [key] is its chat notification. */
+    data class Decided(val key: String, val message: ExtractedMessage, val verdict: Verdict)
+
+    private val summaries = HashMap<String, Removal>()
+    private val pending = HashMap<String, Pending>()
+
+    /** The chat notification of [packageName] showing only [message] was removed. */
+    fun onThreadRemoved(packageName: String, key: String, message: ExtractedMessage, at: Long, reason: Int): Verdict =
+        synchronized(this) {
+            val summary = summaries[packageName]?.takeIf { at - it.at in 0..waitMs }
+            when (reason) {
+                // Taken down with its summary: the summary's own reason decides (a swipe is not).
+                REASON_GROUP_SUMMARY_CANCELED ->
+                    if (summary != null && summary.reason == REASON_APP_CANCEL && at - summary.at <= togetherMs) {
+                        Verdict.Deleted
+                    } else {
+                        Verdict.NotDeleted
+                    }
+                REASON_APP_CANCEL ->
+                    if (summary != null && summary.reason == REASON_APP_CANCEL && at - summary.at <= togetherMs) {
+                        Verdict.Deleted
+                    } else {
+                        pending[packageName] = Pending(key, message, at)
+                        Verdict.Wait
+                    }
+                else -> Verdict.NotDeleted
+            }
+        }
+
+    /**
+     * The group summary of [packageName] was removed. Returns the waiting lone message with its
+     * verdict (Deleted or NotDeleted), or null when none waits.
+     */
+    fun onSummaryRemoved(packageName: String, at: Long, reason: Int): Decided? =
+        synchronized(this) {
+            summaries[packageName] = Removal(at, reason)
+            val waiting = pending.remove(packageName) ?: return null
+            val together = reason == REASON_APP_CANCEL && at - waiting.at in 0..togetherMs
+            Decided(waiting.key, waiting.message, if (together) Verdict.Deleted else Verdict.NotDeleted)
+        }
+
+    /** [message] if it still waits (its summary never went): the caller's best guess. */
+    fun expire(packageName: String, message: ExtractedMessage): ExtractedMessage? = synchronized(this) {
+        val waiting = pending[packageName]?.takeIf { it.message == message } ?: return null
+        pending.remove(packageName)
+        waiting.message
+    }
+
+    companion object {
+        /** Deletions measured within 30 ms, reads from 160 ms; the middle leaves room for load. */
+        const val TOGETHER_MS = 90L
+        /** How long a lone message waits for its summary before falling back to a guess. */
+        const val SUMMARY_WAIT_MS = 1_500L
+        // NotificationListenerService.REASON_*, kept here so this stays a plain, testable class.
+        const val REASON_APP_CANCEL = 8
+        const val REASON_GROUP_SUMMARY_CANCELED = 12
+    }
+}

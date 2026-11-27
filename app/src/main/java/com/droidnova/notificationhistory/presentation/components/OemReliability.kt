@@ -42,17 +42,20 @@ class OemReliabilityStep(
     @StringRes val textRes: Int,
     private val intent: Intent
 ) {
-    fun open(context: Context) {
+    /** Opens the screen; false when nothing could be shown (the caller must not assume it was). */
+    fun open(context: Context): Boolean =
         try {
             context.startActivity(Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
         } catch (e: ActivityNotFoundException) {
             CrashReporter.record(e)
+            false
         } catch (e: SecurityException) {
             // Some OEM screens resolve but aren't exported to third-party apps.
             CrashReporter.record(e)
             openAppDetails(context)
+            false
         }
-    }
 }
 
 /**
@@ -114,5 +117,11 @@ private fun openAppDetails(context: Context) {
     }.onFailure(CrashReporter::record)
 }
 
+/**
+ * Whether a real activity handles this intent. Intent.resolveActivity is not that check: for an
+ * explicit component it returns the component without looking, so screens missing on the phone
+ * (both Vivo ones on a V2338, Android 16) passed and Open did nothing. The OEM packages are
+ * declared in the manifest's <queries>, so PackageManager can see them.
+ */
 private fun Intent.resolves(pm: PackageManager): Boolean =
-    runCatching { resolveActivity(pm) != null }.getOrDefault(false)
+    runCatching { pm.resolveActivity(this, 0) != null }.getOrDefault(false)

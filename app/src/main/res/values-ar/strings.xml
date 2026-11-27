@@ -462,7 +462,7 @@
     <string name="ads_ad_free_until">بدون إعلانات حتى %1$s</string>
     <string name="ads_rewarded_earned">لا إعلانات خلال الـ 24 ساعة القادمة</string>
     <string name="deleted_title">الرسائل المحذوفة</string>
-    <string name="deleted_intro">عندما يحذف شخص رسالة على WhatsApp وإشعارها لا يزال ظاهرًا، يحتفظ Notification History بالرسالة الأصلية هنا.</string>
+    <string name="deleted_intro">الرسائل التي يحذفها الآخرون تظهر هنا.</string>
     <string name="deleted_empty_title">لا توجد رسائل محذوفة بعد</string>
     <string name="deleted_locked_text">افتح Premium لقراءة هذه الرسالة المحذوفة</string>
     <plurals name="deleted_unlock_button">
@@ -637,4 +637,14 @@
     <string name="billing_error_verification_failed">تعذّر التحقق من الشراء.</string>
     <string name="billing_error_pending">الشراء قيد الانتظار. ستحصل على Premium بعد اكتماله.</string>
     <string name="billing_error_acknowledge">تعذّر تأكيد الشراء. يُرجى التواصل مع الدعم.</string>
+    <string name="deleted_possibly_at">ربما تم الحذف %1$s</string>
+    <string name="deleted_wrong_hint">خطأ؟ اضغط مطولاً للإزالة.</string>
+    <string name="deleted_not_deleted_title">لم تُحذف؟</string>
+    <string name="deleted_not_deleted_text">إزالتها من هذه القائمة؟</string>
+    <string name="deleted_not_deleted_confirm">إزالة</string>
+    <string name="alert_possibly_deleted_title">ربما حذف %1$s رسالة</string>
+    <string name="deleted_clear_all_title">حذف الكل؟</string>
+    <string name="deleted_clear_all_text">ستنتقل إلى المهملات.</string>
+    <string name="settings_setup_title">الأذونات</string>
+    <string name="settings_setup_desc">كل شيء في مكان واحد</string>
 </resources>

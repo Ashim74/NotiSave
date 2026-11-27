@@ -27,6 +27,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -147,15 +148,15 @@ fun ReliabilitySetupScreen(
                         if (oemOpened) {
                             homeViewModel.dismissOemGuidance()
                         } else {
-                            oemOpened = true
-                            oemStep.open(context)
+                            // "I turned it on" only once the phone's screen really opened.
+                            oemOpened = oemStep.open(context)
                         }
                     }
                 )
             )
         }
         // Opt-in background recovery; not part of reliabilitySetupPending, so it never reopens
-        // the setup on its own.
+        // the setup on its own. A switch, since this is now its only place (also to turn it off).
         add(
             SetupStep(
                 key = "recovery",
@@ -165,9 +166,10 @@ fun ReliabilitySetupScreen(
                 description = R.string.reliability_setup_recovery_desc,
                 done = backgroundRecovery,
                 action = R.string.reliability_setup_recovery_action,
+                toggle = true,
                 onAction = {
-                    backgroundRecovery = true
-                    ListenerWatchdog.setEnabled(context, true, ListenerWatchdog.SOURCE_SETUP)
+                    backgroundRecovery = !backgroundRecovery
+                    ListenerWatchdog.setEnabled(context, backgroundRecovery, ListenerWatchdog.SOURCE_SETUP)
                 }
             )
         )
@@ -190,7 +192,8 @@ fun ReliabilitySetupScreen(
             )
         )
     }
-    val allDone = steps.all { it.done }
+    // Optional switches don't hold back "All set".
+    val allDone = steps.filterNot { it.toggle }.all { it.done }
 
     Scaffold(
         topBar = {
@@ -256,6 +259,8 @@ private class SetupStep(
     @StringRes val description: Int,
     val done: Boolean,
     @StringRes val action: Int,
+    /** A switch instead of a button and tick: an optional setting the user may turn off again. */
+    val toggle: Boolean = false,
     val onAction: () -> Unit
 )
 
@@ -280,7 +285,9 @@ private fun SetupStepCard(modifier: Modifier, step: SetupStep) {
                 )
             }
             Spacer(Modifier.width(8.dp))
-            if (step.done) {
+            if (step.toggle) {
+                Switch(checked = step.done, onCheckedChange = { step.onAction() })
+            } else if (step.done) {
                 Icon(
                     imageVector = Icons.Filled.CheckCircle,
                     contentDescription = stringResource(R.string.reliability_setup_step_done),

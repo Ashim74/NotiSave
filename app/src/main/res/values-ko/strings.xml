@@ -486,7 +486,7 @@
 
     <!-- Premium: deleted-message recovery -->
     <string name="deleted_title">삭제된 메시지</string>
-    <string name="deleted_intro">알림이 표시된 상태에서 누군가 WhatsApp 메시지를 삭제하면 Notification History가 원본을 여기에 보관해요.</string>
+    <string name="deleted_intro">상대가 삭제한 메시지가 여기에 표시됩니다.</string>
     <string name="deleted_empty_title">아직 삭제된 메시지가 없어요</string>
     <string name="deleted_locked_text">이 삭제된 메시지를 읽으려면 프리미엄을 잠금 해제하세요</string>
     <plurals name="deleted_unlock_button">
@@ -634,4 +634,14 @@
     <string name="billing_error_verification_failed">구매 확인에 실패했어요.</string>
     <string name="billing_error_pending">구매 대기 중이에요. 완료되면 프리미엄이 적용돼요.</string>
     <string name="billing_error_acknowledge">구매를 승인하지 못했어요. 고객 지원에 문의해 주세요.</string>
+    <string name="deleted_possibly_at">%1$s에 삭제되었을 수 있음</string>
+    <string name="deleted_wrong_hint">잘못됐나요? 길게 눌러 제거하세요.</string>
+    <string name="deleted_not_deleted_title">삭제되지 않았나요?</string>
+    <string name="deleted_not_deleted_text">이 목록에서 제거할까요?</string>
+    <string name="deleted_not_deleted_confirm">제거</string>
+    <string name="alert_possibly_deleted_title">%1$s님이 메시지를 삭제했을 수 있습니다</string>
+    <string name="deleted_clear_all_title">모두 삭제할까요?</string>
+    <string name="deleted_clear_all_text">휴지통으로 이동합니다.</string>
+    <string name="settings_setup_title">권한</string>
+    <string name="settings_setup_desc">한곳에서 모두 설정</string>
 </resources>

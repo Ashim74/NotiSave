@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.presentation.navigation
 
+import com.droidnova.notificationhistory.BuildConfig
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContentTransitionScope
@@ -90,6 +91,7 @@ import com.droidnova.notificationhistory.presentation.screens.alerts.KeywordAler
 import com.droidnova.notificationhistory.presentation.screens.deleted.DeletedMessagesScreen
 import com.droidnova.notificationhistory.presentation.screens.media.SavedMediaScreen
 import com.droidnova.notificationhistory.presentation.screens.hidden.HiddenAppsScreen
+import com.droidnova.notificationhistory.presentation.screens.debug.DeletionLogScreen
 import com.droidnova.notificationhistory.presentation.screens.app_history.AppHistoryScreen
 import com.droidnova.notificationhistory.presentation.screens.app_settings.AppSettingsScreen
 import com.droidnova.notificationhistory.presentation.screens.conversations.ConversationDetailScreen
@@ -291,6 +293,9 @@ private fun MainShell(mainViewModel: MainViewModel, launchAction: LaunchAction) 
                 }
                 composable(Screens.HiddenApps.route) {
                     HiddenAppsScreen(navController, mainViewModel)
+                }
+                if (BuildConfig.DEBUG) {
+                    composable(Screens.DeletionLog.route) { DeletionLogScreen(navController) }
                 }
                 composable(
                     route = Screens.AppsNotificationListScreen.route,

@@ -500,7 +500,7 @@ Find “Notification History” → Turn ON access.
 
     <!-- Premium: deleted-message recovery -->
     <string name="deleted_title">Deleted messages</string>
-    <string name="deleted_intro">When someone deletes a WhatsApp message while its notification is still showing, Notification History keeps the original here.</string>
+    <string name="deleted_intro">Messages people delete show up here.</string>
     <string name="deleted_empty_title">No deleted messages yet</string>
     <string name="deleted_locked_text">Unlock Premium to read this deleted message</string>
     <plurals name="deleted_unlock_button">
@@ -660,4 +660,14 @@ Find “Notification History” → Turn ON access.
     <string name="billing_error_verification_failed">Purchase verification failed.</string>
     <string name="billing_error_pending">Purchase pending. You\'ll get premium once it\'s completed.</string>
     <string name="billing_error_acknowledge">Failed to acknowledge purchase. Please contact support.</string>
+    <string name="deleted_possibly_at">Possibly deleted %1$s</string>
+    <string name="deleted_wrong_hint">Wrong one? Long-press to remove.</string>
+    <string name="deleted_not_deleted_title">Not deleted?</string>
+    <string name="deleted_not_deleted_text">Remove it from this list?</string>
+    <string name="deleted_not_deleted_confirm">Remove</string>
+    <string name="alert_possibly_deleted_title">%1$s may have deleted a message</string>
+    <string name="deleted_clear_all_title">Delete all?</string>
+    <string name="deleted_clear_all_text">They move to Trash.</string>
+    <string name="settings_setup_title">Permissions</string>
+    <string name="settings_setup_desc">Everything in one place</string>
 </resources>

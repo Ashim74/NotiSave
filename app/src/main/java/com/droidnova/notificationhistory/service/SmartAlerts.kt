@@ -23,10 +23,20 @@ object SmartAlerts {
     private const val BASE_ID = 5200
     private val nextId = AtomicInteger(0)
 
-    fun showDeletedMessage(context: Context, appName: String, sender: String, original: String) {
+    /** [possibly]: a best-guess deletion, worded as "may have deleted". */
+    fun showDeletedMessage(
+        context: Context,
+        appName: String,
+        sender: String,
+        original: String,
+        possibly: Boolean = false
+    ) {
         post(
             context,
-            title = context.getString(R.string.alert_deleted_title, sender.ifBlank { appName }),
+            title = context.getString(
+                if (possibly) R.string.alert_possibly_deleted_title else R.string.alert_deleted_title,
+                sender.ifBlank { appName }
+            ),
             text = original,
             subText = appName,
             open = LaunchAction.OPEN_DELETED

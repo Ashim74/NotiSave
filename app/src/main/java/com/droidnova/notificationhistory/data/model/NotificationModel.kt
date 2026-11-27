@@ -13,6 +13,8 @@ data class NotificationModel(
     val trashedAtEpoch: Long? = null,
     /** When the sender deleted it; null while the message stands. */
     val deletedAtEpoch: Long? = null,
+    /** The deletion is a best guess ("Possibly deleted"), not a sure one. */
+    val deletedGuess: Boolean = false,
     /** The chat this message belongs to; null for non-messaging notifications. */
     val conversationKey: String? = null,
     val isArchived: Boolean = false,

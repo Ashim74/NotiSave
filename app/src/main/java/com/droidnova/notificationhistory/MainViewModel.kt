@@ -33,6 +33,7 @@ import com.droidnova.notificationhistory.presentation.screens.conversations.Conv
 import com.droidnova.notificationhistory.presentation.screens.home.HomeUiEvent
 import com.droidnova.notificationhistory.presentation.screens.select_app.AppInfo
 import com.droidnova.notificationhistory.service.NotificationListener
+import com.droidnova.notificationhistory.service.DeletionLog
 import com.droidnova.notificationhistory.service.ReplyTarget
 import com.droidnova.notificationhistory.service.ReplyTargetStore
 import com.droidnova.notificationhistory.service.SavedMedia
@@ -215,6 +216,32 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     val appColorCards: StateFlow<Boolean> =
         userPrefs.appColorCards.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    /**
+     * The user says [id] was never deleted (a wrong guess, or a chat they just read): it leaves
+     * Deleted messages and stands again in its chat.
+     */
+    fun markNotDeleted(id: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val row = dao.findById(id) ?: return@launch
+            if (dao.clearDeleted(id) == 0) return@launch
+            Analytics.log(
+                Analytics.DELETED_MARKED_WRONG,
+                android.os.Bundle().apply { putString(Analytics.PARAM_GUESS, row.deletedGuess.toString()) }
+            )
+            DeletionLog.log(getApplication()) {
+                "User: not deleted → ${DeletionLog.quote(row.message)} " +
+                    "(was ${if (row.deletedGuess) "possibly deleted" else "deleted"})"
+            }
+        }
+    }
+
+    val debugPremium: StateFlow<Boolean> =
+        userPrefs.debugPremium.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setDebugPremium(enabled: Boolean) {
+        viewModelScope.launch { userPrefs.setDebugPremium(enabled) }
+    }
 
     fun setAppColorCards(enabled: Boolean) {
         viewModelScope.launch { userPrefs.setAppColorCards(enabled) }
