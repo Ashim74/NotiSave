@@ -57,6 +57,7 @@ import com.droidnova.notificationhistory.presentation.components.HeaderButton
 import androidx.compose.ui.res.pluralStringResource
 import com.droidnova.notificationhistory.presentation.components.GroupRowGap
 import com.droidnova.notificationhistory.presentation.components.HistoryAppIcon
+import com.droidnova.notificationhistory.presentation.components.appCardBackground
 import com.droidnova.notificationhistory.presentation.components.ListRow
 import com.droidnova.notificationhistory.presentation.components.NotificationDetailsDialog
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
@@ -178,8 +179,12 @@ fun KeywordMatchesScreen(navController: NavController, mainViewModel: MainViewMo
                         .clip(shape),
                     onTrash = { askTrash = n }
                 ) {
+                    // Same look as History: the app's own color, not the theme's.
                     ListRow(
+                        modifier = Modifier.appCardBackground(n.packageName, shape),
                         shape = shape,
+                        containerColor = Color.Transparent,
+                        valueColor = MaterialTheme.colorScheme.onSurface,
                         title = n.title.ifBlank { n.appName },
                         // Short time first (today: "8:16 PM", older: "27/11"), then the message.
                         value = listOf(shortWhen(n.receivedAtEpoch), n.text).filter { it.isNotBlank() }

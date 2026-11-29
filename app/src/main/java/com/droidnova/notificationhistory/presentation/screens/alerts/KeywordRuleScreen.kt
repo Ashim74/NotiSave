@@ -70,6 +70,7 @@ import com.droidnova.notificationhistory.core.apps.AppInfoCache
 import com.droidnova.notificationhistory.data.model.NotificationModel
 import com.droidnova.notificationhistory.presentation.components.GroupRowGap
 import com.droidnova.notificationhistory.presentation.components.HistoryAppIcon
+import com.droidnova.notificationhistory.presentation.components.appCardBackground
 import com.droidnova.notificationhistory.presentation.components.ListRow
 import com.droidnova.notificationhistory.presentation.components.NotificationDetailsDialog
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
@@ -154,9 +155,15 @@ fun KeywordRuleScreen(entry: String, navController: NavController, mainViewModel
             }
             val preview = messages.take(PREVIEW_COUNT)
             itemsIndexed(preview, key = { _, n -> "message:${n.id}" }) { index, n ->
+                val shape = groupedShape(index, preview.size)
+                // Same look as History: the app's own color, not the theme's.
                 ListRow(
-                    modifier = Modifier.padding(vertical = GroupRowGap / 2),
-                    shape = groupedShape(index, preview.size),
+                    modifier = Modifier
+                        .padding(vertical = GroupRowGap / 2)
+                        .appCardBackground(n.packageName, shape),
+                    shape = shape,
+                    containerColor = Color.Transparent,
+                    valueColor = MaterialTheme.colorScheme.onSurface,
                     title = n.title.ifBlank { n.appName },
                     value = listOf(shortWhen(n.receivedAtEpoch), n.text).filter { it.isNotBlank() }
                         .joinToString(stringResource(R.string.separator_dot)),

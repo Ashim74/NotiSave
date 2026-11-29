@@ -224,6 +224,14 @@ fun rememberAppIcon(packageName: String): ImageBitmap? {
 private fun neutralCardColor(): Color =
     if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF1F2124) else Color(0xFFF4F5F7)
 
+/**
+ * The History card look for other rows: the neutral base plus [packageName]'s color wash,
+ * clipped to [shape]. Give the row a transparent container so this shows through.
+ */
+@Composable
+fun Modifier.appCardBackground(packageName: String, shape: Shape): Modifier =
+    clip(shape).background(neutralCardColor()).appColorWash(packageName, enabled = true)
+
 /** The app's icon colors, once extracted off the main thread; null for grey icons. */
 @Composable
 fun rememberAppAccent(packageName: String): AppAccent? {
