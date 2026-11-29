@@ -17,13 +17,13 @@ import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Premium alerts the listener raises about saved notifications: a recovered deleted message, or
- * a keyword match. Both share one channel the user can tune in system settings; keywords marked
- * important get a second, louder one.
+ * a keyword match. Both share one channel the user can tune in system settings.
  */
 object SmartAlerts {
 
     private const val CHANNEL_ID = "smart_alerts"
-    private const val IMPORTANT_CHANNEL_ID = "keyword_important"
+    /** The old "important keyword" channel; removed, deleted from phones that made it. */
+    private const val OLD_IMPORTANT_CHANNEL_ID = "keyword_important"
     private const val BASE_ID = 5200
     private const val MAX_VISIBLE = 20
     /** More matches from one chat within this time update its alert instead of adding one. */
@@ -65,7 +65,7 @@ object SmartAlerts {
      * copy (just the code when the message carries one, like an OTP), open the source app through
      * its own notification's tap action ([sourceIntent]) so a chat opens at the chat, and mute the
      * keyword for an hour. More matches from the same chat ([chatKey]) soon after update this
-     * alert quietly instead of buzzing again. [quiet]: quiet hours, so no sound unless important.
+     * alert quietly instead of buzzing again. [quiet]: quiet hours, so no sound.
      */
     fun showKeyword(
         context: Context,
@@ -99,12 +99,7 @@ object SmartAlerts {
             alert
         }
         val id = chat.id
-        val important = match.rule.important
-        val builder = baseBuilder(
-            context, manager,
-            if (important) IMPORTANT_CHANNEL_ID else CHANNEL_ID,
-            id, LaunchAction.OPEN_HISTORY, notificationId
-        )
+        val builder = baseBuilder(context, manager, CHANNEL_ID, id, LaunchAction.OPEN_HISTORY, notificationId)
             .setSubText(appName)
             .setContentText(message)
             // An update of the same chat's alert stays silent; only the first one sounds.
@@ -124,7 +119,7 @@ object SmartAlerts {
                     }
                 )
         }
-        if (quiet && !important) builder.setSilent(true)
+        if (quiet) builder.setSilent(true)
 
         val code = findCode(message)
         val copy = Intent(context, AlertActionReceiver::class.java).apply {
@@ -213,29 +208,7 @@ object SmartAlerts {
                 ).apply { description = context.getString(R.string.smart_alert_channel_description) }
             )
         }
-        if (manager.getNotificationChannel(IMPORTANT_CHANNEL_ID) == null) {
-            manager.createNotificationChannel(
-                NotificationChannel(
-                    IMPORTANT_CHANNEL_ID,
-                    context.getString(R.string.keyword_important_channel_name),
-                    NotificationManager.IMPORTANCE_HIGH
-                ).apply {
-                    description = context.getString(R.string.keyword_important_channel_description)
-                    // Played as an alarm, which most phones still sound with the ringer on silent.
-                    setSound(
-                        RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
-                        AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ALARM)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                            .build()
-                    )
-                    enableVibration(true)
-                    vibrationPattern = longArrayOf(0, 400, 200, 400)
-                    // Only takes effect once the user lets it through Do Not Disturb.
-                    setBypassDnd(true)
-                }
-            )
-        }
+        manager.deleteNotificationChannel(OLD_IMPORTANT_CHANNEL_ID)
     }
 }
 

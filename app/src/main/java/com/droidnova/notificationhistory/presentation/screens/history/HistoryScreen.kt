@@ -148,6 +148,7 @@ import com.droidnova.notificationhistory.presentation.ui.theme.ScreenListContent
 import com.droidnova.notificationhistory.presentation.ui.theme.listItemPadding
 import com.droidnova.notificationhistory.utils.Analytics
 import com.droidnova.notificationhistory.utils.about_utils.IntentUtil
+import com.droidnova.notificationhistory.utils.MessageCard
 import com.droidnova.notificationhistory.utils.toReadableShareText
 import java.time.LocalDate
 import java.time.LocalTime
@@ -497,6 +498,10 @@ fun HistoryScreen(
                     context.getString(R.string.share_notification_chooser),
                     notification.toReadableShareText(context)
                 )
+                selectedNotification = null
+            },
+            onShareImage = {
+                MessageCard.share(context, notification)
                 selectedNotification = null
             },
             onDelete = {

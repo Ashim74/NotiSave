@@ -6,7 +6,6 @@ import com.droidnova.notificationhistory.service.RULE_SEPARATOR
 import com.droidnova.notificationhistory.service.buildKeywordRules
 import com.droidnova.notificationhistory.service.replaceRuleValues
 import com.droidnova.notificationhistory.data.model.TimeOfDayRange
-import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.KEYWORD_IMPORTANT
 import kotlinx.coroutines.flow.first
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -216,7 +215,6 @@ class UserPreferences(private val context: Context) {
     suspend fun removeKeywordAlert(word: String) {
         context.dataStore.edit { prefs ->
             prefs.editSet(KEYWORD_ALERTS) { it - word }
-            prefs.editSet(KEYWORD_IMPORTANT) { it - word }
             listOf(DataStoreKeys.KEYWORD_RULE_APPS, DataStoreKeys.KEYWORD_RULE_SENDERS, DataStoreKeys.KEYWORD_RULE_PAUSED)
                 .forEach { key -> prefs.editSet(key) { replaceRuleValues(it, word, emptySet()) } }
         }
@@ -228,7 +226,6 @@ class UserPreferences(private val context: Context) {
             entries = prefs[KEYWORD_ALERTS].orEmpty(),
             apps = prefs[DataStoreKeys.KEYWORD_RULE_APPS].orEmpty(),
             senders = prefs[DataStoreKeys.KEYWORD_RULE_SENDERS].orEmpty(),
-            important = prefs[KEYWORD_IMPORTANT].orEmpty(),
             paused = prefs[DataStoreKeys.KEYWORD_RULE_PAUSED].orEmpty()
         )
     }.distinctUntilChanged()
@@ -239,16 +236,13 @@ class UserPreferences(private val context: Context) {
     suspend fun setKeywordSenders(entry: String, senders: Set<String>) =
         editStringSet(DataStoreKeys.KEYWORD_RULE_SENDERS) { replaceRuleValues(it, entry, senders) }
 
-    suspend fun setKeywordImportant(entry: String, important: Boolean) =
-        editStringSet(KEYWORD_IMPORTANT) { if (important) it + entry else it - entry }
-
     /** [until] 0 turns the keyword back on; [KeywordRule.PAUSED] pauses it until turned on. */
     suspend fun setKeywordPausedUntil(entry: String, until: Long) =
         editStringSet(DataStoreKeys.KEYWORD_RULE_PAUSED) {
             replaceRuleValues(it, entry, if (until > 0L) setOf(until.toString()) else emptySet())
         }
 
-    /** Quiet hours for keyword alerts (important ones still sound); null = off. */
+    /** Quiet hours for keyword alerts (they arrive without sound); null = off. */
     val keywordQuietHours: Flow<TimeOfDayRange?> = context.dataStore.data.map { prefs ->
         val start = prefs[DataStoreKeys.KEYWORD_QUIET_START]
         val end = prefs[DataStoreKeys.KEYWORD_QUIET_END]
@@ -274,7 +268,6 @@ class UserPreferences(private val context: Context) {
         return buildSet {
             prefs[DataStoreKeys.KEYWORD_RULE_APPS].orEmpty().forEach { add("apps$RULE_SEPARATOR$it") }
             prefs[DataStoreKeys.KEYWORD_RULE_SENDERS].orEmpty().forEach { add("senders$RULE_SEPARATOR$it") }
-            prefs[KEYWORD_IMPORTANT].orEmpty().forEach { add("important$RULE_SEPARATOR$it") }
         }
     }
 
@@ -288,7 +281,6 @@ class UserPreferences(private val context: Context) {
                 when (type) {
                     "apps" -> prefs.editSet(DataStoreKeys.KEYWORD_RULE_APPS) { it + rest }
                     "senders" -> prefs.editSet(DataStoreKeys.KEYWORD_RULE_SENDERS) { it + rest }
-                    "important" -> prefs.editSet(KEYWORD_IMPORTANT) { it + rest }
                 }
             }
         }

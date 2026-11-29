@@ -434,7 +434,8 @@ interface NotificationDao {
                COALESCE(MAX(id), 0) AS maxId,
                COALESCE(SUM(id), 0) AS idSum,
                COUNT(mediaPath) AS mediaCount,
-               COALESCE(MAX(editedAt), 0) AS lastEditedAt
+               COALESCE(MAX(editedAt), 0) AS lastEditedAt,
+               COUNT(deletedAt) AS deletedCount
         FROM apps
         WHERE conversationKey IS NOT NULL AND isTrashed = 0
         """
@@ -447,7 +448,8 @@ interface NotificationDao {
                COALESCE(MAX(id), 0) AS maxId,
                COALESCE(SUM(id), 0) AS idSum,
                COUNT(mediaPath) AS mediaCount,
-               COALESCE(MAX(editedAt), 0) AS lastEditedAt
+               COALESCE(MAX(editedAt), 0) AS lastEditedAt,
+               COUNT(deletedAt) AS deletedCount
         FROM apps
         WHERE conversationKey = :conversationKey AND isTrashed = 0
         """

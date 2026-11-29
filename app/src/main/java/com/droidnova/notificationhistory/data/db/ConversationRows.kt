@@ -25,7 +25,11 @@ data class ConversationChangeSignature(
     val maxId: Long,
     val idSum: Long,
     /** Photos / voice notes attach to rows that already exist; this makes that a change too. */
-    val mediaCount: Int = 0
+    val mediaCount: Int = 0,
+    /** Edits change a row in place; this makes them a change too. */
+    val lastEditedAt: Long = 0,
+    /** Marking a message deleted (or not) changes a row in place too. */
+    val deletedCount: Int = 0
 )
 
 /** A saved chat message at one time of its thread, compared with a re-post to spot an edit. */

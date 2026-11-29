@@ -23,13 +23,11 @@ class KeywordRulesTest {
             entries = linkedSetOf("urgent", "OTP, code"),
             apps = setOf(encodeRuleValue("urgent", "com.whatsapp"), encodeRuleValue("urgent", "com.slack")),
             senders = setOf(encodeRuleValue("OTP, code", "Bank")),
-            important = setOf("urgent"),
             paused = setOf(encodeRuleValue("OTP, code", "5000"))
         )
         // Newest (last added) first.
         assertEquals(listOf("OTP, code", "urgent"), rules.map { it.entry })
         assertEquals(setOf("com.whatsapp", "com.slack"), rules[1].apps)
-        assertTrue(rules[1].important)
         assertEquals(setOf("Bank"), rules[0].senders)
         assertEquals(5000L, rules[0].pausedUntil)
     }
@@ -71,9 +69,8 @@ class KeywordRulesTest {
 
     @Test
     fun `the first matching rule wins`() {
-        val rules = listOf(KeywordRule("payment", important = true), KeywordRule("urgent"))
+        val rules = listOf(KeywordRule("payment"), KeywordRule("urgent"))
         val hit = match(rules, message = "urgent payment due")
         assertEquals("payment", hit?.rule?.entry)
-        assertTrue(hit!!.rule.important)
     }
 }

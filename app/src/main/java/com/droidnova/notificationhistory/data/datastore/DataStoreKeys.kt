@@ -38,8 +38,6 @@ object DataStoreKeys {
     val KEYWORD_RULE_APPS = stringSetPreferencesKey("keyword_rule_apps")
     val KEYWORD_RULE_SENDERS = stringSetPreferencesKey("keyword_rule_senders")
     val KEYWORD_RULE_PAUSED = stringSetPreferencesKey("keyword_rule_paused")
-    /** Keyword entries marked important (plain entries). */
-    val KEYWORD_IMPORTANT = stringSetPreferencesKey("keyword_important")
     /** Keyword quiet hours, minutes after midnight; absent = off. */
     val KEYWORD_QUIET_START = intPreferencesKey("keyword_quiet_start")
     val KEYWORD_QUIET_END = intPreferencesKey("keyword_quiet_end")

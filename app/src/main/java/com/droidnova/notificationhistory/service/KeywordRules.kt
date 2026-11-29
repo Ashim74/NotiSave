@@ -10,8 +10,6 @@ data class KeywordRule(
     val apps: Set<String> = emptySet(),
     /** Only messages from these senders / chats count; empty = anyone. */
     val senders: Set<String> = emptySet(),
-    /** Own loud channel, and still alerts during quiet hours. */
-    val important: Boolean = false,
     /** 0 = on; a time = muted until then; [PAUSED] = off until switched back on. */
     val pausedUntil: Long = 0L
 ) {
@@ -48,7 +46,6 @@ internal fun buildKeywordRules(
     entries: Set<String>,
     apps: Set<String>,
     senders: Set<String>,
-    important: Set<String>,
     paused: Set<String>
 ): List<KeywordRule> {
     val appsBy = decodeRuleValues(apps)
@@ -59,7 +56,6 @@ internal fun buildKeywordRules(
             entry = entry,
             apps = appsBy[entry].orEmpty(),
             senders = sendersBy[entry].orEmpty(),
-            important = entry in important,
             pausedUntil = pausedBy[entry]?.firstOrNull()?.toLongOrNull() ?: 0L
         )
     }

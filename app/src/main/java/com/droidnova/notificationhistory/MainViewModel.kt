@@ -233,9 +233,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { userPrefs.setKeywordSenders(entry, senders) }
     }
 
-    fun setKeywordImportant(entry: String, important: Boolean) {
-        viewModelScope.launch { userPrefs.setKeywordImportant(entry, important) }
-    }
 
     /** Pausing lasts until switched back on; switching on also ends a one-hour mute. */
     fun setKeywordPaused(entry: String, paused: Boolean) {
@@ -274,15 +271,57 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * How a keyword that isn't saved yet (or is being edited) would have done over the last
      * week: the messages it matches, newest first. Empty while nothing is loaded.
      */
-    fun testKeyword(rule: KeywordRule): List<NotificationEntity> {
+    fun testKeyword(rule: KeywordRule, days: Int = 7): List<NotificationEntity> {
         val rows = keywordScan.value ?: return emptyList()
         if (normalizeKeywordEntry(rule.entry).isEmpty()) return emptyList()
-        val since = System.currentTimeMillis() - 7 * DAY_MS
+        val since = System.currentTimeMillis() - days * DAY_MS
         val probe = rule.copy(entry = normalizeKeywordEntry(rule.entry), pausedUntil = 0L)
         return rows.filter { row ->
             row.receivedAt >= since && matchKeywordRule(
                 listOf(probe), row.packageName, row.title, row.message, row.conversationName, now = 0L
             ) != null
+        }
+    }
+
+    /**
+     * Every scanned message (30 days) that one keyword matches on its own, newest first. Unlike
+     * [keywordMatches], a message that another keyword also matches still counts here.
+     */
+    fun keywordMessages(rule: KeywordRule): List<NotificationModel> =
+        testKeyword(rule, days = KEYWORD_SCAN_DAYS).map { convertEntityToModel(getApplication(), it) }
+
+    /** Swiped away on the Matches screen: to Trash, then the matches are read again. */
+    fun trashKeywordMatch(notification: NotificationModel) {
+        removeNotificationFromUi(notification.id)
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { dao.moveNotificationToTrash(notification.id, System.currentTimeMillis()) }
+            refreshKeywordScan()
+        }
+    }
+
+    /** Delete all on the Matches screen: these messages to Trash, then the matches are read again. */
+    fun trashKeywordMatches(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        removeTrashedNotificationsFromActiveUi(ids)
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                val trashedAt = System.currentTimeMillis()
+                ids.chunked(TRASH_BATCH_SIZE).forEach { dao.moveNotificationsToTrash(it, trashedAt) }
+            }
+            refreshKeywordScan()
+        }
+    }
+
+    /** Undo of [trashKeywordMatch]. */
+    fun restoreKeywordMatch(notification: NotificationModel) {
+        _trash.update { current -> current.filterNot { it.id == notification.id } }
+        viewModelScope.launch {
+            val restored = withContext(Dispatchers.IO) { dao.restoreNotification(notification.id) > 0 }
+            if (restored) {
+                resetHistoryAndLoad()
+                refreshLoadedAppHistory(notification.packageName)
+            }
+            refreshKeywordScan()
         }
     }
 

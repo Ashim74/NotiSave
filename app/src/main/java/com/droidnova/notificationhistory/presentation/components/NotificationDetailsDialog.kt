@@ -8,9 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Sell
-import androidx.compose.material3.OutlinedTextField
-import android.widget.Toast
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.width
@@ -55,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.droidnova.notificationhistory.R
+import com.droidnova.notificationhistory.utils.MessageCard
 import com.droidnova.notificationhistory.data.model.NotificationModel
 import java.util.regex.Pattern
 
@@ -76,7 +75,6 @@ fun NotificationDetailsDialog(
 
     val isPremium = mainViewModel?.isPremium?.collectAsState()?.value ?: false
     var showPremium by remember { mutableStateOf(false) }
-    var showKeywordDialog by remember { mutableStateOf(false) }
 
     val urlPattern = remember {
         Pattern.compile(
@@ -196,69 +194,24 @@ fun NotificationDetailsDialog(
                         modifier = Modifier.padding(top = 10.dp)
                     )
                 }
+                // The message as a picture to share, with its "Deleted" mark ("proof").
+                TextButton(
+                    onClick = { MessageCard.share(context, notification) },
+                    modifier = Modifier.align(Alignment.End).padding(top = 4.dp)
+                ) {
+                    Icon(Icons.Outlined.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.message_card_share))
+                }
             }
         },
         confirmButton = {
             TextButton(onClick = close) { Text(stringResource(R.string.close)) }
-        },
-        dismissButton = if (mainViewModel == null) null else ({
-            // Turn this message into a keyword alert (free), starting from its sender.
-            TextButton(onClick = { showKeywordDialog = true }) {
-                Icon(Icons.Outlined.Sell, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.keyword_from_message))
-            }
-        })
+        }
     )
     if (mainViewModel != null) {
         PremiumUpsell(mainViewModel, visible = showPremium, onDismiss = { showPremium = false })
-        if (showKeywordDialog) {
-            KeywordFromMessageDialog(
-                initial = notification.title,
-                onAdd = { entry ->
-                    mainViewModel.addKeywordAlert(entry)
-                    showKeywordDialog = false
-                    Toast.makeText(context, R.string.keyword_added, Toast.LENGTH_SHORT).show()
-                },
-                onDismiss = { showKeywordDialog = false }
-            )
-        }
     }
-}
-
-/** Asks which words of a message should raise an alert; starts from its sender's name. */
-@Composable
-private fun KeywordFromMessageDialog(initial: String, onAdd: (String) -> Unit, onDismiss: () -> Unit) {
-    var input by remember { mutableStateOf(initial.trim()) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Outlined.Sell, contentDescription = null) },
-        title = { Text(stringResource(R.string.keyword_from_message_title)) },
-        text = {
-            Column {
-                OutlinedTextField(
-                    value = input,
-                    onValueChange = { input = it },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Text(
-                    stringResource(R.string.keyword_group_hint),
-                    modifier = Modifier.padding(top = 8.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onAdd(input) }, enabled = input.isNotBlank()) {
-                Text(stringResource(R.string.keyword_add))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-        }
-    )
 }
 
 /**

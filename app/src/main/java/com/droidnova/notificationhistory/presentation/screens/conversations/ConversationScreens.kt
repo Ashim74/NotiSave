@@ -77,6 +77,7 @@ import com.droidnova.notificationhistory.presentation.components.NotificationDet
 import com.droidnova.notificationhistory.presentation.ui.theme.ScreenListContentPadding
 import com.droidnova.notificationhistory.presentation.ui.theme.listItemPadding
 import com.droidnova.notificationhistory.utils.about_utils.IntentUtil
+import com.droidnova.notificationhistory.utils.MessageCard
 import com.droidnova.notificationhistory.utils.toReadableShareText
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -88,6 +89,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.foundation.border
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -510,6 +513,10 @@ fun ConversationDetailScreen(
                 )
                 selectedNotification = null
             },
+            onShareImage = {
+                MessageCard.share(context, notification)
+                selectedNotification = null
+            },
             onDelete = {
                 showDeleteConfirmDialog = notification
                 selectedNotification = null
@@ -578,6 +585,9 @@ private fun TimelineMessage(
         RoundedCornerShape(topStart = 6.dp, topEnd = 20.dp, bottomEnd = 20.dp, bottomStart = 20.dp)
     }
     val bubbleColor = if (isOutgoing) MaterialTheme.colorScheme.primaryContainer else tintedCardColor()
+    // A message the sender deleted keeps its place, outlined in red with a "Deleted" mark.
+    val deleted = notification.deletedAtEpoch != null
+    val errorColor = MaterialTheme.colorScheme.error
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -591,9 +601,29 @@ private fun TimelineMessage(
                 .pressScale(interaction, 0.97f)
                 .clip(bubbleShape)
                 .background(bubbleColor)
+                .then(if (deleted) Modifier.border(1.5.dp, errorColor.copy(alpha = 0.7f), bubbleShape) else Modifier)
                 .clickable(interactionSource = interaction, indication = ripple(), onClick = onClick)
                 .padding(horizontal = 12.dp, vertical = 7.dp)
         ) {
+            if (deleted) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Outlined.DeleteForever,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = errorColor
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = stringResource(
+                            if (notification.deletedGuess) R.string.chat_possibly_deleted else R.string.chat_deleted
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = errorColor
+                    )
+                }
+            }
             if (subtitle != null) {
                 Text(
                     text = subtitle,

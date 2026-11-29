@@ -8,6 +8,16 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import com.droidnova.notificationhistory.presentation.components.AppCardDefaults
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,7 +27,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.ManageSearch
 import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.PriorityHigh
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -156,39 +165,51 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         suggestions.forEach { suggestion ->
+                            // Tinted in the color the next keyword will get.
+                            val accent = keywordAccent(rules.size)
                             AssistChip(
                                 onClick = { mainViewModel.addKeywordAlert(suggestion) },
                                 label = { Text(suggestion) },
                                 leadingIcon = {
                                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                                }
+                                },
+                                shape = RoundedCornerShape(50),
+                                border = null,
+                                colors = AssistChipDefaults.assistChipColors(
+                                    containerColor = accent.copy(alpha = 0.14f),
+                                    labelColor = MaterialTheme.colorScheme.onSurface,
+                                    leadingIconContentColor = accent
+                                )
                             )
                         }
                     }
                 }
             }
+            // Matches and Quiet hours side by side, as two small tiles.
             item(key = "tools") {
-                Column(
+                Row(
                     Modifier
                         .padding(horizontal = Dimens.ScreenHorizontal)
-                        .padding(top = 4.dp)
-                        .appearIn(3)
+                        .padding(top = 6.dp)
+                        .height(IntrinsicSize.Min)
+                        .appearIn(3),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    ListRow(
-                        modifier = Modifier.padding(vertical = GroupRowGap / 2),
-                        shape = groupedShape(0, 2),
+                    ToolTile(
+                        icon = Icons.Outlined.ManageSearch,
+                        accent = AccentColors.Blue,
                         title = stringResource(R.string.keyword_matches_title),
-                        value = matches?.size?.let { pluralStringResource(R.plurals.keyword_matches_value, it, it) },
-                        leading = { IconBadge(Icons.Outlined.ManageSearch, accent = AccentColors.Blue, size = 34.dp) },
-                        onClick = { navController.navigate(Screens.KeywordMatches.route) }
+                        value = matches?.size?.let { pluralStringResource(R.plurals.keyword_matches_value, it, it) }.orEmpty(),
+                        onClick = { navController.navigate(Screens.KeywordMatches.route) },
+                        modifier = Modifier.weight(1f).fillMaxHeight()
                     )
-                    ListRow(
-                        modifier = Modifier.padding(vertical = GroupRowGap / 2),
-                        shape = groupedShape(1, 2),
+                    ToolTile(
+                        icon = Icons.Outlined.Bedtime,
+                        accent = AccentColors.Purple,
                         title = stringResource(R.string.keyword_quiet_hours),
                         value = quietHours?.let { formatRange(it) } ?: stringResource(R.string.keyword_quiet_hours_off),
-                        leading = { IconBadge(Icons.Outlined.Bedtime, accent = AccentColors.Purple, size = 34.dp) },
-                        onClick = { showQuietHours = true }
+                        onClick = { showQuietHours = true },
+                        modifier = Modifier.weight(1f).fillMaxHeight()
                     )
                 }
             }
@@ -199,7 +220,7 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
             } else {
                 item(key = "list-header") {
                     SectionHeader(
-                        stringResource(R.string.settings_keyword_alerts),
+                        stringResource(R.string.keyword_list_header),
                         Modifier.padding(horizontal = Dimens.ScreenHorizontal).padding(top = 14.dp, bottom = 6.dp)
                     )
                 }
@@ -253,23 +274,79 @@ private fun KeywordRow(
         add(pluralStringResource(R.plurals.keyword_week_count, weekCount, weekCount))
         if (rule.apps.isNotEmpty()) add(pluralStringResource(R.plurals.keyword_apps_count, rule.apps.size, rule.apps.size))
         if (rule.senders.isNotEmpty()) add(rule.senders.joinToString(", "))
-        if (rule.important) add(stringResource(R.string.keyword_important))
     }.joinToString(stringResource(R.string.separator_dot))
     ListRow(
         modifier = modifier,
         shape = groupedShape(index, count),
         title = rule.entry,
         value = summary,
+        // Each keyword keeps its own solid color; a paused one turns grey.
         leading = {
             IconBadge(
-                if (rule.important) Icons.Outlined.PriorityHigh else Icons.Outlined.Sell,
-                accent = if (on) AccentColors.Amber else MaterialTheme.colorScheme.outline,
-                size = 34.dp
+                Icons.Outlined.Sell,
+                containerColor = if (on) keywordAccent(count - 1 - index) else MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = if (on) Color.White else MaterialTheme.colorScheme.outline,
+                size = 36.dp
             )
         },
+        titleColor = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
         trailing = { Switch(checked = on, onCheckedChange = onToggle) },
         onClick = onOpen
     )
+}
+
+private val keywordPalette = listOf(
+    AccentColors.Amber, AccentColors.Blue, AccentColors.Purple, AccentColors.Green,
+    AccentColors.Rose, AccentColors.Teal, AccentColors.Orange
+)
+
+/**
+ * The color of the keyword added [position]th (0 = oldest). The list is newest first, so
+ * adding one never changes the others' colors, and neighbours never share one.
+ */
+internal fun keywordAccent(position: Int): Color = keywordPalette[Math.floorMod(position, keywordPalette.size)]
+
+/** [entry]'s color as the keyword list shows it ([rules] is newest first). */
+internal fun keywordAccentFor(rules: List<KeywordRule>, entry: String): Color {
+    val index = rules.indexOfFirst { it.entry == entry }
+    return keywordAccent(if (index < 0) 0 else rules.size - 1 - index)
+}
+
+/** A small card with a solid icon, a title and a one-line value. */
+@Composable
+private fun ToolTile(
+    icon: ImageVector,
+    accent: Color,
+    title: String,
+    value: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(22.dp),
+        color = AppCardDefaults.containerColor()
+    ) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconBadge(icon, containerColor = accent, contentColor = Color.White, size = 34.dp)
+            Column(Modifier.padding(start = 10.dp)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                value,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            }
+        }
+    }
 }
 
 /** Start and end of keyword quiet hours; Turn off clears them. */
@@ -307,7 +384,7 @@ private fun QuietHoursDialog(initial: TimeOfDayRange?, onSave: (TimeOfDayRange?)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Outlined.Bedtime, contentDescription = null) },
+        icon = { IconBadge(Icons.Outlined.Bedtime, containerColor = AccentColors.Purple, contentColor = Color.White, size = 48.dp) },
         title = { Text(stringResource(R.string.keyword_quiet_hours)) },
         text = {
             Column {
@@ -344,8 +421,14 @@ private fun TimeRow(label: String, minute: Int, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-        TextButton(onClick = onClick) {
-            Text(formatMinute(minute), style = MaterialTheme.typography.titleMedium)
+        // The time as a tappable purple pill, like the Quiet hours tile.
+        Surface(onClick = onClick, shape = RoundedCornerShape(50), color = AccentColors.Purple.copy(alpha = 0.16f)) {
+            Text(
+                formatMinute(minute),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.titleMedium,
+                color = AccentColors.Purple
+            )
         }
     }
 }

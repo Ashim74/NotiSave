@@ -81,6 +81,7 @@ import com.droidnova.notificationhistory.presentation.components.NotificationAct
 import com.droidnova.notificationhistory.presentation.components.NotificationDetailsDialog
 import com.droidnova.notificationhistory.presentation.components.NotificationHistoryCard
 import com.droidnova.notificationhistory.utils.about_utils.IntentUtil
+import com.droidnova.notificationhistory.utils.MessageCard
 import com.droidnova.notificationhistory.utils.toReadableShareText
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -371,6 +372,10 @@ fun AppHistoryScreen(
                     context.getString(R.string.share_notification_chooser),
                     notification.toReadableShareText(context)
                 )
+                selectedNotification = null
+            },
+            onShareImage = {
+                MessageCard.share(context, notification)
                 selectedNotification = null
             },
             onDelete = {

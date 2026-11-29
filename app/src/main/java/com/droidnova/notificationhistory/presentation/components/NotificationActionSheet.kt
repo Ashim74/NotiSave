@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Share
@@ -51,6 +52,8 @@ fun NotificationActionSheet(
     /** Pin / Unpin to the top of History; null hides the action. */
     onTogglePin: (() -> Unit)? = null,
     isPinned: Boolean = false,
+    /** Shares the message as a picture (MessageCard); null hides the action. */
+    onShareImage: (() -> Unit)? = null,
 ) {
     val tiles = buildList {
         if (onReply != null) {
@@ -83,6 +86,9 @@ fun NotificationActionSheet(
         add(SheetTile(Icons.AutoMirrored.Outlined.OpenInNew, stringResource(R.string.hist_action_open), onOpenApp, AccentColors.Teal))
         add(SheetTile(Icons.Outlined.ContentCopy, stringResource(R.string.content_description_copy), onCopy, AccentColors.Purple))
         add(SheetTile(Icons.Outlined.Share, stringResource(R.string.content_description_share), onShare, AccentColors.Green))
+        if (onShareImage != null) {
+            add(SheetTile(Icons.Outlined.Image, stringResource(R.string.hist_action_image), onShareImage, AccentColors.Rose))
+        }
         add(SheetTile(Icons.Outlined.DeleteOutline, stringResource(R.string.hist_action_trash), onDelete, null, destructive = true))
     }
     val perRow = if (tiles.size <= MAX_PER_ROW) tiles.size else (tiles.size + 1) / 2
