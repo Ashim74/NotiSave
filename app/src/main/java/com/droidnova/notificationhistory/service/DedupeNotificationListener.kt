@@ -648,10 +648,11 @@ class NotificationListener : NotificationListenerService() {
                 )
             }
         }
-        val rules = keywordRules
+        // Free: one keyword, no quiet hours and no Mute button (Premium).
+        val rules = activeKeywordRules(keywordRules, isPremium)
         if (rules.isNotEmpty()) {
             val now = System.currentTimeMillis()
-            val quiet = keywordQuietHours?.let { range ->
+            val quiet = keywordQuietHours?.takeIf { isPremium }?.let { range ->
                 val time = java.time.LocalTime.now()
                 (time.hour * 60 + time.minute) in range
             } ?: false
@@ -669,7 +670,8 @@ class NotificationListener : NotificationListenerService() {
                     packageName = saved.packageName,
                     chatKey = saved.conversationKey ?: saved.notificationKey ?: saved.title,
                     sourceIntent = sourceIntent,
-                    quiet = quiet
+                    quiet = quiet,
+                    canMute = isPremium
                 )
             }
         }

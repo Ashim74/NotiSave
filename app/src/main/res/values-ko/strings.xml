@@ -535,7 +535,7 @@
     <string name="set_retention_year_short">1년</string>
 
     <!-- Premium: keyword alerts -->
-    <string name="keyword_intro">저장된 알림에 OTP, 이름, “긴급” 같은 단어가 포함되면 알려 드려요.</string>
+    <string name="keyword_intro">메시지에 내 단어가 있으면 알려 드려요.</string>
     <string name="keyword_add_hint">키워드 추가</string>
     <string name="keyword_empty">아직 키워드가 없어요</string>
     <string name="alert_action_copy">복사</string>
@@ -713,4 +713,8 @@
     <string name="keyword_matches_hint_both">메시지를 밀어서 삭제하세요. 키워드를 길게 누르면 키워드가 삭제됩니다.</string>
     <string name="keyword_delete_all_title">모든 메시지를 삭제할까요?</string>
     <string name="keyword_delete_all">모두 삭제</string>
+    <string name="premium_sheet_benefit_keywords">무제한 키워드 알림, 앱 필터, 조용한 시간</string>
+    <string name="keyword_free_limit">무료: 키워드 1개. 더 쓰려면 Premium.</string>
+    <string name="keyword_premium_needed">Premium: 알림 일시중지</string>
+    <string name="keyword_tap_hint">키워드를 탭해 메시지를 보세요</string>
 </resources>

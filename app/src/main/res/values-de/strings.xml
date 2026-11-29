@@ -547,7 +547,7 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="set_retention_year_short">1 Jahr</string>
 
     <!-- Premium: keyword alerts -->
-    <string name="keyword_intro">Erhalte einen Hinweis, wenn eine gespeicherte Benachrichtigung eines dieser Wörter enthält: einen OTP-Code, einen Namen, „dringend“.</string>
+    <string name="keyword_intro">Hinweis, sobald eine Nachricht dein Wort enthält.</string>
     <string name="keyword_add_hint">Stichwort hinzufügen</string>
     <string name="keyword_empty">Noch keine Stichwörter</string>
     <string name="alert_action_copy">Kopieren</string>
@@ -735,4 +735,8 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="keyword_matches_hint_both">Wische eine Nachricht, um sie zu löschen. Halte ein Stichwort gedrückt, um es zu löschen.</string>
     <string name="keyword_delete_all_title">Alle Nachrichten löschen?</string>
     <string name="keyword_delete_all">Alle löschen</string>
+    <string name="premium_sheet_benefit_keywords">Unbegrenzte Stichwort-Hinweise, App-Filter und Ruhezeiten</string>
+    <string name="keyword_free_limit">Gratis: 1 Stichwort. Mehr mit Premium.</string>
+    <string name="keyword_premium_needed">Premium: Hinweise pausiert</string>
+    <string name="keyword_tap_hint">Tippe auf ein Stichwort, um seine Nachrichten zu sehen</string>
 </resources>

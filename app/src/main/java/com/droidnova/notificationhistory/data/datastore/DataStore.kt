@@ -156,6 +156,14 @@ class UserPreferences(private val context: Context) {
         prefs[DataStoreKeys.REPLY_NOTICE_SHOWN] ?: false
     }
 
+    val keywordTapHintDone: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[DataStoreKeys.KEYWORD_TAP_HINT_DONE] ?: false
+    }
+
+    suspend fun markKeywordTapHintDone() {
+        context.dataStore.edit { it[DataStoreKeys.KEYWORD_TAP_HINT_DONE] = true }
+    }
+
     suspend fun markReplyNoticeShown() {
         context.dataStore.edit { it[DataStoreKeys.REPLY_NOTICE_SHOWN] = true }
     }

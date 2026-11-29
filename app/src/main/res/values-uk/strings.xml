@@ -567,7 +567,7 @@
     <string name="set_retention_year_short">1 рік</string>
 
     <!-- Premium: keyword alerts -->
-    <string name="keyword_intro">Отримуйте сповіщення, коли збережене сповіщення містить одне з цих слів: одноразовий код, ім\'я, «терміново».</string>
+    <string name="keyword_intro">Сповіщення, коли в повідомленні є ваше слово.</string>
     <string name="keyword_add_hint">Додати ключове слово</string>
     <string name="keyword_empty">Ключових слів поки немає</string>
     <string name="alert_action_copy">Копіювати</string>
@@ -772,4 +772,8 @@
     <string name="keyword_matches_hint_both">Змахніть повідомлення, щоб видалити його. Утримуйте ключове слово, щоб видалити його.</string>
     <string name="keyword_delete_all_title">Видалити всі повідомлення?</string>
     <string name="keyword_delete_all">Видалити всі</string>
+    <string name="premium_sheet_benefit_keywords">Необмежені сповіщення за словами, фільтр застосунків і тихі години</string>
+    <string name="keyword_free_limit">Безкоштовно: 1 ключове слово. Більше — у Premium.</string>
+    <string name="keyword_premium_needed">Premium: сповіщення призупинено</string>
+    <string name="keyword_tap_hint">Торкніться слова, щоб побачити його повідомлення</string>
 </resources>

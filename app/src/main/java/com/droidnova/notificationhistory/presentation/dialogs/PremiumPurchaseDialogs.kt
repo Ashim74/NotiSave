@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.Lock
@@ -273,6 +274,7 @@ private fun premiumBenefits(): List<Benefit> = listOf(
     Benefit(Icons.Outlined.PermMedia, R.string.premium_sheet_benefit_media, AccentColors.Blue),
     Benefit(Icons.Outlined.AllInclusive, R.string.premium_sheet_benefit_forever, AccentColors.Teal),
     Benefit(Icons.Outlined.CloudUpload, R.string.premium_sheet_benefit_backup, AccentColors.Blue),
+    Benefit(Icons.Outlined.Sell, R.string.premium_sheet_benefit_keywords, AccentColors.Amber),
     Benefit(Icons.Outlined.VisibilityOff, R.string.premium_sheet_benefit_hidden, AccentColors.Rose),
     Benefit(Icons.Outlined.Insights, R.string.premium_sheet_benefit_insights, AccentColors.Orange),
     Benefit(Icons.Outlined.Fingerprint, R.string.premium_sheet_benefit_fingerprint, AccentColors.Green),

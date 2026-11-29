@@ -27,6 +27,8 @@ object DataStoreKeys {
     /** The "Keep capture running" setup opened on its own once; later it's reached from Home. */
     val RELIABILITY_SETUP_SHOWN = booleanPreferencesKey("reliability_setup_shown")
     val REPLY_NOTICE_SHOWN = booleanPreferencesKey("reply_notice_shown")
+    /** The pointing-finger hint on Your keywords was followed (a keyword was opened). */
+    val KEYWORD_TAP_HINT_DONE = booleanPreferencesKey("keyword_tap_hint_done")
     const val FILTERS_PREFIX = "filters_"
     /** Per-app "never save if it contains" words (Premium). */
     const val BLOCK_PREFIX = "block_"

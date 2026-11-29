@@ -77,7 +77,9 @@ object SmartAlerts {
         packageName: String,
         chatKey: String,
         sourceIntent: PendingIntent?,
-        quiet: Boolean
+        quiet: Boolean,
+        /** Shows "Mute 1 hour" (Premium). */
+        canMute: Boolean = true
     ) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         val now = System.currentTimeMillis()
@@ -139,20 +141,22 @@ object SmartAlerts {
         if (openSource != null) {
             builder.addAction(0, context.getString(R.string.alert_action_open_app, appName), openSource)
         }
-        val snooze = Intent(context, AlertActionReceiver::class.java).apply {
-            action = AlertActionReceiver.ACTION_SNOOZE
-            putExtra(AlertActionReceiver.EXTRA_ENTRY, match.rule.entry)
-            putExtra(AlertActionReceiver.EXTRA_ALERT_ID, id)
-        }
-        builder.addAction(
-            0,
-            context.getString(R.string.alert_action_snooze),
-            // Its own request code: the copy broadcast already uses [id].
-            PendingIntent.getBroadcast(
-                context, id + MAX_VISIBLE, snooze,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        if (canMute) {
+            val snooze = Intent(context, AlertActionReceiver::class.java).apply {
+                action = AlertActionReceiver.ACTION_SNOOZE
+                putExtra(AlertActionReceiver.EXTRA_ENTRY, match.rule.entry)
+                putExtra(AlertActionReceiver.EXTRA_ALERT_ID, id)
+            }
+            builder.addAction(
+                0,
+                context.getString(R.string.alert_action_snooze),
+                // Its own request code: the copy broadcast already uses [id].
+                PendingIntent.getBroadcast(
+                    context, id + MAX_VISIBLE, snooze,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
             )
-        )
+        }
         notify(manager, id, builder)
     }
 

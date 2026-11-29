@@ -18,6 +18,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import com.droidnova.notificationhistory.presentation.components.AppCardDefaults
+import com.droidnova.notificationhistory.presentation.components.CrownBadge
+import com.droidnova.notificationhistory.presentation.dialogs.PremiumUpsell
+import com.droidnova.notificationhistory.service.FREE_KEYWORD_LIMIT
+import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.outlined.TouchApp
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -90,6 +105,12 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
     val quietHours by mainViewModel.keywordQuietHours.collectAsState()
     var typed by remember { mutableStateOf("") }
     var showQuietHours by remember { mutableStateOf(false) }
+    // Free: FREE_KEYWORD_LIMIT keywords; more, Matches and Quiet hours open the Premium sheet.
+    val isPremium by mainViewModel.isPremium.collectAsState()
+    val tapHintDone by mainViewModel.keywordTapHintDone.collectAsState()
+    var showPremium by remember { mutableStateOf(false) }
+    val canAdd = isPremium || rules.size < FREE_KEYWORD_LIMIT
+    val addKeyword = { word: String -> if (canAdd) mainViewModel.addKeywordAlert(word) else showPremium = true }
     LaunchedEffect(Unit) { mainViewModel.refreshKeywordScan() }
 
     // Ready-made keywords, one tap to add; each disappears once added.
@@ -138,7 +159,7 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
                 AddWordField(
                     placeholder = stringResource(R.string.keyword_add_hint),
                     leadingIcon = Icons.Outlined.Sell,
-                    onAdd = mainViewModel::addKeywordAlert,
+                    onAdd = { addKeyword(it) },
                     onInputChange = { typed = it },
                     modifier = Modifier
                         .padding(horizontal = Dimens.ScreenHorizontal)
@@ -146,10 +167,10 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
                         .appearIn(1)
                 )
                 Text(
-                    if (typedCount != null) {
-                        pluralStringResource(R.plurals.keyword_test_count, typedCount, typedCount)
-                    } else {
-                        stringResource(R.string.keyword_group_hint)
+                    when {
+                        typedCount != null -> pluralStringResource(R.plurals.keyword_test_count, typedCount, typedCount)
+                        !canAdd -> stringResource(R.string.keyword_free_limit)
+                        else -> stringResource(R.string.keyword_group_hint)
                     },
                     modifier = Modifier.padding(horizontal = Dimens.ScreenHorizontal + 12.dp, vertical = 6.dp),
                     style = MaterialTheme.typography.bodySmall,
@@ -170,7 +191,7 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
                             // Tinted in the color the next keyword will get.
                             val accent = keywordAccent(rules.size)
                             AssistChip(
-                                onClick = { mainViewModel.addKeywordAlert(suggestion) },
+                                onClick = { addKeyword(suggestion) },
                                 label = { Text(suggestion) },
                                 leadingIcon = {
                                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -202,7 +223,10 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
                         accent = AccentColors.Blue,
                         title = stringResource(R.string.keyword_matches_title),
                         value = matches?.size?.let { pluralStringResource(R.plurals.keyword_matches_value, it, it) }.orEmpty(),
-                        onClick = { navController.navigate(Screens.KeywordMatches.route) },
+                        onClick = {
+                            if (isPremium) navController.navigate(Screens.KeywordMatches.route) else showPremium = true
+                        },
+                        locked = !isPremium,
                         modifier = Modifier.weight(1f).fillMaxHeight()
                     )
                     ToolTile(
@@ -210,7 +234,8 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
                         accent = AccentColors.Purple,
                         title = stringResource(R.string.keyword_quiet_hours),
                         value = quietHours?.let { formatRange(it) } ?: stringResource(R.string.keyword_quiet_hours_off),
-                        onClick = { showQuietHours = true },
+                        onClick = { if (isPremium) showQuietHours = true else showPremium = true },
+                        locked = !isPremium,
                         modifier = Modifier.weight(1f).fillMaxHeight()
                     )
                 }
@@ -226,14 +251,28 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
                         Modifier.padding(horizontal = Dimens.ScreenHorizontal).padding(top = 14.dp, bottom = 6.dp)
                     )
                 }
+                // Until a keyword is opened once: a bouncing finger saying the rows can be tapped.
+                if (!tapHintDone) {
+                    item(key = "tap-hint") { KeywordTapHint(Modifier.padding(horizontal = Dimens.ScreenHorizontal)) }
+                }
                 itemsIndexed(rules, key = { _, rule -> rule.entry }) { index, rule ->
+                    // Free: only the oldest keyword alerts; newer ones wait for Premium.
+                    val locked = !isPremium && index < rules.size - FREE_KEYWORD_LIMIT
                     KeywordRow(
                         rule = rule,
                         weekCount = weekCounts[rule.entry] ?: 0,
                         index = index,
                         count = rules.size,
+                        locked = locked,
                         onToggle = { on -> mainViewModel.setKeywordPaused(rule.entry, paused = !on) },
-                        onOpen = { navController.navigate(Screens.KeywordRule.createRoute(rule.entry)) },
+                        onOpen = {
+                            if (locked) {
+                                showPremium = true
+                            } else {
+                                if (!tapHintDone) mainViewModel.markKeywordTapHintDone()
+                                navController.navigate(Screens.KeywordRule.createRoute(rule.entry))
+                            }
+                        },
                         modifier = Modifier
                             .animateItem()
                             .padding(horizontal = Dimens.ScreenHorizontal, vertical = GroupRowGap / 2)
@@ -242,6 +281,8 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
             }
         }
     }
+
+    PremiumUpsell(mainViewModel, visible = showPremium, onDismiss = { showPremium = false })
 
     if (showQuietHours) {
         QuietHoursDialog(
@@ -255,6 +296,41 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
     }
 }
 
+/** A pointing finger that bobs down toward the keyword list, with one short line. */
+@Composable
+private fun KeywordTapHint(modifier: Modifier = Modifier) {
+    val bob by rememberInfiniteTransition(label = "tapHint").animateFloat(
+        initialValue = 0f,
+        targetValue = 8f,
+        animationSpec = infiniteRepeatable(tween(600), RepeatMode.Reverse),
+        label = "tapHintBob"
+    )
+    Row(
+        modifier = modifier
+            .padding(start = 8.dp, bottom = 4.dp)
+            .clip(RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            Icons.Outlined.TouchApp,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .size(22.dp)
+                .graphicsLayer { translationY = bob * density; rotationZ = 180f }
+        )
+        Text(
+            stringResource(R.string.keyword_tap_hint),
+            modifier = Modifier.padding(start = 8.dp),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
+}
+
 /** One keyword: its words, a one-line summary of its settings, and its on/off switch. */
 @Composable
 private fun KeywordRow(
@@ -262,14 +338,16 @@ private fun KeywordRow(
     weekCount: Int,
     index: Int,
     count: Int,
+    locked: Boolean,
     onToggle: (Boolean) -> Unit,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val now = System.currentTimeMillis()
-    val on = rule.isActive(now)
+    val on = rule.isActive(now) && !locked
     val summary = buildList {
         when {
+            locked -> add(stringResource(R.string.keyword_premium_needed))
             rule.isPaused -> add(stringResource(R.string.keyword_paused))
             !on -> add(stringResource(R.string.keyword_muted_until, formatTime(rule.pausedUntil)))
         }
@@ -292,7 +370,9 @@ private fun KeywordRow(
             )
         },
         titleColor = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-        trailing = { Switch(checked = on, onCheckedChange = onToggle) },
+        trailing = {
+            if (locked) CrownBadge(size = 26.dp) else Switch(checked = on, onCheckedChange = onToggle)
+        },
         onClick = onOpen
     )
 }
@@ -322,7 +402,9 @@ private fun ToolTile(
     title: String,
     value: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Premium only: a crown in the corner. */
+    locked: Boolean = false
 ) {
     Surface(
         onClick = onClick,
@@ -331,7 +413,12 @@ private fun ToolTile(
         color = AppCardDefaults.containerColor()
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconBadge(icon, containerColor = accent, contentColor = Color.White, size = 34.dp)
+            Box {
+                IconBadge(icon, containerColor = accent, contentColor = Color.White, size = 34.dp)
+                if (locked) {
+                    CrownBadge(Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-6).dp), size = 16.dp)
+                }
+            }
             Column(Modifier.padding(start = 10.dp)) {
             Text(
                 title,

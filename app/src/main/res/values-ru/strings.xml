@@ -571,7 +571,7 @@
     <string name="set_retention_year_short">1 год</string>
 
     <!-- Premium: keyword alerts -->
-    <string name="keyword_intro">Получайте оповещение, если сохранённое уведомление содержит одно из этих слов: код, имя, «срочно».</string>
+    <string name="keyword_intro">Оповещение, когда в сообщении есть ваше слово.</string>
     <string name="keyword_add_hint">Добавить ключевое слово</string>
     <string name="keyword_empty">Ключевых слов пока нет</string>
     <string name="alert_action_copy">Копировать</string>
@@ -777,4 +777,8 @@
     <string name="keyword_matches_hint_both">Смахните сообщение, чтобы удалить его. Удерживайте ключевое слово, чтобы удалить его.</string>
     <string name="keyword_delete_all_title">Удалить все сообщения?</string>
     <string name="keyword_delete_all">Удалить все</string>
+    <string name="premium_sheet_benefit_keywords">Безлимитные оповещения по словам, фильтр приложений и тихие часы</string>
+    <string name="keyword_free_limit">Бесплатно: 1 ключевое слово. Больше — в Premium.</string>
+    <string name="keyword_premium_needed">Premium: оповещения на паузе</string>
+    <string name="keyword_tap_hint">Нажмите на слово, чтобы увидеть его сообщения</string>
 </resources>

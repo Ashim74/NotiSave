@@ -489,7 +489,7 @@
     <string name="transfer_failed">पूरा नहीं हो सका। कृपया फिर से कोशिश करें।</string>
     <string name="restore_invalid">यह फ़ाइल Notification History का बैकअप नहीं है</string>
     <string name="set_retention_year_short">1 साल</string>
-    <string name="keyword_intro">जब किसी सेव किए गए नोटिफ़िकेशन में इनमें से कोई शब्द हो, तो अलर्ट पाएं: कोई OTP, कोई नाम, “ज़रूरी”।</string>
+    <string name="keyword_intro">मैसेज में आपका शब्द आते ही अलर्ट पाएं।</string>
     <string name="keyword_add_hint">कीवर्ड जोड़ें</string>
     <string name="keyword_empty">अभी कोई कीवर्ड नहीं</string>
     <string name="alert_action_copy">कॉपी</string>
@@ -662,4 +662,8 @@
     <string name="keyword_matches_hint_both">मैसेज डिलीट करने के लिए स्वाइप करें। कीवर्ड डिलीट करने के लिए उसे दबाकर रखें।</string>
     <string name="keyword_delete_all_title">सभी मैसेज डिलीट करें?</string>
     <string name="keyword_delete_all">सभी डिलीट करें</string>
+    <string name="premium_sheet_benefit_keywords">अनलिमिटेड कीवर्ड अलर्ट, ऐप फ़िल्टर और शांत समय</string>
+    <string name="keyword_free_limit">फ़्री प्लान: 1 कीवर्ड। ज़्यादा के लिए Premium लें।</string>
+    <string name="keyword_premium_needed">Premium: अलर्ट रुके हैं</string>
+    <string name="keyword_tap_hint">मैसेज देखने के लिए किसी कीवर्ड पर टैप करें</string>
 </resources>

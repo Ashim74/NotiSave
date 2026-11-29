@@ -555,7 +555,7 @@
     <string name="set_retention_year_short">1 año</string>
 
     <!-- Premium: keyword alerts -->
-    <string name="keyword_intro">Recibe una alerta cuando una notificación guardada contenga una de estas palabras: un código OTP, un nombre, “urgente”.</string>
+    <string name="keyword_intro">Recibe un aviso cuando un mensaje tenga tu palabra.</string>
     <string name="keyword_add_hint">Añadir palabra clave</string>
     <string name="keyword_empty">Aún no hay palabras clave</string>
     <string name="alert_action_copy">Copiar</string>
@@ -752,4 +752,8 @@
     <string name="keyword_matches_hint_both">Desliza un mensaje para eliminarlo. Mantén pulsada una palabra clave para eliminarla.</string>
     <string name="keyword_delete_all_title">¿Eliminar todos los mensajes?</string>
     <string name="keyword_delete_all">Eliminar todo</string>
+    <string name="premium_sheet_benefit_keywords">Alertas de palabras ilimitadas, filtros de apps y horas de silencio</string>
+    <string name="keyword_free_limit">Plan gratis: 1 palabra clave. Hazte Premium para más.</string>
+    <string name="keyword_premium_needed">Premium: avisos en pausa</string>
+    <string name="keyword_tap_hint">Toca una palabra clave para ver sus mensajes</string>
 </resources>

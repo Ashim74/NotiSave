@@ -559,7 +559,7 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="set_retention_year_short">1 an</string>
 
     <!-- Premium: keyword alerts -->
-    <string name="keyword_intro">Recevez une alerte quand une notification enregistrée contient l\'un de ces mots : un code OTP, un nom, « urgent ».</string>
+    <string name="keyword_intro">Une alerte dès qu’un message contient votre mot.</string>
     <string name="keyword_add_hint">Ajouter un mot-clé</string>
     <string name="keyword_empty">Aucun mot-clé pour l\'instant</string>
     <string name="alert_action_copy">Copier</string>
@@ -756,4 +756,8 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="keyword_matches_hint_both">Balayez un message pour le supprimer. Appuyez longuement sur un mot-clé pour le supprimer.</string>
     <string name="keyword_delete_all_title">Supprimer tous les messages ?</string>
     <string name="keyword_delete_all">Tout supprimer</string>
+    <string name="premium_sheet_benefit_keywords">Alertes de mots-clés illimitées, filtres d’applis et heures calmes</string>
+    <string name="keyword_free_limit">Gratuit : 1 mot-clé. Passez à Premium pour plus.</string>
+    <string name="keyword_premium_needed">Premium : alertes en pause</string>
+    <string name="keyword_tap_hint">Touchez un mot-clé pour voir ses messages</string>
 </resources>

@@ -531,7 +531,7 @@
     <string name="set_retention_year_short">1 年</string>
 
     <!-- Premium: keyword alerts -->
-    <string name="keyword_intro">保存された通知にこれらの単語（ワンタイム パスワード、名前、「至急」など）が含まれていると、アラートでお知らせします。</string>
+    <string name="keyword_intro">メッセージにあなたの言葉が含まれたら通知します。</string>
     <string name="keyword_add_hint">キーワードを追加</string>
     <string name="keyword_empty">キーワードはまだありません</string>
     <string name="alert_action_copy">コピー</string>
@@ -709,4 +709,8 @@
     <string name="keyword_matches_hint_both">メッセージをスワイプすると削除できます。キーワードを長押しするとキーワードを削除できます。</string>
     <string name="keyword_delete_all_title">すべてのメッセージを削除しますか？</string>
     <string name="keyword_delete_all">すべて削除</string>
+    <string name="premium_sheet_benefit_keywords">キーワード通知が無制限、アプリ絞り込み、通知を鳴らさない時間</string>
+    <string name="keyword_free_limit">無料プラン: キーワード1個まで。もっと使うにはPremium。</string>
+    <string name="keyword_premium_needed">Premium: 通知は停止中</string>
+    <string name="keyword_tap_hint">キーワードをタップしてメッセージを見る</string>
 </resources>

@@ -21,6 +21,16 @@ data class KeywordRule(
     }
 }
 
+/** Keywords a free account gets alerts for; more (and the extra settings) need Premium. */
+const val FREE_KEYWORD_LIMIT = 1
+
+/**
+ * The rules that raise alerts. Premium: all of them. Free: the oldest one
+ * ([rules] is newest first), without their app limits, which are a Premium setting.
+ */
+fun activeKeywordRules(rules: List<KeywordRule>, premium: Boolean): List<KeywordRule> =
+    if (premium) rules else rules.takeLast(FREE_KEYWORD_LIMIT).map { it.copy(apps = emptySet()) }
+
 /** A rule that fired, and the word of it that was found. */
 data class KeywordMatch(val rule: KeywordRule, val word: String)
 

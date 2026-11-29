@@ -537,7 +537,7 @@
     <string name="transfer_failed">تعذّر الإكمال. يُرجى إعادة المحاولة.</string>
     <string name="restore_invalid">هذا الملف ليس نسخة احتياطية من Notification History</string>
     <string name="set_retention_year_short">سنة واحدة</string>
-    <string name="keyword_intro">احصل على تنبيه عندما يحتوي إشعار محفوظ على إحدى هذه الكلمات: رمز OTP، أو اسم، أو “عاجل”.</string>
+    <string name="keyword_intro">احصل على تنبيه عندما تحتوي رسالة على كلمتك.</string>
     <string name="keyword_add_hint">إضافة كلمة مفتاحية</string>
     <string name="keyword_empty">لا توجد كلمات مفتاحية بعد</string>
     <string name="alert_action_copy">نسخ</string>
@@ -746,4 +746,8 @@
     <string name="keyword_matches_hint_both">اسحب الرسالة لحذفها. اضغط مطولًا على الكلمة المفتاحية لحذفها.</string>
     <string name="keyword_delete_all_title">حذف كل الرسائل؟</string>
     <string name="keyword_delete_all">حذف الكل</string>
+    <string name="premium_sheet_benefit_keywords">تنبيهات كلمات غير محدودة وفلاتر التطبيقات وساعات الهدوء</string>
+    <string name="keyword_free_limit">الخطة المجانية: كلمة مفتاحية واحدة. احصل على Premium للمزيد.</string>
+    <string name="keyword_premium_needed">Premium: التنبيهات متوقفة</string>
+    <string name="keyword_tap_hint">اضغط على كلمة مفتاحية لرؤية رسائلها</string>
 </resources>

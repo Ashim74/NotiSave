@@ -68,7 +68,9 @@ import com.droidnova.notificationhistory.MainViewModel
 import com.droidnova.notificationhistory.R
 import com.droidnova.notificationhistory.core.apps.AppInfoCache
 import com.droidnova.notificationhistory.data.model.NotificationModel
+import com.droidnova.notificationhistory.presentation.components.CrownBadge
 import com.droidnova.notificationhistory.presentation.components.GroupRowGap
+import com.droidnova.notificationhistory.presentation.dialogs.PremiumUpsell
 import com.droidnova.notificationhistory.presentation.components.HistoryAppIcon
 import com.droidnova.notificationhistory.presentation.components.appCardBackground
 import com.droidnova.notificationhistory.presentation.components.ListRow
@@ -95,6 +97,9 @@ fun KeywordRuleScreen(entry: String, navController: NavController, mainViewModel
     val matches by mainViewModel.keywordMatches.collectAsState()
     var opened by remember { mutableStateOf<NotificationModel?>(null) }
     var pickingApps by remember { mutableStateOf(false) }
+    // Add apps and the full Matches list are Premium.
+    val isPremium by mainViewModel.isPremium.collectAsState()
+    var showPremium by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { mainViewModel.refreshKeywordScan() }
 
     val rule = rules.firstOrNull { it.entry == entry }
@@ -173,7 +178,9 @@ fun KeywordRuleScreen(entry: String, navController: NavController, mainViewModel
             }
             if (messages.size > PREVIEW_COUNT) {
                 item(key = "messages-all") {
-                    TextButton(onClick = { navController.navigate(Screens.KeywordMatches.route) }) {
+                    TextButton(onClick = {
+                        if (isPremium) navController.navigate(Screens.KeywordMatches.route) else showPremium = true
+                    }) {
                         Text(
                             stringResource(R.string.keyword_see_all, messages.size),
                             color = AccentColors.Blue,
@@ -209,9 +216,15 @@ fun KeywordRuleScreen(entry: String, navController: NavController, mainViewModel
                         )
                     }
                     AssistChip(
-                        onClick = { pickingApps = true },
+                        onClick = { if (isPremium) pickingApps = true else showPremium = true },
                         label = { Text(stringResource(R.string.keyword_add_apps), fontWeight = FontWeight.SemiBold) },
-                        leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                        leadingIcon = {
+                            if (isPremium) {
+                                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                            } else {
+                                CrownBadge(size = 18.dp)
+                            }
+                        },
                         shape = RoundedCornerShape(50),
                         border = null,
                         colors = AssistChipDefaults.assistChipColors(
@@ -302,6 +315,7 @@ fun KeywordRuleScreen(entry: String, navController: NavController, mainViewModel
     opened?.let { notification ->
         NotificationDetailsDialog(notification = notification, onDismiss = { opened = null }, mainViewModel = mainViewModel)
     }
+    PremiumUpsell(mainViewModel, visible = showPremium, onDismiss = { showPremium = false })
 }
 
 /** Every saved app with a checkbox and a search box; ticks apply right away. */

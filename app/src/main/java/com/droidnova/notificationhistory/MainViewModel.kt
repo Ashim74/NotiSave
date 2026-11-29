@@ -1203,6 +1203,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val replyNoticeShown: StateFlow<Boolean> =
         userPrefs.replyNoticeShown.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    /** Starts true so the hint never flashes before the real value loads. */
+    val keywordTapHintDone: StateFlow<Boolean> =
+        userPrefs.keywordTapHintDone.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    fun markKeywordTapHintDone() {
+        viewModelScope.launch { userPrefs.markKeywordTapHintDone() }
+    }
+
     fun markReplyNoticeShown() {
         viewModelScope.launch { userPrefs.markReplyNoticeShown() }
     }

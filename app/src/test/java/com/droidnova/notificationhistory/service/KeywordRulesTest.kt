@@ -68,6 +68,21 @@ class KeywordRulesTest {
     }
 
     @Test
+    fun `free accounts get the oldest keyword without app limits`() {
+        // Newest first, as stored rules are read.
+        val rules = listOf(
+            KeywordRule("newest"),
+            KeywordRule("middle"),
+            KeywordRule("oldest", apps = setOf("com.slack"))
+        )
+        assertEquals(rules, activeKeywordRules(rules, premium = true))
+        val free = activeKeywordRules(rules, premium = false)
+        assertEquals(listOf("oldest"), free.map { it.entry })
+        assertTrue(free.all { it.apps.isEmpty() })
+        assertNull(match(free, message = "middle newest"))
+    }
+
+    @Test
     fun `the first matching rule wins`() {
         val rules = listOf(KeywordRule("payment"), KeywordRule("urgent"))
         val hit = match(rules, message = "urgent payment due")

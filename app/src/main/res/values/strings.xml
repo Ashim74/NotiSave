@@ -555,7 +555,7 @@ Find “Notification History” → Turn ON access.
     <string name="set_retention_year_short">1 year</string>
 
     <!-- Premium: keyword alerts -->
-    <string name="keyword_intro">Get an alert when a saved notification contains one of these words: an OTP, a name, “urgent”.</string>
+    <string name="keyword_intro">Get an alert when a message has your word.</string>
     <string name="keyword_add_hint">Add a keyword</string>
     <string name="keyword_empty">No keywords yet</string>
     <string name="alert_action_copy">Copy</string>
@@ -745,4 +745,8 @@ Find “Notification History” → Turn ON access.
     <string name="keyword_matches_hint_both">Swipe a message to delete it. Hold a keyword to delete the keyword.</string>
     <string name="keyword_delete_all_title">Delete all messages?</string>
     <string name="keyword_delete_all">Delete all</string>
+    <string name="premium_sheet_benefit_keywords">Unlimited keyword alerts, app filters and quiet hours</string>
+    <string name="keyword_free_limit">Free plan: 1 keyword. Get Premium for more.</string>
+    <string name="keyword_premium_needed">Premium: alerts paused</string>
+    <string name="keyword_tap_hint">Tap a keyword to see its messages</string>
 </resources>

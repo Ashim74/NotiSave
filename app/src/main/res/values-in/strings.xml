@@ -535,7 +535,7 @@ Cari “Notification History” → Aktifkan akses.
     <string name="set_retention_year_short">1 tahun</string>
 
     <!-- Premium: keyword alerts -->
-    <string name="keyword_intro">Dapatkan peringatan saat notifikasi tersimpan berisi salah satu kata ini: OTP, nama, “penting”.</string>
+    <string name="keyword_intro">Dapatkan peringatan saat pesan berisi kata Anda.</string>
     <string name="keyword_add_hint">Tambah kata kunci</string>
     <string name="keyword_empty">Belum ada kata kunci</string>
     <string name="alert_action_copy">Salin</string>
@@ -714,4 +714,8 @@ Cari “Notification History” → Aktifkan akses.
     <string name="keyword_matches_hint_both">Geser pesan untuk menghapusnya. Tahan kata kunci untuk menghapusnya.</string>
     <string name="keyword_delete_all_title">Hapus semua pesan?</string>
     <string name="keyword_delete_all">Hapus semua</string>
+    <string name="premium_sheet_benefit_keywords">Peringatan kata kunci tanpa batas, filter aplikasi, dan jam tenang</string>
+    <string name="keyword_free_limit">Gratis: 1 kata kunci. Ambil Premium untuk lebih.</string>
+    <string name="keyword_premium_needed">Premium: peringatan dijeda</string>
+    <string name="keyword_tap_hint">Ketuk kata kunci untuk melihat pesannya</string>
 </resources>

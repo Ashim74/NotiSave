@@ -555,7 +555,7 @@
     <string name="set_retention_year_short">1 ano</string>
 
     <!-- Premium: keyword alerts -->
-    <string name="keyword_intro">Receba um alerta quando uma notificação salva tiver uma destas palavras: um código OTP, um nome, “urgente”.</string>
+    <string name="keyword_intro">Receba um aviso quando uma mensagem tiver sua palavra.</string>
     <string name="keyword_add_hint">Adicionar palavra-chave</string>
     <string name="keyword_empty">Nenhuma palavra-chave ainda</string>
     <string name="alert_action_copy">Copiar</string>
@@ -752,4 +752,8 @@
     <string name="keyword_matches_hint_both">Deslize uma mensagem para excluí-la. Toque e segure uma palavra-chave para excluí-la.</string>
     <string name="keyword_delete_all_title">Excluir todas as mensagens?</string>
     <string name="keyword_delete_all">Excluir tudo</string>
+    <string name="premium_sheet_benefit_keywords">Alertas de palavras ilimitados, filtros de apps e horário silencioso</string>
+    <string name="keyword_free_limit">Grátis: 1 palavra-chave. Assine o Premium para mais.</string>
+    <string name="keyword_premium_needed">Premium: avisos pausados</string>
+    <string name="keyword_tap_hint">Toque em uma palavra-chave para ver as mensagens</string>
 </resources>
