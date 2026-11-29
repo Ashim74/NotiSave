@@ -21,6 +21,12 @@ sealed class Screens(val route: String) {
    data object DeletedMessages : Screens("DeletedMessages")
    data object SavedMedia : Screens("SavedMedia")
    data object KeywordAlerts : Screens("KeywordAlerts")
+   data object KeywordMatches : Screens("KeywordMatches")
+   // A keyword entry is free text (commas, spaces, any script), so it is encoded.
+   data object KeywordRule : Screens("keyword_rule/{entry}") {
+      const val ENTRY_ARG = "entry"
+      fun createRoute(entry: String) = "keyword_rule/${Uri.encode(entry)}"
+   }
    data object HiddenApps : Screens("HiddenApps")
    data object ReliabilitySetup : Screens("ReliabilitySetup")
    /** Debug builds only. */

@@ -571,6 +571,77 @@
     <string name="keyword_intro">Отримуйте сповіщення, коли збережене сповіщення містить одне з цих слів: одноразовий код, ім\'я, «терміново».</string>
     <string name="keyword_add_hint">Додати ключове слово</string>
     <string name="keyword_empty">Ключових слів поки немає</string>
+    <string name="alert_action_copy">Копіювати</string>
+    <string name="alert_action_copy_code">Копіювати %1$s</string>
+    <string name="alert_action_open_app">Відкрити %1$s</string>
+    <string name="alert_copied">Скопійовано</string>
+    <string name="keyword_from_message">Сповіщення за словом</string>
+    <string name="keyword_from_message_title">Сповіщати, коли в повідомленні є</string>
+    <string name="keyword_add">Додати</string>
+    <string name="keyword_added">Сповіщення за словом додано</string>
+    <string name="keyword_group_hint">Кілька слів для одного сповіщення розділяйте комами: OTP, код</string>
+    <string name="alert_action_snooze">Без звуку на 1 годину</string>
+    <string name="alert_snoozed">«%1$s»: без звуку на 1 годину</string>
+    <string name="keyword_important_channel_name">Важливі сповіщення за словами</string>
+    <string name="keyword_important_channel_description">Гучніші сповіщення для важливих слів</string>
+    <string name="keyword_matches_title">Збіги</string>
+    <string name="keyword_matches_all">Усі</string>
+    <string name="keyword_matches_empty">Немає збігів за останні 30 днів</string>
+    <string name="keyword_quiet_hours">Тихі години</string>
+    <string name="keyword_quiet_hours_off">Вимк.</string>
+    <string name="keyword_quiet_hours_hint">Сповіщення приходять без звуку. Важливі слова все одно звучать.</string>
+    <string name="keyword_quiet_from">З</string>
+    <string name="keyword_quiet_to">До</string>
+    <string name="keyword_turn_off">Вимкнути</string>
+    <string name="keyword_paused">Призупинено</string>
+    <string name="keyword_muted_until">Без звуку до %1$s</string>
+    <string name="keyword_important">Важливе</string>
+    <string name="keyword_important_hint">Гучніше, навіть у тихі години</string>
+    <string name="keyword_on">Сповіщення ввімкнено</string>
+    <string name="keyword_apps_title">Лише в цих застосунках</string>
+    <string name="keyword_apps_hint">Не вибрано: усі збережені застосунки</string>
+    <string name="keyword_senders_title">Лише від</string>
+    <string name="keyword_senders_hint">Додайте ім’я або групу</string>
+    <string name="keyword_senders_any">Не додано: від усіх</string>
+    <string name="keyword_last_week">Останні 7 днів</string>
+    <string name="keyword_delete">Видалити слово</string>
+    <plurals name="alert_keyword_title_many">
+        <item quantity="one">«%2$s» від %3$s — повідомлень: %1$d</item>
+        <item quantity="few">«%2$s» від %3$s — повідомлень: %1$d</item>
+        <item quantity="many">«%2$s» від %3$s — повідомлень: %1$d</item>
+        <item quantity="other">«%2$s» від %3$s — повідомлень: %1$d</item>
+    </plurals>
+    <plurals name="keyword_test_count">
+        <item quantity="one">Збігів за 7 днів: %d</item>
+        <item quantity="few">Збігів за 7 днів: %d</item>
+        <item quantity="many">Збігів за 7 днів: %d</item>
+        <item quantity="other">Збігів за 7 днів: %d</item>
+    </plurals>
+    <plurals name="keyword_matches_value">
+        <item quantity="one">За 30 днів: %d</item>
+        <item quantity="few">За 30 днів: %d</item>
+        <item quantity="many">За 30 днів: %d</item>
+        <item quantity="other">За 30 днів: %d</item>
+    </plurals>
+    <plurals name="keyword_week_count">
+        <item quantity="one">Цього тижня: %d</item>
+        <item quantity="few">Цього тижня: %d</item>
+        <item quantity="many">Цього тижня: %d</item>
+        <item quantity="other">Цього тижня: %d</item>
+    </plurals>
+    <plurals name="keyword_apps_count">
+        <item quantity="one">Застосунків: %d</item>
+        <item quantity="few">Застосунків: %d</item>
+        <item quantity="many">Застосунків: %d</item>
+        <item quantity="other">Застосунків: %d</item>
+    </plurals>
+    <string-array name="keyword_suggestions">
+        <item>OTP, код, підтвердження</item>
+        <item>терміново</item>
+        <item>оплата</item>
+        <item>доставка</item>
+        <item>подзвони мені</item>
+    </string-array>
     <string name="alerts_blocked">Notification History зараз не може показувати сповіщення</string>
     <string name="alerts_allow">Дозволити</string>
 
@@ -638,9 +709,15 @@
         <item quantity="many">Збережено: %d</item>
         <item quantity="other">Збережено: %d</item>
     </plurals>
+    <string name="home_keyword_alerts_none">Сповіщення про важливі слова</string>
+    <plurals name="home_keyword_alerts_count">
+        <item quantity="one">Ключових слів: %d</item>
+        <item quantity="few">Ключових слів: %d</item>
+        <item quantity="many">Ключових слів: %d</item>
+        <item quantity="other">Ключових слів: %d</item>
+    </plurals>
     <string name="premium_sheet_benefit_forever">Зберігайте історію назавжди</string>
     <string name="premium_sheet_benefit_backup">Резервне копіювання й експорт</string>
-    <string name="premium_sheet_benefit_keywords">Сповіщення за ключовими словами</string>
     <string name="premium_sheet_benefit_hidden">Приховані застосунки</string>
     <string name="premium_sheet_benefit_insights">Розширена статистика</string>
     <string name="premium_sheet_benefit_block">Блокування слів</string>

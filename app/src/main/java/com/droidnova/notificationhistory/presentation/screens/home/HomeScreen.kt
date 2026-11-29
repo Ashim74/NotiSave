@@ -81,6 +81,7 @@ fun HomeScreen(
     val showPremiumWelcome by viewmodel.showPremiumWelcome.collectAsState()
     val deletedMessages by viewmodel.deletedMessages.collectAsState()
     val savedMedia by viewmodel.savedMedia.collectAsState()
+    val keywordAlerts by viewmodel.keywordAlerts.collectAsState()
     val hasPermission by viewmodel.hasNotificationAccess.collectAsState()
     val listenerConnected by viewmodel.listenerConnected.collectAsState()
     val todaySummary by homeViewModel.todaySummary.collectAsState()
@@ -268,7 +269,9 @@ fun HomeScreen(
             // Free accounts get the Premium sheet straight away; the gallery would be empty.
             onSavedMedia = {
                 if (isPremium) navController.navigate(Screens.SavedMedia.route) else openPurchaseSheet()
-            }
+            },
+            keywordCount = keywordAlerts.size,
+            onKeywordAlerts = { navController.navigate(Screens.KeywordAlerts.route) }
         )
     }
 

@@ -541,6 +541,87 @@
     <string name="keyword_intro">احصل على تنبيه عندما يحتوي إشعار محفوظ على إحدى هذه الكلمات: رمز OTP، أو اسم، أو “عاجل”.</string>
     <string name="keyword_add_hint">إضافة كلمة مفتاحية</string>
     <string name="keyword_empty">لا توجد كلمات مفتاحية بعد</string>
+    <string name="alert_action_copy">نسخ</string>
+    <string name="alert_action_copy_code">نسخ %1$s</string>
+    <string name="alert_action_open_app">فتح %1$s</string>
+    <string name="alert_copied">تم النسخ</string>
+    <string name="keyword_from_message">تنبيه كلمة مفتاحية</string>
+    <string name="keyword_from_message_title">نبّهني عندما تحتوي رسالة على</string>
+    <string name="keyword_add">إضافة</string>
+    <string name="keyword_added">تمت إضافة تنبيه الكلمة المفتاحية</string>
+    <string name="keyword_group_hint">افصل الكلمات بفواصل لتنبيه واحد: OTP, رمز</string>
+    <string name="alert_action_snooze">كتم لمدة ساعة</string>
+    <string name="alert_snoozed">تم كتم “%1$s” لمدة ساعة</string>
+    <string name="keyword_important_channel_name">تنبيهات الكلمات المهمة</string>
+    <string name="keyword_important_channel_description">تنبيهات أعلى صوتًا للكلمات المهمة</string>
+    <string name="keyword_matches_title">التطابقات</string>
+    <string name="keyword_matches_all">الكل</string>
+    <string name="keyword_matches_empty">لا توجد تطابقات في آخر 30 يومًا</string>
+    <string name="keyword_quiet_hours">ساعات الهدوء</string>
+    <string name="keyword_quiet_hours_off">متوقف</string>
+    <string name="keyword_quiet_hours_hint">تصل التنبيهات بدون صوت. الكلمات المهمة تصدر صوتًا.</string>
+    <string name="keyword_quiet_from">من</string>
+    <string name="keyword_quiet_to">إلى</string>
+    <string name="keyword_turn_off">إيقاف</string>
+    <string name="keyword_paused">متوقف مؤقتًا</string>
+    <string name="keyword_muted_until">مكتوم حتى %1$s</string>
+    <string name="keyword_important">مهم</string>
+    <string name="keyword_important_hint">صوت أعلى حتى في ساعات الهدوء</string>
+    <string name="keyword_on">التنبيهات مفعّلة</string>
+    <string name="keyword_apps_title">فقط في هذه التطبيقات</string>
+    <string name="keyword_apps_hint">لم يتم الاختيار: كل التطبيقات المحفوظة</string>
+    <string name="keyword_senders_title">فقط من</string>
+    <string name="keyword_senders_hint">أضف اسمًا أو مجموعة</string>
+    <string name="keyword_senders_any">لم تتم الإضافة: أي شخص</string>
+    <string name="keyword_last_week">آخر 7 أيام</string>
+    <string name="keyword_delete">حذف الكلمة</string>
+    <plurals name="alert_keyword_title_many">
+        <item quantity="zero">“%2$s” من %3$s — الرسائل: %1$d</item>
+        <item quantity="one">“%2$s” من %3$s — الرسائل: %1$d</item>
+        <item quantity="two">“%2$s” من %3$s — الرسائل: %1$d</item>
+        <item quantity="few">“%2$s” من %3$s — الرسائل: %1$d</item>
+        <item quantity="many">“%2$s” من %3$s — الرسائل: %1$d</item>
+        <item quantity="other">“%2$s” من %3$s — الرسائل: %1$d</item>
+    </plurals>
+    <plurals name="keyword_test_count">
+        <item quantity="zero">التطابقات في آخر 7 أيام: %d</item>
+        <item quantity="one">التطابقات في آخر 7 أيام: %d</item>
+        <item quantity="two">التطابقات في آخر 7 أيام: %d</item>
+        <item quantity="few">التطابقات في آخر 7 أيام: %d</item>
+        <item quantity="many">التطابقات في آخر 7 أيام: %d</item>
+        <item quantity="other">التطابقات في آخر 7 أيام: %d</item>
+    </plurals>
+    <plurals name="keyword_matches_value">
+        <item quantity="zero">في آخر 30 يومًا: %d</item>
+        <item quantity="one">في آخر 30 يومًا: %d</item>
+        <item quantity="two">في آخر 30 يومًا: %d</item>
+        <item quantity="few">في آخر 30 يومًا: %d</item>
+        <item quantity="many">في آخر 30 يومًا: %d</item>
+        <item quantity="other">في آخر 30 يومًا: %d</item>
+    </plurals>
+    <plurals name="keyword_week_count">
+        <item quantity="zero">هذا الأسبوع: %d</item>
+        <item quantity="one">هذا الأسبوع: %d</item>
+        <item quantity="two">هذا الأسبوع: %d</item>
+        <item quantity="few">هذا الأسبوع: %d</item>
+        <item quantity="many">هذا الأسبوع: %d</item>
+        <item quantity="other">هذا الأسبوع: %d</item>
+    </plurals>
+    <plurals name="keyword_apps_count">
+        <item quantity="zero">التطبيقات: %d</item>
+        <item quantity="one">التطبيقات: %d</item>
+        <item quantity="two">التطبيقات: %d</item>
+        <item quantity="few">التطبيقات: %d</item>
+        <item quantity="many">التطبيقات: %d</item>
+        <item quantity="other">التطبيقات: %d</item>
+    </plurals>
+    <string-array name="keyword_suggestions">
+        <item>OTP, رمز, تحقق</item>
+        <item>عاجل</item>
+        <item>دفع</item>
+        <item>توصيل</item>
+        <item>اتصل بي</item>
+    </string-array>
     <string name="alerts_blocked">لا يمكن لـ Notification History عرض التنبيهات حاليًا</string>
     <string name="alerts_allow">سماح</string>
     <string name="hidden_intro">لا تظهر التطبيقات المخفية في السجل والرئيسية والإحصاءات. لا يزال يتم حفظ إشعاراتها؛ افتحها من هنا.</string>
@@ -608,9 +689,17 @@
         <item quantity="many">%d محفوظة</item>
         <item quantity="other">%d محفوظة</item>
     </plurals>
+    <string name="home_keyword_alerts_none">تنبيه عند ورود كلمات مهمة</string>
+    <plurals name="home_keyword_alerts_count">
+        <item quantity="zero">الكلمات المفتاحية: %d</item>
+        <item quantity="one">الكلمات المفتاحية: %d</item>
+        <item quantity="two">الكلمات المفتاحية: %d</item>
+        <item quantity="few">الكلمات المفتاحية: %d</item>
+        <item quantity="many">الكلمات المفتاحية: %d</item>
+        <item quantity="other">الكلمات المفتاحية: %d</item>
+    </plurals>
     <string name="premium_sheet_benefit_forever">الاحتفاظ بالسجل للأبد</string>
     <string name="premium_sheet_benefit_backup">النسخ الاحتياطي والتصدير</string>
-    <string name="premium_sheet_benefit_keywords">تنبيهات الكلمات المفتاحية</string>
     <string name="premium_sheet_benefit_hidden">التطبيقات المخفية</string>
     <string name="premium_sheet_benefit_insights">إحصاءات متقدمة</string>
     <string name="premium_sheet_benefit_block">حظر الكلمات</string>

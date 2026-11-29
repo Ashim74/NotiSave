@@ -34,14 +34,64 @@ internal fun isDeletedPlaceholder(text: String): Boolean {
     return key in deletedPlaceholders
 }
 
-/** The first of [keywords] found in [text] (case- and spacing-insensitive), or null. */
+/**
+ * The first word of [keywords] found in [text] as a whole word (case-insensitive), or null.
+ * One entry can hold several words separated by commas ("OTP, code"): any of them matches.
+ */
 internal fun matchedKeyword(text: String, keywords: Set<String>): String? {
     if (keywords.isEmpty() || text.isBlank()) return null
     val haystack = comparisonKey(text)
-    return keywords.firstOrNull { word ->
-        val needle = comparisonKey(word)
-        needle.isNotEmpty() && haystack.contains(needle)
+    keywords.forEach { entry ->
+        keywordWords(entry).forEach { word ->
+            if (containsWholeWord(haystack, comparisonKey(word))) return word
+        }
     }
+    return null
+}
+
+/** The words of one keyword entry: "OTP, code ,, verification" → [OTP, code, verification]. */
+internal fun keywordWords(entry: String): List<String> =
+    entry.split(',', '،', '、', '，').map { it.trim() }.filter { it.isNotEmpty() }
+
+/** One keyword entry tidied for storage: words trimmed, empties and repeats dropped. */
+internal fun normalizeKeywordEntry(entry: String): String =
+    keywordWords(entry).distinctBy { comparisonKey(it) }.joinToString(", ")
+
+/**
+ * True when [needle] stands in [haystack] as its own word: "ram" matches "call ram now" but
+ * not "program". Scripts written without spaces (Chinese, Japanese, Thai) or with suffixes
+ * glued on (Korean particles) only need the text to contain it.
+ */
+internal fun containsWholeWord(haystack: String, needle: String): Boolean {
+    if (needle.isEmpty()) return false
+    val checkStart = !isUnspacedScript(needle.first())
+    val checkEnd = !isUnspacedScript(needle.last())
+    var from = 0
+    while (true) {
+        val at = haystack.indexOf(needle, from)
+        if (at < 0) return false
+        val end = at + needle.length
+        val startOk = !checkStart || at == 0 || !isWordChar(haystack[at - 1])
+        val endOk = !checkEnd || end == haystack.length || !isWordChar(haystack[end])
+        if (startOk && endOk) return true
+        from = at + 1
+    }
+}
+
+private fun isWordChar(c: Char): Boolean {
+    if (c.isLetterOrDigit() || c == '_') return true
+    // Hindi / Arabic vowel signs are marks, not letters, yet still part of the word.
+    val type = Character.getType(c).toByte()
+    return type == Character.NON_SPACING_MARK || type == Character.COMBINING_SPACING_MARK
+}
+
+private fun isUnspacedScript(c: Char): Boolean = when (Character.UnicodeScript.of(c.code)) {
+    Character.UnicodeScript.HAN,
+    Character.UnicodeScript.HIRAGANA,
+    Character.UnicodeScript.KATAKANA,
+    Character.UnicodeScript.HANGUL,
+    Character.UnicodeScript.THAI -> true
+    else -> false
 }
 
 /** True when the title or message contains any of [blockWords]; spaces and case are ignored. */

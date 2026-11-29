@@ -34,6 +34,15 @@ object DataStoreKeys {
 
     // Premium features
     val KEYWORD_ALERTS = stringSetPreferencesKey("keyword_alerts")
+    /** Per-keyword settings, each "entry␟value" (see KeywordRules). */
+    val KEYWORD_RULE_APPS = stringSetPreferencesKey("keyword_rule_apps")
+    val KEYWORD_RULE_SENDERS = stringSetPreferencesKey("keyword_rule_senders")
+    val KEYWORD_RULE_PAUSED = stringSetPreferencesKey("keyword_rule_paused")
+    /** Keyword entries marked important (plain entries). */
+    val KEYWORD_IMPORTANT = stringSetPreferencesKey("keyword_important")
+    /** Keyword quiet hours, minutes after midnight; absent = off. */
+    val KEYWORD_QUIET_START = intPreferencesKey("keyword_quiet_start")
+    val KEYWORD_QUIET_END = intPreferencesKey("keyword_quiet_end")
     val DELETED_ALERTS = booleanPreferencesKey("deleted_message_alerts")
     val SAVE_MEDIA = booleanPreferencesKey("save_media")
     /** Saved-media size (bytes) at which the "photos are using X" popup shows next. */

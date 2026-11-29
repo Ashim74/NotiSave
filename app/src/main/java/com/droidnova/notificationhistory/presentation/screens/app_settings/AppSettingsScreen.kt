@@ -508,11 +508,8 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                         icon = Icons.Outlined.Sell,
                         accent = AccentColors.Amber,
                         title = stringResource(R.string.settings_keyword_alerts),
-                        value = if (isPremium && keywordAlerts.isNotEmpty()) keywordAlerts.size.toString() else null,
-                        locked = !isPremium,
-                        onClick = {
-                            if (isPremium) navController.navigate(Screens.KeywordAlerts.route) else onRemoveAds()
-                        }
+                        value = if (keywordAlerts.isNotEmpty()) keywordAlerts.size.toString() else null,
+                        onClick = { navController.navigate(Screens.KeywordAlerts.route) }
                     )
                     // Free and on by default: one nudge a day, at the user's time, on days the
                     // app wasn't opened.

@@ -563,6 +563,72 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="keyword_intro">Recevez une alerte quand une notification enregistrée contient l\'un de ces mots : un code OTP, un nom, « urgent ».</string>
     <string name="keyword_add_hint">Ajouter un mot-clé</string>
     <string name="keyword_empty">Aucun mot-clé pour l\'instant</string>
+    <string name="alert_action_copy">Copier</string>
+    <string name="alert_action_copy_code">Copier %1$s</string>
+    <string name="alert_action_open_app">Ouvrir %1$s</string>
+    <string name="alert_copied">Copié</string>
+    <string name="keyword_from_message">Alerte mot-clé</string>
+    <string name="keyword_from_message_title">Me prévenir quand un message contient</string>
+    <string name="keyword_add">Ajouter</string>
+    <string name="keyword_added">Alerte mot-clé ajoutée</string>
+    <string name="keyword_group_hint">Séparez les mots par des virgules pour une seule alerte : OTP, code</string>
+    <string name="alert_action_snooze">Muet 1 heure</string>
+    <string name="alert_snoozed">« %1$s » en sourdine 1 heure</string>
+    <string name="keyword_important_channel_name">Alertes mots-clés importants</string>
+    <string name="keyword_important_channel_description">Alertes plus fortes pour les mots-clés importants</string>
+    <string name="keyword_matches_title">Correspondances</string>
+    <string name="keyword_matches_all">Toutes</string>
+    <string name="keyword_matches_empty">Aucune correspondance ces 30 derniers jours</string>
+    <string name="keyword_quiet_hours">Heures calmes</string>
+    <string name="keyword_quiet_hours_off">Désactivées</string>
+    <string name="keyword_quiet_hours_hint">Les alertes arrivent sans son. Les mots-clés importants sonnent quand même.</string>
+    <string name="keyword_quiet_from">De</string>
+    <string name="keyword_quiet_to">À</string>
+    <string name="keyword_turn_off">Désactiver</string>
+    <string name="keyword_paused">En pause</string>
+    <string name="keyword_muted_until">En sourdine jusqu’à %1$s</string>
+    <string name="keyword_important">Important</string>
+    <string name="keyword_important_hint">Plus fort, même en heures calmes</string>
+    <string name="keyword_on">Alertes activées</string>
+    <string name="keyword_apps_title">Seulement dans ces applis</string>
+    <string name="keyword_apps_hint">Aucune choisie : toutes les applis enregistrées</string>
+    <string name="keyword_senders_title">Seulement de</string>
+    <string name="keyword_senders_hint">Ajouter un nom ou un groupe</string>
+    <string name="keyword_senders_any">Aucun ajouté : tout le monde</string>
+    <string name="keyword_last_week">7 derniers jours</string>
+    <string name="keyword_delete">Supprimer le mot-clé</string>
+    <plurals name="alert_keyword_title_many">
+        <item quantity="one">%1$d message avec « %2$s » de %3$s</item>
+        <item quantity="many">%1$d messages avec « %2$s » de %3$s</item>
+        <item quantity="other">%1$d messages avec « %2$s » de %3$s</item>
+    </plurals>
+    <plurals name="keyword_test_count">
+        <item quantity="one">%d correspondance ces 7 derniers jours</item>
+        <item quantity="many">%d correspondances ces 7 derniers jours</item>
+        <item quantity="other">%d correspondances ces 7 derniers jours</item>
+    </plurals>
+    <plurals name="keyword_matches_value">
+        <item quantity="one">%d ces 30 derniers jours</item>
+        <item quantity="many">%d ces 30 derniers jours</item>
+        <item quantity="other">%d ces 30 derniers jours</item>
+    </plurals>
+    <plurals name="keyword_week_count">
+        <item quantity="one">%d cette semaine</item>
+        <item quantity="many">%d cette semaine</item>
+        <item quantity="other">%d cette semaine</item>
+    </plurals>
+    <plurals name="keyword_apps_count">
+        <item quantity="one">%d appli</item>
+        <item quantity="many">%d applis</item>
+        <item quantity="other">%d applis</item>
+    </plurals>
+    <string-array name="keyword_suggestions">
+        <item>OTP, code, vérification</item>
+        <item>urgent</item>
+        <item>paiement</item>
+        <item>livraison</item>
+        <item>appelle-moi</item>
+    </string-array>
     <string name="alerts_blocked">Notification History ne peut pas afficher d\'alertes pour le moment</string>
     <string name="alerts_allow">Autoriser</string>
 
@@ -628,9 +694,14 @@ Trouvez « Notification History » → Activez l\'accès.
         <item quantity="many">%d enregistrés</item>
         <item quantity="other">%d enregistrés</item>
     </plurals>
+    <string name="home_keyword_alerts_none">Soyez alerté pour les mots importants</string>
+    <plurals name="home_keyword_alerts_count">
+        <item quantity="one">%d mot-clé</item>
+        <item quantity="many">%d mots-clés</item>
+        <item quantity="other">%d mots-clés</item>
+    </plurals>
     <string name="premium_sheet_benefit_forever">Historique conservé pour toujours</string>
     <string name="premium_sheet_benefit_backup">Sauvegarde et export</string>
-    <string name="premium_sheet_benefit_keywords">Alertes mots-clés</string>
     <string name="premium_sheet_benefit_hidden">Apps masquées</string>
     <string name="premium_sheet_benefit_insights">Statistiques avancées</string>
     <string name="premium_sheet_benefit_block">Bloquer des mots</string>

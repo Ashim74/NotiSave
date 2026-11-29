@@ -539,6 +539,62 @@ Cari “Notification History” → Aktifkan akses.
     <string name="keyword_intro">Dapatkan peringatan saat notifikasi tersimpan berisi salah satu kata ini: OTP, nama, “penting”.</string>
     <string name="keyword_add_hint">Tambah kata kunci</string>
     <string name="keyword_empty">Belum ada kata kunci</string>
+    <string name="alert_action_copy">Salin</string>
+    <string name="alert_action_copy_code">Salin %1$s</string>
+    <string name="alert_action_open_app">Buka %1$s</string>
+    <string name="alert_copied">Disalin</string>
+    <string name="keyword_from_message">Peringatan kata kunci</string>
+    <string name="keyword_from_message_title">Beri tahu saya jika pesan berisi</string>
+    <string name="keyword_add">Tambah</string>
+    <string name="keyword_added">Peringatan kata kunci ditambahkan</string>
+    <string name="keyword_group_hint">Pisahkan kata dengan koma untuk satu peringatan: OTP, kode</string>
+    <string name="alert_action_snooze">Bisukan 1 jam</string>
+    <string name="alert_snoozed">“%1$s” dibisukan 1 jam</string>
+    <string name="keyword_important_channel_name">Peringatan kata kunci penting</string>
+    <string name="keyword_important_channel_description">Peringatan lebih keras untuk kata kunci penting</string>
+    <string name="keyword_matches_title">Kecocokan</string>
+    <string name="keyword_matches_all">Semua</string>
+    <string name="keyword_matches_empty">Tidak ada kecocokan dalam 30 hari terakhir</string>
+    <string name="keyword_quiet_hours">Jam tenang</string>
+    <string name="keyword_quiet_hours_off">Mati</string>
+    <string name="keyword_quiet_hours_hint">Peringatan datang tanpa suara. Kata kunci penting tetap berbunyi.</string>
+    <string name="keyword_quiet_from">Dari</string>
+    <string name="keyword_quiet_to">Sampai</string>
+    <string name="keyword_turn_off">Matikan</string>
+    <string name="keyword_paused">Dijeda</string>
+    <string name="keyword_muted_until">Dibisukan sampai %1$s</string>
+    <string name="keyword_important">Penting</string>
+    <string name="keyword_important_hint">Lebih keras, bahkan saat jam tenang</string>
+    <string name="keyword_on">Peringatan aktif</string>
+    <string name="keyword_apps_title">Hanya di aplikasi ini</string>
+    <string name="keyword_apps_hint">Tidak ada yang dipilih: semua aplikasi tersimpan</string>
+    <string name="keyword_senders_title">Hanya dari</string>
+    <string name="keyword_senders_hint">Tambahkan nama atau grup</string>
+    <string name="keyword_senders_any">Belum ada: siapa saja</string>
+    <string name="keyword_last_week">7 hari terakhir</string>
+    <string name="keyword_delete">Hapus kata kunci</string>
+    <plurals name="alert_keyword_title_many">
+        <item quantity="other">%1$d pesan berisi “%2$s” dari %3$s</item>
+    </plurals>
+    <plurals name="keyword_test_count">
+        <item quantity="other">Cocok dengan %d pesan dalam 7 hari terakhir</item>
+    </plurals>
+    <plurals name="keyword_matches_value">
+        <item quantity="other">%d dalam 30 hari terakhir</item>
+    </plurals>
+    <plurals name="keyword_week_count">
+        <item quantity="other">%d minggu ini</item>
+    </plurals>
+    <plurals name="keyword_apps_count">
+        <item quantity="other">%d aplikasi</item>
+    </plurals>
+    <string-array name="keyword_suggestions">
+        <item>OTP, kode, verifikasi</item>
+        <item>penting</item>
+        <item>pembayaran</item>
+        <item>pengiriman</item>
+        <item>telepon aku</item>
+    </string-array>
     <string name="alerts_blocked">Notification History tidak dapat menampilkan peringatan saat ini</string>
     <string name="alerts_allow">Izinkan</string>
 
@@ -598,9 +654,12 @@ Cari “Notification History” → Aktifkan akses.
     <plurals name="home_saved_media_count">
         <item quantity="other">%d tersimpan</item>
     </plurals>
+    <string name="home_keyword_alerts_none">Dapatkan peringatan untuk kata penting</string>
+    <plurals name="home_keyword_alerts_count">
+        <item quantity="other">%d kata kunci</item>
+    </plurals>
     <string name="premium_sheet_benefit_forever">Simpan riwayat selamanya</string>
     <string name="premium_sheet_benefit_backup">Cadangkan &amp; ekspor</string>
-    <string name="premium_sheet_benefit_keywords">Peringatan kata kunci</string>
     <string name="premium_sheet_benefit_hidden">Aplikasi tersembunyi</string>
     <string name="premium_sheet_benefit_insights">Statistik lanjutan</string>
     <string name="premium_sheet_benefit_block">Blokir kata</string>

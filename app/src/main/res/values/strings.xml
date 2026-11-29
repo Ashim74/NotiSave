@@ -559,6 +559,67 @@ Find “Notification History” → Turn ON access.
     <string name="keyword_intro">Get an alert when a saved notification contains one of these words: an OTP, a name, “urgent”.</string>
     <string name="keyword_add_hint">Add a keyword</string>
     <string name="keyword_empty">No keywords yet</string>
+    <string name="alert_action_copy">Copy</string>
+    <string name="alert_action_copy_code">Copy %1$s</string>
+    <string name="alert_action_open_app">Open %1$s</string>
+    <string name="alert_copied">Copied</string>
+    <string name="keyword_from_message">Keyword alert</string>
+    <string name="keyword_from_message_title">Alert me when a message has</string>
+    <string name="keyword_add">Add</string>
+    <string name="keyword_added">Keyword alert added</string>
+    <string name="keyword_group_hint">Separate words with commas for one alert: OTP, code</string>
+    <string name="alert_action_snooze">Mute 1 hour</string>
+    <string name="alert_snoozed">“%1$s” muted for 1 hour</string>
+    <string name="keyword_important_channel_name">Important keyword alerts</string>
+    <string name="keyword_important_channel_description">Louder alerts for keywords marked important</string>
+    <string name="keyword_matches_title">Matches</string>
+    <string name="keyword_matches_all">All</string>
+    <string name="keyword_matches_empty">No matches in the last 30 days</string>
+    <string name="keyword_quiet_hours">Quiet hours</string>
+    <string name="keyword_quiet_hours_off">Off</string>
+    <string name="keyword_quiet_hours_hint">Alerts arrive silently. Important keywords still sound.</string>
+    <string name="keyword_quiet_from">From</string>
+    <string name="keyword_quiet_to">To</string>
+    <string name="keyword_turn_off">Turn off</string>
+    <string name="keyword_paused">Paused</string>
+    <string name="keyword_muted_until">Muted until %1$s</string>
+    <string name="keyword_important">Important</string>
+    <string name="keyword_important_hint">Louder sound, even in quiet hours</string>
+    <string name="keyword_on">Alerts on</string>
+    <string name="keyword_apps_title">Only in these apps</string>
+    <string name="keyword_apps_hint">None chosen: every saved app</string>
+    <string name="keyword_senders_title">Only from</string>
+    <string name="keyword_senders_hint">Add a name or group</string>
+    <string name="keyword_senders_any">None added: anyone</string>
+    <string name="keyword_last_week">Last 7 days</string>
+    <string name="keyword_delete">Delete keyword</string>
+    <plurals name="alert_keyword_title_many">
+        <item quantity="one">%1$d message with “%2$s” from %3$s</item>
+        <item quantity="other">%1$d messages with “%2$s” from %3$s</item>
+    </plurals>
+    <plurals name="keyword_test_count">
+        <item quantity="one">Matched %d message in the last 7 days</item>
+        <item quantity="other">Matched %d messages in the last 7 days</item>
+    </plurals>
+    <plurals name="keyword_matches_value">
+        <item quantity="one">%d in the last 30 days</item>
+        <item quantity="other">%d in the last 30 days</item>
+    </plurals>
+    <plurals name="keyword_week_count">
+        <item quantity="one">%d this week</item>
+        <item quantity="other">%d this week</item>
+    </plurals>
+    <plurals name="keyword_apps_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <string-array name="keyword_suggestions">
+        <item>OTP, code, verification</item>
+        <item>urgent</item>
+        <item>payment</item>
+        <item>delivery</item>
+        <item>call me</item>
+    </string-array>
     <string name="alerts_blocked">Notification History can\'t show alerts right now</string>
     <string name="alerts_allow">Allow</string>
 
@@ -623,9 +684,13 @@ Find “Notification History” → Turn ON access.
         <item quantity="one">%d saved</item>
         <item quantity="other">%d saved</item>
     </plurals>
+    <string name="home_keyword_alerts_none">Get alerted on important words</string>
+    <plurals name="home_keyword_alerts_count">
+        <item quantity="one">%d keyword</item>
+        <item quantity="other">%d keywords</item>
+    </plurals>
     <string name="premium_sheet_benefit_forever">Keep history forever</string>
     <string name="premium_sheet_benefit_backup">Backup &amp; export</string>
-    <string name="premium_sheet_benefit_keywords">Keyword alerts</string>
     <string name="premium_sheet_benefit_hidden">Hidden apps</string>
     <string name="premium_sheet_benefit_insights">Advanced insights</string>
     <string name="premium_sheet_benefit_block">Block words</string>

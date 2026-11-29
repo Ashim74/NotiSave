@@ -575,6 +575,77 @@
     <string name="keyword_intro">Получайте оповещение, если сохранённое уведомление содержит одно из этих слов: код, имя, «срочно».</string>
     <string name="keyword_add_hint">Добавить ключевое слово</string>
     <string name="keyword_empty">Ключевых слов пока нет</string>
+    <string name="alert_action_copy">Копировать</string>
+    <string name="alert_action_copy_code">Копировать %1$s</string>
+    <string name="alert_action_open_app">Открыть %1$s</string>
+    <string name="alert_copied">Скопировано</string>
+    <string name="keyword_from_message">Оповещение по слову</string>
+    <string name="keyword_from_message_title">Оповещать, когда в сообщении есть</string>
+    <string name="keyword_add">Добавить</string>
+    <string name="keyword_added">Оповещение по слову добавлено</string>
+    <string name="keyword_group_hint">Несколько слов для одного оповещения разделяйте запятыми: OTP, код</string>
+    <string name="alert_action_snooze">Без звука на 1 час</string>
+    <string name="alert_snoozed">«%1$s»: без звука на 1 час</string>
+    <string name="keyword_important_channel_name">Важные оповещения по словам</string>
+    <string name="keyword_important_channel_description">Громкие оповещения для важных слов</string>
+    <string name="keyword_matches_title">Совпадения</string>
+    <string name="keyword_matches_all">Все</string>
+    <string name="keyword_matches_empty">Нет совпадений за последние 30 дней</string>
+    <string name="keyword_quiet_hours">Тихие часы</string>
+    <string name="keyword_quiet_hours_off">Выкл.</string>
+    <string name="keyword_quiet_hours_hint">Оповещения приходят без звука. Важные слова всё равно звучат.</string>
+    <string name="keyword_quiet_from">С</string>
+    <string name="keyword_quiet_to">До</string>
+    <string name="keyword_turn_off">Выключить</string>
+    <string name="keyword_paused">На паузе</string>
+    <string name="keyword_muted_until">Без звука до %1$s</string>
+    <string name="keyword_important">Важное</string>
+    <string name="keyword_important_hint">Громче, даже в тихие часы</string>
+    <string name="keyword_on">Оповещения включены</string>
+    <string name="keyword_apps_title">Только в этих приложениях</string>
+    <string name="keyword_apps_hint">Не выбрано: все сохраняемые приложения</string>
+    <string name="keyword_senders_title">Только от</string>
+    <string name="keyword_senders_hint">Добавьте имя или группу</string>
+    <string name="keyword_senders_any">Не добавлено: от всех</string>
+    <string name="keyword_last_week">Последние 7 дней</string>
+    <string name="keyword_delete">Удалить слово</string>
+    <plurals name="alert_keyword_title_many">
+        <item quantity="one">«%2$s» от %3$s — сообщений: %1$d</item>
+        <item quantity="few">«%2$s» от %3$s — сообщений: %1$d</item>
+        <item quantity="many">«%2$s» от %3$s — сообщений: %1$d</item>
+        <item quantity="other">«%2$s» от %3$s — сообщений: %1$d</item>
+    </plurals>
+    <plurals name="keyword_test_count">
+        <item quantity="one">Совпадений за 7 дней: %d</item>
+        <item quantity="few">Совпадений за 7 дней: %d</item>
+        <item quantity="many">Совпадений за 7 дней: %d</item>
+        <item quantity="other">Совпадений за 7 дней: %d</item>
+    </plurals>
+    <plurals name="keyword_matches_value">
+        <item quantity="one">За 30 дней: %d</item>
+        <item quantity="few">За 30 дней: %d</item>
+        <item quantity="many">За 30 дней: %d</item>
+        <item quantity="other">За 30 дней: %d</item>
+    </plurals>
+    <plurals name="keyword_week_count">
+        <item quantity="one">На этой неделе: %d</item>
+        <item quantity="few">На этой неделе: %d</item>
+        <item quantity="many">На этой неделе: %d</item>
+        <item quantity="other">На этой неделе: %d</item>
+    </plurals>
+    <plurals name="keyword_apps_count">
+        <item quantity="one">Приложений: %d</item>
+        <item quantity="few">Приложений: %d</item>
+        <item quantity="many">Приложений: %d</item>
+        <item quantity="other">Приложений: %d</item>
+    </plurals>
+    <string-array name="keyword_suggestions">
+        <item>OTP, код, подтверждение</item>
+        <item>срочно</item>
+        <item>оплата</item>
+        <item>доставка</item>
+        <item>позвони мне</item>
+    </string-array>
     <string name="alerts_blocked">Notification History сейчас не может показывать оповещения</string>
     <string name="alerts_allow">Разрешить</string>
 
@@ -643,9 +714,15 @@
         <item quantity="many">Сохранено: %d</item>
         <item quantity="other">Сохранено: %d</item>
     </plurals>
+    <string name="home_keyword_alerts_none">Оповещения о важных словах</string>
+    <plurals name="home_keyword_alerts_count">
+        <item quantity="one">Ключевых слов: %d</item>
+        <item quantity="few">Ключевых слов: %d</item>
+        <item quantity="many">Ключевых слов: %d</item>
+        <item quantity="other">Ключевых слов: %d</item>
+    </plurals>
     <string name="premium_sheet_benefit_forever">Бессрочное хранение истории</string>
     <string name="premium_sheet_benefit_backup">Резервная копия и экспорт</string>
-    <string name="premium_sheet_benefit_keywords">Оповещения по ключевым словам</string>
     <string name="premium_sheet_benefit_hidden">Скрытые приложения</string>
     <string name="premium_sheet_benefit_insights">Расширенная статистика</string>
     <string name="premium_sheet_benefit_block">Запрещённые слова</string>

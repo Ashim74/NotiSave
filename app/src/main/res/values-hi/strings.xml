@@ -493,6 +493,67 @@
     <string name="keyword_intro">जब किसी सेव किए गए नोटिफ़िकेशन में इनमें से कोई शब्द हो, तो अलर्ट पाएं: कोई OTP, कोई नाम, “ज़रूरी”।</string>
     <string name="keyword_add_hint">कीवर्ड जोड़ें</string>
     <string name="keyword_empty">अभी कोई कीवर्ड नहीं</string>
+    <string name="alert_action_copy">कॉपी</string>
+    <string name="alert_action_copy_code">%1$s कॉपी करें</string>
+    <string name="alert_action_open_app">%1$s खोलें</string>
+    <string name="alert_copied">कॉपी हो गया</string>
+    <string name="keyword_from_message">कीवर्ड अलर्ट</string>
+    <string name="keyword_from_message_title">जब मैसेज में ये हो तो अलर्ट दें</string>
+    <string name="keyword_add">जोड़ें</string>
+    <string name="keyword_added">कीवर्ड अलर्ट जुड़ गया</string>
+    <string name="keyword_group_hint">एक अलर्ट में कई शब्द कॉमा से अलग करें: OTP, code</string>
+    <string name="alert_action_snooze">1 घंटे के लिए म्यूट</string>
+    <string name="alert_snoozed">“%1$s” 1 घंटे के लिए म्यूट</string>
+    <string name="keyword_important_channel_name">ज़रूरी कीवर्ड अलर्ट</string>
+    <string name="keyword_important_channel_description">ज़रूरी चुने गए कीवर्ड के लिए तेज़ अलर्ट</string>
+    <string name="keyword_matches_title">मैच</string>
+    <string name="keyword_matches_all">सभी</string>
+    <string name="keyword_matches_empty">पिछले 30 दिनों में कोई मैच नहीं</string>
+    <string name="keyword_quiet_hours">शांत समय</string>
+    <string name="keyword_quiet_hours_off">बंद</string>
+    <string name="keyword_quiet_hours_hint">अलर्ट बिना आवाज़ के आएंगे। ज़रूरी कीवर्ड फिर भी बजेंगे।</string>
+    <string name="keyword_quiet_from">से</string>
+    <string name="keyword_quiet_to">तक</string>
+    <string name="keyword_turn_off">बंद करें</string>
+    <string name="keyword_paused">रुका हुआ</string>
+    <string name="keyword_muted_until">%1$s तक म्यूट</string>
+    <string name="keyword_important">ज़रूरी</string>
+    <string name="keyword_important_hint">तेज़ आवाज़, शांत समय में भी</string>
+    <string name="keyword_on">अलर्ट चालू</string>
+    <string name="keyword_apps_title">सिर्फ़ इन ऐप्स में</string>
+    <string name="keyword_apps_hint">कोई नहीं चुना: सभी सेव ऐप्स</string>
+    <string name="keyword_senders_title">सिर्फ़ इनसे</string>
+    <string name="keyword_senders_hint">नाम या ग्रुप जोड़ें</string>
+    <string name="keyword_senders_any">कोई नहीं जोड़ा: कोई भी</string>
+    <string name="keyword_last_week">पिछले 7 दिन</string>
+    <string name="keyword_delete">कीवर्ड हटाएं</string>
+    <plurals name="alert_keyword_title_many">
+        <item quantity="one">%3$s से “%2$s” वाला %1$d मैसेज</item>
+        <item quantity="other">%3$s से “%2$s” वाले %1$d मैसेज</item>
+    </plurals>
+    <plurals name="keyword_test_count">
+        <item quantity="one">पिछले 7 दिनों में %d मैसेज से मैच</item>
+        <item quantity="other">पिछले 7 दिनों में %d मैसेज से मैच</item>
+    </plurals>
+    <plurals name="keyword_matches_value">
+        <item quantity="one">पिछले 30 दिनों में %d</item>
+        <item quantity="other">पिछले 30 दिनों में %d</item>
+    </plurals>
+    <plurals name="keyword_week_count">
+        <item quantity="one">इस हफ़्ते %d</item>
+        <item quantity="other">इस हफ़्ते %d</item>
+    </plurals>
+    <plurals name="keyword_apps_count">
+        <item quantity="one">%d ऐप</item>
+        <item quantity="other">%d ऐप्स</item>
+    </plurals>
+    <string-array name="keyword_suggestions">
+        <item>OTP, code, कोड</item>
+        <item>urgent, ज़रूरी</item>
+        <item>payment, पेमेंट</item>
+        <item>delivery, डिलीवरी</item>
+        <item>call me, कॉल करो</item>
+    </string-array>
     <string name="alerts_blocked">Notification History अभी अलर्ट नहीं दिखा सकता</string>
     <string name="alerts_allow">अनुमति दें</string>
     <string name="hidden_intro">छिपे हुए ऐप हिस्ट्री, होम और इनसाइट में नहीं दिखते। उनके नोटिफ़िकेशन फिर भी सेव होते हैं; उन्हें यहां से खोलें।</string>
@@ -548,9 +609,13 @@
         <item quantity="one">%d सेव की गई</item>
         <item quantity="other">%d सेव की गईं</item>
     </plurals>
+    <string name="home_keyword_alerts_none">ज़रूरी शब्दों पर अलर्ट पाएं</string>
+    <plurals name="home_keyword_alerts_count">
+        <item quantity="one">%d कीवर्ड</item>
+        <item quantity="other">%d कीवर्ड</item>
+    </plurals>
     <string name="premium_sheet_benefit_forever">हिस्ट्री हमेशा रखें</string>
     <string name="premium_sheet_benefit_backup">बैकअप और एक्सपोर्ट</string>
-    <string name="premium_sheet_benefit_keywords">कीवर्ड अलर्ट</string>
     <string name="premium_sheet_benefit_hidden">छिपे हुए ऐप</string>
     <string name="premium_sheet_benefit_insights">बेहतर इनसाइट</string>
     <string name="premium_sheet_benefit_block">शब्द ब्लॉक करें</string>

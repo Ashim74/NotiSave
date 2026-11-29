@@ -535,6 +535,62 @@
     <string name="keyword_intro">保存された通知にこれらの単語（ワンタイム パスワード、名前、「至急」など）が含まれていると、アラートでお知らせします。</string>
     <string name="keyword_add_hint">キーワードを追加</string>
     <string name="keyword_empty">キーワードはまだありません</string>
+    <string name="alert_action_copy">コピー</string>
+    <string name="alert_action_copy_code">%1$s をコピー</string>
+    <string name="alert_action_open_app">%1$s を開く</string>
+    <string name="alert_copied">コピーしました</string>
+    <string name="keyword_from_message">キーワード アラート</string>
+    <string name="keyword_from_message_title">メッセージにこの言葉があれば通知</string>
+    <string name="keyword_add">追加</string>
+    <string name="keyword_added">キーワード アラートを追加しました</string>
+    <string name="keyword_group_hint">1 つのアラートに複数の言葉を入れるときはカンマで区切ります: OTP, コード</string>
+    <string name="alert_action_snooze">1 時間ミュート</string>
+    <string name="alert_snoozed">「%1$s」を 1 時間ミュートしました</string>
+    <string name="keyword_important_channel_name">重要なキーワード アラート</string>
+    <string name="keyword_important_channel_description">重要にしたキーワード用の大きめのアラート</string>
+    <string name="keyword_matches_title">一致</string>
+    <string name="keyword_matches_all">すべて</string>
+    <string name="keyword_matches_empty">過去 30 日間に一致はありません</string>
+    <string name="keyword_quiet_hours">おやすみ時間</string>
+    <string name="keyword_quiet_hours_off">オフ</string>
+    <string name="keyword_quiet_hours_hint">アラートは音なしで届きます。重要なキーワードは鳴ります。</string>
+    <string name="keyword_quiet_from">開始</string>
+    <string name="keyword_quiet_to">終了</string>
+    <string name="keyword_turn_off">オフにする</string>
+    <string name="keyword_paused">一時停止中</string>
+    <string name="keyword_muted_until">%1$s までミュート</string>
+    <string name="keyword_important">重要</string>
+    <string name="keyword_important_hint">おやすみ時間中も大きな音で通知</string>
+    <string name="keyword_on">アラート オン</string>
+    <string name="keyword_apps_title">このアプリのみ</string>
+    <string name="keyword_apps_hint">未選択: 保存中のすべてのアプリ</string>
+    <string name="keyword_senders_title">この相手のみ</string>
+    <string name="keyword_senders_hint">名前またはグループを追加</string>
+    <string name="keyword_senders_any">未追加: すべての相手</string>
+    <string name="keyword_last_week">過去 7 日間</string>
+    <string name="keyword_delete">キーワードを削除</string>
+    <plurals name="alert_keyword_title_many">
+        <item quantity="other">%3$s から「%2$s」を含むメッセージ %1$d 件</item>
+    </plurals>
+    <plurals name="keyword_test_count">
+        <item quantity="other">過去 7 日間に %d 件一致</item>
+    </plurals>
+    <plurals name="keyword_matches_value">
+        <item quantity="other">過去 30 日間に %d 件</item>
+    </plurals>
+    <plurals name="keyword_week_count">
+        <item quantity="other">今週 %d 件</item>
+    </plurals>
+    <plurals name="keyword_apps_count">
+        <item quantity="other">%d 個のアプリ</item>
+    </plurals>
+    <string-array name="keyword_suggestions">
+        <item>OTP, コード, 認証</item>
+        <item>至急</item>
+        <item>支払い</item>
+        <item>配達</item>
+        <item>電話して</item>
+    </string-array>
     <string name="alerts_blocked">現在 Notification History はアラートを表示できません</string>
     <string name="alerts_allow">許可</string>
 
@@ -593,9 +649,12 @@
     <plurals name="home_saved_media_count">
         <item quantity="other">%d 件保存済み</item>
     </plurals>
+    <string name="home_keyword_alerts_none">大切な言葉が届いたら通知</string>
+    <plurals name="home_keyword_alerts_count">
+        <item quantity="other">%d 件のキーワード</item>
+    </plurals>
     <string name="premium_sheet_benefit_forever">履歴を無期限に保存</string>
     <string name="premium_sheet_benefit_backup">バックアップとエクスポート</string>
-    <string name="premium_sheet_benefit_keywords">キーワード アラート</string>
     <string name="premium_sheet_benefit_hidden">非表示のアプリ</string>
     <string name="premium_sheet_benefit_insights">高度な分析</string>
     <string name="premium_sheet_benefit_block">単語をブロック</string>

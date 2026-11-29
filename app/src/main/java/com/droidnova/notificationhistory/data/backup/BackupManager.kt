@@ -67,6 +67,7 @@ class BackupManager(private val context: Context) {
             json.name(KEY_CREATED_AT).value(System.currentTimeMillis())
             json.name(KEY_ALLOWED_APPS).stringArray(prefs.allowedApps.first())
             json.name(KEY_KEYWORDS).stringArray(prefs.keywordAlerts.first())
+            json.name(KEY_KEYWORD_SETTINGS).stringArray(prefs.exportKeywordSettings())
             json.name(KEY_HIDDEN_APPS).stringArray(prefs.hiddenApps.first())
             json.name(KEY_TITLE_FILTERS).stringSetMap(prefs.allTitleFilters.first())
             json.name(KEY_BLOCK_WORDS).stringSetMap(prefs.allBlockWords.first())
@@ -111,6 +112,7 @@ class BackupManager(private val context: Context) {
                     KEY_FORMAT -> sawFormat = json.nextString() == FORMAT
                     KEY_ALLOWED_APPS -> json.readStrings().let { apps -> prefs.setAllowedApps(prefs.allowedApps.first() + apps) }
                     KEY_KEYWORDS -> json.readStrings().forEach { prefs.addKeywordAlert(it) }
+                    KEY_KEYWORD_SETTINGS -> prefs.importKeywordSettings(json.readStrings())
                     KEY_HIDDEN_APPS -> json.readStrings().forEach { prefs.setAppHidden(it, hidden = true) }
                     KEY_TITLE_FILTERS -> json.readStringSetMap().forEach { (pkg, words) ->
                         words.forEach { prefs.addTitleFilter(pkg, it) }
@@ -265,6 +267,7 @@ class BackupManager(private val context: Context) {
         const val KEY_CREATED_AT = "createdAt"
         const val KEY_ALLOWED_APPS = "allowedApps"
         const val KEY_KEYWORDS = "keywordAlerts"
+        const val KEY_KEYWORD_SETTINGS = "keywordSettings"
         const val KEY_HIDDEN_APPS = "hiddenApps"
         const val KEY_TITLE_FILTERS = "titleFilters"
         const val KEY_BLOCK_WORDS = "blockWords"

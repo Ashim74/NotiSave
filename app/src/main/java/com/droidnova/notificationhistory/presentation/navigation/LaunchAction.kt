@@ -20,6 +20,12 @@ enum class LaunchAction {
         const val OPEN_HISTORY = "history"
         /** Set by the widget's free-user prompt: opens the Premium sheet. */
         const val OPEN_PREMIUM = "premium"
+        /** Set by a keyword alert: the saved message (row id) to open over History. */
+        const val EXTRA_NOTIFICATION_ID = "notification_id"
+
+        /** The saved message a keyword alert asks to open, or null. */
+        fun notificationId(intent: Intent?): Long? =
+            intent?.getLongExtra(EXTRA_NOTIFICATION_ID, 0L)?.takeIf { it > 0L }
 
         fun from(intent: Intent?): LaunchAction = when {
             intent == null -> None

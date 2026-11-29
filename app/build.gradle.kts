@@ -23,8 +23,8 @@ android     {
         applicationId = "com.droidnova.notificationhistory"
         minSdk = 26
         targetSdk = 36
-        versionCode = 34
-        versionName = "1.35"
+        versionCode = 36
+        versionName = "1.36"
 
         buildConfigField("String", "PLAY_STORE_LICENSE_KEY", "\"${project.findProperty("PLAY_STORE_LICENSE_KEY")}\"")
 

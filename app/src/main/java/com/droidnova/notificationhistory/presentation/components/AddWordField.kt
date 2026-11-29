@@ -38,7 +38,9 @@ fun AddWordField(
     onAdd: (String) -> Unit,
     modifier: Modifier = Modifier,
     locked: Boolean = false,
-    onLocked: () -> Unit = {}
+    onLocked: () -> Unit = {},
+    /** Follows what is typed (cleared after adding). */
+    onInputChange: (String) -> Unit = {}
 ) {
     var input by remember { mutableStateOf("") }
     val submit = {
@@ -47,12 +49,16 @@ fun AddWordField(
             input.isNotBlank() -> {
                 onAdd(input.trim())
                 input = ""
+                onInputChange("")
             }
         }
     }
     TextField(
         value = input,
-        onValueChange = { input = it },
+        onValueChange = {
+            input = it
+            onInputChange(it)
+        },
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
         shape = RoundedCornerShape(50),

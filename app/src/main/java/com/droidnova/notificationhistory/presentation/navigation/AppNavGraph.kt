@@ -88,6 +88,9 @@ import com.droidnova.notificationhistory.ads.CollapsibleAdBanner
 import com.droidnova.notificationhistory.ads.rememberShowAds
 import com.droidnova.notificationhistory.presentation.screens.about.AboutScreen
 import com.droidnova.notificationhistory.presentation.screens.alerts.KeywordAlertsScreen
+import com.droidnova.notificationhistory.presentation.screens.alerts.KeywordMatchesScreen
+import com.droidnova.notificationhistory.presentation.screens.alerts.KeywordRuleScreen
+import com.droidnova.notificationhistory.presentation.components.NotificationDetailsDialog
 import com.droidnova.notificationhistory.presentation.screens.deleted.DeletedMessagesScreen
 import com.droidnova.notificationhistory.presentation.screens.media.SavedMediaScreen
 import com.droidnova.notificationhistory.presentation.screens.hidden.HiddenAppsScreen
@@ -219,6 +222,19 @@ private fun MainShell(mainViewModel: MainViewModel, launchAction: LaunchAction) 
     }
     PremiumUpsell(mainViewModel, visible = showLaunchPremium, onDismiss = { showLaunchPremium = false })
 
+    // A tapped keyword alert: its message opens over History.
+    val openedFromAlert by mainViewModel.openedFromAlert.collectAsState()
+    LaunchedEffect(openedFromAlert?.id) {
+        if (openedFromAlert != null) navController.navigateToTab(Screens.History.route)
+    }
+    openedFromAlert?.let { notification ->
+        NotificationDetailsDialog(
+            notification = notification,
+            onDismiss = mainViewModel::closeOpenedFromAlert,
+            mainViewModel = mainViewModel
+        )
+    }
+
     Column(
         // The NavigationBar pads itself for the gesture bar; without it the column must.
         modifier = if (showTabBar) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars)
@@ -291,6 +307,16 @@ private fun MainShell(mainViewModel: MainViewModel, launchAction: LaunchAction) 
                 composable(Screens.KeywordAlerts.route) {
                     KeywordAlertsScreen(navController, mainViewModel)
                 }
+                composable(Screens.KeywordMatches.route) {
+                    KeywordMatchesScreen(navController, mainViewModel)
+                }
+                composable(
+                    route = Screens.KeywordRule.route,
+                    arguments = listOf(navArgument(Screens.KeywordRule.ENTRY_ARG) { type = NavType.StringType })
+                ) { entry ->
+                    val keyword = entry.arguments?.getString(Screens.KeywordRule.ENTRY_ARG) ?: return@composable
+                    KeywordRuleScreen(keyword, navController, mainViewModel)
+                }
                 composable(Screens.HiddenApps.route) {
                     HiddenAppsScreen(navController, mainViewModel)
                 }
@@ -331,7 +357,10 @@ private fun MainShell(mainViewModel: MainViewModel, launchAction: LaunchAction) 
         if (showTabBar) {
             AppNavigationBar(
                 currentRoute = currentRoute,
-                onNavigate = { route -> navController.navigateToTab(route) }
+                onNavigate = { route ->
+                    // Settings always opens at the top, not where it was last left.
+                    navController.navigateToTab(route, restoreState = route != Screens.AppSettings.route)
+                }
             )
         }
     }

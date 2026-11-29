@@ -1,6 +1,8 @@
 package com.droidnova.notificationhistory.service
 
 import android.app.Notification
+import android.app.PendingIntent
+import com.droidnova.notificationhistory.data.model.TimeOfDayRange
 import android.content.ComponentName
 import android.os.Handler
 import android.os.Looper
@@ -80,10 +82,13 @@ class NotificationListener : NotificationListenerService() {
     @Volatile private var historyRetentionDays: Int = SettingState.DEFAULT_HISTORY_RETENTION_DAYS
     @Volatile private var titleFilters: Map<String, Set<String>> = emptyMap()
 
+    // Keyword alerts are free.
+    @Volatile private var keywordRules: List<KeywordRule> = emptyList()
+    @Volatile private var keywordQuietHours: TimeOfDayRange? = null
+
     // Premium features; each only acts while isPremium is true.
     @Volatile private var isPremium: Boolean = false
     @Volatile private var blockWords: Map<String, Set<String>> = emptyMap()
-    @Volatile private var keywordAlerts: Set<String> = emptySet()
     @Volatile private var deletedAlertsEnabled: Boolean = true
     @Volatile private var saveMediaEnabled: Boolean = true
 
@@ -150,7 +155,8 @@ class NotificationListener : NotificationListenerService() {
         }
         serviceScope.launch { prefs.isPremium.collect { isPremium = it } }
         serviceScope.launch { prefs.allBlockWords.collect { blockWords = it } }
-        serviceScope.launch { prefs.keywordAlerts.collect { keywordAlerts = it } }
+        serviceScope.launch { prefs.keywordRules.collect { keywordRules = it } }
+        serviceScope.launch { prefs.keywordQuietHours.collect { keywordQuietHours = it } }
         serviceScope.launch { prefs.deletedAlertsEnabled.collect { deletedAlertsEnabled = it } }
         serviceScope.launch { prefs.saveMediaEnabled.collect { saveMediaEnabled = it } }
     }
@@ -372,7 +378,7 @@ class NotificationListener : NotificationListenerService() {
                         else -> saveNotification(dao, row, verdict, outcome)
                     }
                 }
-                raiseAlerts(outcome)
+                raiseAlerts(outcome, sourceIntent = notification.contentIntent)
                 // Debounced, and a no-op when no widget is on the home screen.
                 if (outcome.saved.isNotEmpty() || outcome.recovered.isNotEmpty()) {
                     WidgetUpdater.request(applicationContext)
@@ -462,8 +468,7 @@ class NotificationListener : NotificationListenerService() {
                 contentFingerprint = fingerprint,
                 messageTime = messageTime
             )
-            dao.insertApp(saved)
-            outcome.saved += saved
+            outcome.saved += saved.copy(id = dao.insertApp(saved))
         }
     }
 
@@ -626,11 +631,13 @@ class NotificationListener : NotificationListenerService() {
         }
     }
 
-    /** Premium alerts for what this post saved or recovered. */
-    private fun raiseAlerts(outcome: CaptureOutcome) {
-        if (!isPremium) return
+    /**
+     * Alerts for what this post saved (keyword, free) or recovered (deleted, Premium). [sourceIntent] is the posting
+     * notification's tap action, reused by a keyword alert's "Open" button.
+     */
+    private fun raiseAlerts(outcome: CaptureOutcome, sourceIntent: PendingIntent? = null) {
         val context = applicationContext
-        if (deletedAlertsEnabled) {
+        if (isPremium && deletedAlertsEnabled) {
             outcome.recovered.forEach { original ->
                 SmartAlerts.showDeletedMessage(
                     context,
@@ -641,16 +648,28 @@ class NotificationListener : NotificationListenerService() {
                 )
             }
         }
-        val keywords = keywordAlerts
-        if (keywords.isNotEmpty()) {
+        val rules = keywordRules
+        if (rules.isNotEmpty()) {
+            val now = System.currentTimeMillis()
+            val quiet = keywordQuietHours?.let { range ->
+                val time = java.time.LocalTime.now()
+                (time.hour * 60 + time.minute) in range
+            } ?: false
             outcome.saved.forEach { saved ->
-                val keyword = matchedKeyword("${saved.title}\n${saved.message}", keywords) ?: return@forEach
+                val match = matchKeywordRule(
+                    rules, saved.packageName, saved.title, saved.message, saved.conversationName, now
+                ) ?: return@forEach
                 SmartAlerts.showKeyword(
                     context,
-                    keyword = keyword,
+                    match = match,
                     appName = fetchAppName(packageManager, saved.packageName),
                     sender = saved.title,
-                    message = saved.message
+                    message = saved.message,
+                    notificationId = saved.id,
+                    packageName = saved.packageName,
+                    chatKey = saved.conversationKey ?: saved.notificationKey ?: saved.title,
+                    sourceIntent = sourceIntent,
+                    quiet = quiet
                 )
             }
         }
@@ -684,8 +703,7 @@ class NotificationListener : NotificationListenerService() {
             )
         ) return
         if (isOwnReplyEcho(dao, row.conversationKey, row.message, now)) return
-        dao.insertApp(row)
-        outcome.saved += row
+        outcome.saved += row.copy(id = dao.insertApp(row))
     }
 
     /** True when [text] is a reply this app just sent into the chat, echoed back by the chat app. */

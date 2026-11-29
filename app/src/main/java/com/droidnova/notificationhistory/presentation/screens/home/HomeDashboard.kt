@@ -63,6 +63,7 @@ import com.droidnova.notificationhistory.presentation.components.ListRow
 import com.droidnova.notificationhistory.presentation.components.ProBadge
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.PermMedia
+import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.ui.res.pluralStringResource
 import com.droidnova.notificationhistory.presentation.components.appearIn
 import com.droidnova.notificationhistory.presentation.components.fitToWidth
@@ -106,7 +107,10 @@ internal fun HomeDashboard(
     onTurnOnAutoReconnect: () -> Unit = {},
     /** Saved photos and voice notes (Premium); the row below "Deleted messages". */
     savedMediaCount: Int = 0,
-    onSavedMedia: () -> Unit = {}
+    onSavedMedia: () -> Unit = {},
+    /** Keyword alerts (free); the row below saved photos. */
+    keywordCount: Int = 0,
+    onKeywordAlerts: () -> Unit = {}
 ) {
     val side = Modifier.padding(horizontal = Dimens.ScreenHorizontal)
     val noAppsSelected = state.userToggleTracking && state.selectedAppsCount == 0
@@ -220,6 +224,19 @@ internal fun HomeDashboard(
                     }
                 },
                 onClick = onSavedMedia
+            )
+        }
+        item(key = "keyword-alerts") {
+            ListRow(
+                modifier = side.padding(top = 8.dp).appearIn(10),
+                title = stringResource(R.string.settings_keyword_alerts),
+                value = if (keywordCount > 0) {
+                    pluralStringResource(R.plurals.home_keyword_alerts_count, keywordCount, keywordCount)
+                } else {
+                    stringResource(R.string.home_keyword_alerts_none)
+                },
+                leading = { IconBadge(Icons.Outlined.Sell, accent = AccentColors.Amber, size = 38.dp) },
+                onClick = onKeywordAlerts
             )
         }
 

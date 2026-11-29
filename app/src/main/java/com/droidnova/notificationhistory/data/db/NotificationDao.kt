@@ -545,6 +545,10 @@ interface NotificationDao {
     @Query("SELECT * FROM apps WHERE id = :id")
     suspend fun findById(id: Long): NotificationEntity?
 
+    /** Newest saved (not trashed) rows since [since]; keyword matches are found among these. */
+    @Query("SELECT * FROM apps WHERE isTrashed = 0 AND receivedAt >= :since ORDER BY receivedAt DESC LIMIT :limit")
+    suspend fun activeSince(since: Long, limit: Int): List<NotificationEntity>
+
     // ---- Saved photos / voice notes ----
 
     /** True when the message at this thread position already has its media saved. */

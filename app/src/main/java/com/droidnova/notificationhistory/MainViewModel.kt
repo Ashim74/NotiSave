@@ -37,6 +37,10 @@ import com.droidnova.notificationhistory.service.DeletionLog
 import com.droidnova.notificationhistory.service.ReplyTarget
 import com.droidnova.notificationhistory.service.ReplyTargetStore
 import com.droidnova.notificationhistory.service.SavedMedia
+import com.droidnova.notificationhistory.service.KeywordRule
+import com.droidnova.notificationhistory.service.KeywordMatchItem
+import com.droidnova.notificationhistory.service.matchKeywordRule
+import com.droidnova.notificationhistory.service.normalizeKeywordEntry
 import com.droidnova.notificationhistory.utils.Analytics
 import com.droidnova.notificationhistory.utils.CrashReporter
 import com.droidnova.notificationhistory.utils.getInstalledApps
@@ -212,6 +216,89 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun removeKeywordAlert(word: String) {
         viewModelScope.launch { userPrefs.removeKeywordAlert(word) }
+    }
+
+    /** Keyword alerts with their own settings, newest first. */
+    val keywordRules: StateFlow<List<KeywordRule>> =
+        userPrefs.keywordRules.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val keywordQuietHours: StateFlow<TimeOfDayRange?> =
+        userPrefs.keywordQuietHours.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun setKeywordApps(entry: String, apps: Set<String>) {
+        viewModelScope.launch { userPrefs.setKeywordApps(entry, apps) }
+    }
+
+    fun setKeywordSenders(entry: String, senders: Set<String>) {
+        viewModelScope.launch { userPrefs.setKeywordSenders(entry, senders) }
+    }
+
+    fun setKeywordImportant(entry: String, important: Boolean) {
+        viewModelScope.launch { userPrefs.setKeywordImportant(entry, important) }
+    }
+
+    /** Pausing lasts until switched back on; switching on also ends a one-hour mute. */
+    fun setKeywordPaused(entry: String, paused: Boolean) {
+        viewModelScope.launch { userPrefs.setKeywordPausedUntil(entry, if (paused) KeywordRule.PAUSED else 0L) }
+    }
+
+    fun setKeywordQuietHours(range: TimeOfDayRange?) {
+        viewModelScope.launch { userPrefs.setKeywordQuietHours(range) }
+    }
+
+    /** Saved rows of the last [KEYWORD_SCAN_DAYS] days, read when a keyword screen opens. */
+    private val keywordScan = MutableStateFlow<List<NotificationEntity>?>(null)
+
+    fun refreshKeywordScan() {
+        viewModelScope.launch {
+            val since = System.currentTimeMillis() - KEYWORD_SCAN_DAYS * DAY_MS
+            keywordScan.value = withContext(Dispatchers.IO) { dao.activeSince(since, KEYWORD_SCAN_LIMIT) }
+        }
+    }
+
+    /** Saved messages that match a keyword (paused ones too), newest first; null while loading. */
+    val keywordMatches: StateFlow<List<KeywordMatchItem>?> =
+        combine(keywordScan, userPrefs.keywordRules) { rows, rules ->
+            rows?.mapNotNull { row ->
+                val match = matchKeywordRule(
+                    rules, row.packageName, row.title, row.message, row.conversationName,
+                    now = 0L, includePaused = true
+                ) ?: return@mapNotNull null
+                KeywordMatchItem(convertEntityToModel(getApplication(), row), match.rule.entry, match.word)
+            }
+        }
+            .flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /**
+     * How a keyword that isn't saved yet (or is being edited) would have done over the last
+     * week: the messages it matches, newest first. Empty while nothing is loaded.
+     */
+    fun testKeyword(rule: KeywordRule): List<NotificationEntity> {
+        val rows = keywordScan.value ?: return emptyList()
+        if (normalizeKeywordEntry(rule.entry).isEmpty()) return emptyList()
+        val since = System.currentTimeMillis() - 7 * DAY_MS
+        val probe = rule.copy(entry = normalizeKeywordEntry(rule.entry), pausedUntil = 0L)
+        return rows.filter { row ->
+            row.receivedAt >= since && matchKeywordRule(
+                listOf(probe), row.packageName, row.title, row.message, row.conversationName, now = 0L
+            ) != null
+        }
+    }
+
+    /** A saved message a keyword alert asked to open; shown over History, then cleared. */
+    private val _openedFromAlert = MutableStateFlow<NotificationModel?>(null)
+    val openedFromAlert: StateFlow<NotificationModel?> = _openedFromAlert.asStateFlow()
+
+    fun openFromAlert(notificationId: Long) {
+        viewModelScope.launch {
+            val row = withContext(Dispatchers.IO) { dao.findById(notificationId) } ?: return@launch
+            _openedFromAlert.value = convertEntityToModel(getApplication(), row)
+        }
+    }
+
+    fun closeOpenedFromAlert() {
+        _openedFromAlert.value = null
     }
 
     val appColorCards: StateFlow<Boolean> =
@@ -1303,6 +1390,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private companion object {
         const val SEARCH_DEBOUNCE_MS = 300L
+        const val DAY_MS = 24 * 60 * 60 * 1000L
+        /** Keyword matches and counts look this far back, over at most this many rows. */
+        const val KEYWORD_SCAN_DAYS = 30
+        const val KEYWORD_SCAN_LIMIT = 5_000
         /** Rows per query when deleting chosen media (SQLite's bound-argument limit is 999). */
         const val MEDIA_DELETE_CHUNK = 500
         /** How long a cold start trusts the persisted "connected" flag before the live state. */

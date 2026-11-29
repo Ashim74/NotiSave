@@ -539,6 +539,62 @@
     <string name="keyword_intro">저장된 알림에 OTP, 이름, “긴급” 같은 단어가 포함되면 알려 드려요.</string>
     <string name="keyword_add_hint">키워드 추가</string>
     <string name="keyword_empty">아직 키워드가 없어요</string>
+    <string name="alert_action_copy">복사</string>
+    <string name="alert_action_copy_code">%1$s 복사</string>
+    <string name="alert_action_open_app">%1$s 열기</string>
+    <string name="alert_copied">복사됨</string>
+    <string name="keyword_from_message">키워드 알림</string>
+    <string name="keyword_from_message_title">메시지에 이 단어가 있으면 알림</string>
+    <string name="keyword_add">추가</string>
+    <string name="keyword_added">키워드 알림을 추가했습니다</string>
+    <string name="keyword_group_hint">알림 하나에 여러 단어를 넣으려면 쉼표로 구분하세요: OTP, 인증번호</string>
+    <string name="alert_action_snooze">1시간 무음</string>
+    <string name="alert_snoozed">“%1$s” 1시간 무음</string>
+    <string name="keyword_important_channel_name">중요 키워드 알림</string>
+    <string name="keyword_important_channel_description">중요로 표시한 키워드의 더 큰 알림</string>
+    <string name="keyword_matches_title">일치</string>
+    <string name="keyword_matches_all">전체</string>
+    <string name="keyword_matches_empty">최근 30일 동안 일치 항목 없음</string>
+    <string name="keyword_quiet_hours">방해 금지 시간</string>
+    <string name="keyword_quiet_hours_off">꺼짐</string>
+    <string name="keyword_quiet_hours_hint">알림이 소리 없이 옵니다. 중요 키워드는 계속 울립니다.</string>
+    <string name="keyword_quiet_from">시작</string>
+    <string name="keyword_quiet_to">종료</string>
+    <string name="keyword_turn_off">끄기</string>
+    <string name="keyword_paused">일시중지됨</string>
+    <string name="keyword_muted_until">%1$s까지 무음</string>
+    <string name="keyword_important">중요</string>
+    <string name="keyword_important_hint">방해 금지 시간에도 큰 소리</string>
+    <string name="keyword_on">알림 켜짐</string>
+    <string name="keyword_apps_title">이 앱에서만</string>
+    <string name="keyword_apps_hint">선택 안 함: 저장 중인 모든 앱</string>
+    <string name="keyword_senders_title">이 사람에게서만</string>
+    <string name="keyword_senders_hint">이름 또는 그룹 추가</string>
+    <string name="keyword_senders_any">추가 안 함: 누구나</string>
+    <string name="keyword_last_week">최근 7일</string>
+    <string name="keyword_delete">키워드 삭제</string>
+    <plurals name="alert_keyword_title_many">
+        <item quantity="other">%3$s의 “%2$s” 메시지 %1$d개</item>
+    </plurals>
+    <plurals name="keyword_test_count">
+        <item quantity="other">최근 7일 동안 메시지 %d개와 일치</item>
+    </plurals>
+    <plurals name="keyword_matches_value">
+        <item quantity="other">최근 30일 동안 %d개</item>
+    </plurals>
+    <plurals name="keyword_week_count">
+        <item quantity="other">이번 주 %d개</item>
+    </plurals>
+    <plurals name="keyword_apps_count">
+        <item quantity="other">앱 %d개</item>
+    </plurals>
+    <string-array name="keyword_suggestions">
+        <item>OTP, 인증번호, 코드</item>
+        <item>긴급</item>
+        <item>결제</item>
+        <item>배송</item>
+        <item>전화해</item>
+    </string-array>
     <string name="alerts_blocked">지금은 Notification History가 알림을 표시할 수 없어요</string>
     <string name="alerts_allow">허용</string>
 
@@ -597,9 +653,12 @@
     <plurals name="home_saved_media_count">
         <item quantity="other">%d개 저장됨</item>
     </plurals>
+    <string name="home_keyword_alerts_none">중요한 단어가 오면 알림 받기</string>
+    <plurals name="home_keyword_alerts_count">
+        <item quantity="other">키워드 %d개</item>
+    </plurals>
     <string name="premium_sheet_benefit_forever">기록 영구 보관</string>
     <string name="premium_sheet_benefit_backup">백업 및 내보내기</string>
-    <string name="premium_sheet_benefit_keywords">키워드 알림</string>
     <string name="premium_sheet_benefit_hidden">숨긴 앱</string>
     <string name="premium_sheet_benefit_insights">고급 인사이트</string>
     <string name="premium_sheet_benefit_block">단어 차단</string>

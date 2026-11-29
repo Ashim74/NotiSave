@@ -80,6 +80,10 @@
 
         <!-- Premium home-screen widget: recent notifications. -->
         <receiver
+            android:name=".service.AlertActionReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".widget.RecentNotificationsWidgetReceiver"
             android:exported="true"
             android:label="@string/widget_title">

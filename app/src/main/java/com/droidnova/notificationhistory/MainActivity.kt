@@ -70,6 +70,7 @@ class MainActivity : FragmentActivity() {
         biometricGate = BiometricGate(this, onHandoff = appLock.controller::beginHandoff)
         val launchAction = LaunchAction.from(intent)
         if (launchAction == LaunchAction.Reconnect) Analytics.log(Analytics.RECONNECT_TAPPED)
+        if (savedInstanceState == null) LaunchAction.notificationId(intent)?.let(viewModel::openFromAlert)
         applyEdgeToEdge(darkTheme = null)
         billingManager = PremiumBillingManager(
             context = applicationContext,
@@ -130,6 +131,13 @@ class MainActivity : FragmentActivity() {
                 }
             }
         }
+    }
+
+    /** A keyword alert tapped while the app is already open (single top). */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        LaunchAction.notificationId(intent)?.let(viewModel::openFromAlert)
     }
 
     /** [darkTheme] null → follow the system (used before the preference is known). */

@@ -1,5 +1,13 @@
 package com.droidnova.notificationhistory.data.datastore
 
+import com.droidnova.notificationhistory.service.normalizeKeywordEntry
+import com.droidnova.notificationhistory.service.KeywordRule
+import com.droidnova.notificationhistory.service.RULE_SEPARATOR
+import com.droidnova.notificationhistory.service.buildKeywordRules
+import com.droidnova.notificationhistory.service.replaceRuleValues
+import com.droidnova.notificationhistory.data.model.TimeOfDayRange
+import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.KEYWORD_IMPORTANT
+import kotlinx.coroutines.flow.first
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -199,9 +207,100 @@ class UserPreferences(private val context: Context) {
     /** Words that raise an alert when a saved notification contains one. */
     val keywordAlerts: Flow<Set<String>> = context.dataStore.data.map { it[KEYWORD_ALERTS] ?: emptySet() }
 
-    suspend fun addKeywordAlert(word: String) = editStringSet(KEYWORD_ALERTS) { it + word.trim() }
+    suspend fun addKeywordAlert(word: String) {
+        val entry = normalizeKeywordEntry(word)
+        if (entry.isNotEmpty()) editStringSet(KEYWORD_ALERTS) { it + entry }
+    }
 
-    suspend fun removeKeywordAlert(word: String) = editStringSet(KEYWORD_ALERTS) { it - word }
+    /** Removes a keyword alert and all of its own settings. */
+    suspend fun removeKeywordAlert(word: String) {
+        context.dataStore.edit { prefs ->
+            prefs.editSet(KEYWORD_ALERTS) { it - word }
+            prefs.editSet(KEYWORD_IMPORTANT) { it - word }
+            listOf(DataStoreKeys.KEYWORD_RULE_APPS, DataStoreKeys.KEYWORD_RULE_SENDERS, DataStoreKeys.KEYWORD_RULE_PAUSED)
+                .forEach { key -> prefs.editSet(key) { replaceRuleValues(it, word, emptySet()) } }
+        }
+    }
+
+    /** Keyword alerts with their settings, newest first. */
+    val keywordRules: Flow<List<KeywordRule>> = context.dataStore.data.map { prefs ->
+        buildKeywordRules(
+            entries = prefs[KEYWORD_ALERTS].orEmpty(),
+            apps = prefs[DataStoreKeys.KEYWORD_RULE_APPS].orEmpty(),
+            senders = prefs[DataStoreKeys.KEYWORD_RULE_SENDERS].orEmpty(),
+            important = prefs[KEYWORD_IMPORTANT].orEmpty(),
+            paused = prefs[DataStoreKeys.KEYWORD_RULE_PAUSED].orEmpty()
+        )
+    }.distinctUntilChanged()
+
+    suspend fun setKeywordApps(entry: String, apps: Set<String>) =
+        editStringSet(DataStoreKeys.KEYWORD_RULE_APPS) { replaceRuleValues(it, entry, apps) }
+
+    suspend fun setKeywordSenders(entry: String, senders: Set<String>) =
+        editStringSet(DataStoreKeys.KEYWORD_RULE_SENDERS) { replaceRuleValues(it, entry, senders) }
+
+    suspend fun setKeywordImportant(entry: String, important: Boolean) =
+        editStringSet(KEYWORD_IMPORTANT) { if (important) it + entry else it - entry }
+
+    /** [until] 0 turns the keyword back on; [KeywordRule.PAUSED] pauses it until turned on. */
+    suspend fun setKeywordPausedUntil(entry: String, until: Long) =
+        editStringSet(DataStoreKeys.KEYWORD_RULE_PAUSED) {
+            replaceRuleValues(it, entry, if (until > 0L) setOf(until.toString()) else emptySet())
+        }
+
+    /** Quiet hours for keyword alerts (important ones still sound); null = off. */
+    val keywordQuietHours: Flow<TimeOfDayRange?> = context.dataStore.data.map { prefs ->
+        val start = prefs[DataStoreKeys.KEYWORD_QUIET_START]
+        val end = prefs[DataStoreKeys.KEYWORD_QUIET_END]
+        if (start == null || end == null || start == end) null
+        else runCatching { TimeOfDayRange(start, end) }.getOrNull()
+    }.distinctUntilChanged()
+
+    suspend fun setKeywordQuietHours(range: TimeOfDayRange?) {
+        context.dataStore.edit { prefs ->
+            if (range == null) {
+                prefs.remove(DataStoreKeys.KEYWORD_QUIET_START)
+                prefs.remove(DataStoreKeys.KEYWORD_QUIET_END)
+            } else {
+                prefs[DataStoreKeys.KEYWORD_QUIET_START] = range.startMinute
+                prefs[DataStoreKeys.KEYWORD_QUIET_END] = range.endMinute
+            }
+        }
+    }
+
+    /** Every keyword setting as tagged lines, for backups ("type␟entry␟value"). */
+    suspend fun exportKeywordSettings(): Set<String> {
+        val prefs = context.dataStore.data.first()
+        return buildSet {
+            prefs[DataStoreKeys.KEYWORD_RULE_APPS].orEmpty().forEach { add("apps$RULE_SEPARATOR$it") }
+            prefs[DataStoreKeys.KEYWORD_RULE_SENDERS].orEmpty().forEach { add("senders$RULE_SEPARATOR$it") }
+            prefs[KEYWORD_IMPORTANT].orEmpty().forEach { add("important$RULE_SEPARATOR$it") }
+        }
+    }
+
+    /** Adds what [exportKeywordSettings] wrote to the settings already here. */
+    suspend fun importKeywordSettings(lines: Collection<String>) {
+        context.dataStore.edit { prefs ->
+            lines.forEach { line ->
+                val type = line.substringBefore(RULE_SEPARATOR)
+                val rest = line.substringAfter(RULE_SEPARATOR, "")
+                if (rest.isEmpty()) return@forEach
+                when (type) {
+                    "apps" -> prefs.editSet(DataStoreKeys.KEYWORD_RULE_APPS) { it + rest }
+                    "senders" -> prefs.editSet(DataStoreKeys.KEYWORD_RULE_SENDERS) { it + rest }
+                    "important" -> prefs.editSet(KEYWORD_IMPORTANT) { it + rest }
+                }
+            }
+        }
+    }
+
+    private fun androidx.datastore.preferences.core.MutablePreferences.editSet(
+        key: Preferences.Key<Set<String>>,
+        change: (Set<String>) -> Set<String>
+    ) {
+        val next = change(this[key].orEmpty()).filterTo(linkedSetOf()) { it.isNotBlank() }
+        if (next.isEmpty()) remove(key) else this[key] = next
+    }
 
     /** Notification cards carry a light gradient of their app's icon color. On by default. */
     val appColorCards: Flow<Boolean> = context.dataStore.data.map { it[APP_COLOR_CARDS] ?: true }
