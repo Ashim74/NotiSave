@@ -32,7 +32,6 @@ import com.droidnova.notificationhistory.core.lock.LocalBiometricGate
 import com.droidnova.notificationhistory.presentation.screens.lock.AppLockGate
 import com.droidnova.notificationhistory.presentation.screens.lock.LockScreen
 import com.droidnova.notificationhistory.data.datastore.UserPreferences
-import com.droidnova.notificationhistory.presentation.components.LocalAppColorCards
 import com.droidnova.notificationhistory.presentation.navigation.AppNavGraph
 import com.droidnova.notificationhistory.presentation.navigation.LaunchAction
 import com.droidnova.notificationhistory.presentation.screens.splash.SplashIntro
@@ -90,7 +89,6 @@ class MainActivity : FragmentActivity() {
             val themeMode by viewModel.themeMode.collectAsState()
             val darkTheme = themeMode.isDark()
             val themeColor by viewModel.themeColor.collectAsState()
-            val appColorCards by viewModel.appColorCards.collectAsState()
             // System bar icon contrast must follow the in-app theme, not only the OS setting.
             LaunchedEffect(darkTheme) { applyEdgeToEdge(darkTheme) }
 
@@ -98,8 +96,7 @@ class MainActivity : FragmentActivity() {
 
             CompositionLocalProvider(
                 LocalPremiumBillingManager provides billingManager,
-                LocalBiometricGate provides biometricGate,
-                LocalAppColorCards provides appColorCards
+                LocalBiometricGate provides biometricGate
             ) {
                 AppTheme(darkTheme = darkTheme, themeColor = themeColor) {
                     Box(

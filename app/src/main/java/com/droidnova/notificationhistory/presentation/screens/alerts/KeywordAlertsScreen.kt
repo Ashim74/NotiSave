@@ -114,6 +114,8 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         LazyColumn(
+            // No stretch past the ends: on some phones it slid the whole list and left a gap.
+            overscrollEffect = null,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
@@ -341,6 +343,8 @@ private fun ToolTile(
                 value,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                // Two lines kept even while loading, so the list below never jumps.
+                minLines = 2,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )

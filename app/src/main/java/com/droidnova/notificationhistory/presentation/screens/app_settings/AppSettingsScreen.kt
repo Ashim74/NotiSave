@@ -53,7 +53,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.Gradient
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PrivacyTip
@@ -164,7 +163,6 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
     val themeColor by mainViewModel.themeColor.collectAsState()
     val isTransferring by mainViewModel.isTransferring.collectAsState()
     val deletedAlertsEnabled by mainViewModel.deletedAlertsEnabled.collectAsState()
-    val appColorCards by mainViewModel.appColorCards.collectAsState()
     val debugPremium by mainViewModel.debugPremium.collectAsState()
     val keywordAlerts by mainViewModel.keywordAlerts.collectAsState()
     val hiddenApps by mainViewModel.hiddenApps.collectAsState()
@@ -312,13 +310,6 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                             )
                         }
                     }
-                    SettingRow(
-                        icon = Icons.Outlined.Gradient,
-                        accent = AccentColors.Teal,
-                        title = stringResource(R.string.settings_app_color_cards),
-                        trailing = { Switch(checked = appColorCards, onCheckedChange = null) },
-                        onClick = { mainViewModel.setAppColorCards(!appColorCards) }
-                    )
                     SettingRow(
                         icon = Icons.Outlined.Language,
                         accent = AccentColors.Blue,

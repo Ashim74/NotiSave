@@ -241,7 +241,6 @@
 
     <!-- Appearance -->
     <string name="settings_theme">Тема</string>
-    <string name="settings_app_color_cards">Кольорові картки за застосунком</string>
     <string name="language_title">Мова застосунку</string>
     <string name="language_phone">Мова телефона</string>
     <string name="settings_theme_dialog_title">Виберіть тему</string>

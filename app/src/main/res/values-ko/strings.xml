@@ -236,7 +236,6 @@
 
     <!-- Appearance -->
     <string name="settings_theme">테마</string>
-    <string name="settings_app_color_cards">앱별 카드 색상</string>
     <string name="language_title">앱 언어</string>
     <string name="language_phone">휴대전화 언어</string>
     <string name="settings_theme_dialog_title">테마 선택</string>

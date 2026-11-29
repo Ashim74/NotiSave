@@ -115,6 +115,8 @@ fun KeywordMatchesScreen(navController: NavController, mainViewModel: MainViewMo
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         LazyColumn(
+            // No stretch past the ends: on some phones it slid the whole list and left a gap.
+            overscrollEffect = null,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
@@ -190,11 +192,11 @@ fun KeywordMatchesScreen(navController: NavController, mainViewModel: MainViewMo
                                 modifier = Modifier
                                     .padding(start = 8.dp)
                                     .clip(RoundedCornerShape(50))
-                                    .background(accent.copy(alpha = 0.16f))
+                                    .background(accent.copy(alpha = 0.22f))
                                     .padding(horizontal = 10.dp, vertical = 4.dp),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = accent,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1
                             )
                         },
@@ -338,12 +340,13 @@ private fun MatchFilterChip(
         label,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(if (selected) accent else accent.copy(alpha = 0.12f))
+            .background(if (selected) accent.copy(alpha = 0.45f) else accent.copy(alpha = 0.14f))
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.SemiBold,
-        color = if (selected) Color.White else accent,
+        // Black text on every chip; the keyword color stays in the background.
+        color = MaterialTheme.colorScheme.onSurface,
         maxLines = 1
     )
 }

@@ -222,7 +222,6 @@
         <item quantity="other">%d يوم</item>
     </plurals>
     <string name="settings_theme">المظهر</string>
-    <string name="settings_app_color_cards">تلوين البطاقات حسب التطبيق</string>
     <string name="language_title">لغة التطبيق</string>
     <string name="language_phone">لغة الهاتف</string>
     <string name="settings_theme_dialog_title">اختيار المظهر</string>

@@ -220,10 +220,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Keyword alerts with their own settings, newest first. */
     val keywordRules: StateFlow<List<KeywordRule>> =
-        userPrefs.keywordRules.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        userPrefs.keywordRules.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val keywordQuietHours: StateFlow<TimeOfDayRange?> =
-        userPrefs.keywordQuietHours.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        userPrefs.keywordQuietHours.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun setKeywordApps(entry: String, apps: Set<String>) {
         viewModelScope.launch { userPrefs.setKeywordApps(entry, apps) }
@@ -340,9 +340,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _openedFromAlert.value = null
     }
 
-    val appColorCards: StateFlow<Boolean> =
-        userPrefs.appColorCards.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
-
     /**
      * The user says [id] was never deleted (a wrong guess, or a chat they just read): it leaves
      * Deleted messages and stands again in its chat.
@@ -369,9 +366,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { userPrefs.setDebugPremium(enabled) }
     }
 
-    fun setAppColorCards(enabled: Boolean) {
-        viewModelScope.launch { userPrefs.setAppColorCards(enabled) }
-    }
 
     val deletedAlertsEnabled: StateFlow<Boolean> =
         userPrefs.deletedAlertsEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)

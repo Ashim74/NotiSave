@@ -239,7 +239,6 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
 
     <!-- Appearance -->
     <string name="settings_theme">Design</string>
-    <string name="settings_app_color_cards">Karten nach App einfärben</string>
     <string name="language_title">App-Sprache</string>
     <string name="language_phone">Systemsprache</string>
     <string name="settings_theme_dialog_title">Design wählen</string>

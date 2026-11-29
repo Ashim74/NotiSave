@@ -124,6 +124,8 @@ fun KeywordRuleScreen(entry: String, navController: NavController, mainViewModel
         val now = System.currentTimeMillis()
         val on = rule.isActive(now)
         LazyColumn(
+            // No stretch past the ends: on some phones it slid the whole list and left a gap.
+            overscrollEffect = null,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
@@ -327,6 +329,8 @@ private fun AppPickerSheet(
             shape = RoundedCornerShape(50)
         )
         LazyColumn(
+            // No stretch past the ends: on some phones it slid the whole list and left a gap.
+            overscrollEffect = null,
             modifier = Modifier.heightIn(max = 520.dp),
             contentPadding = PaddingValues(bottom = 24.dp)
         ) {

@@ -242,7 +242,6 @@ Trouvez « Notification History » → Activez l\'accès.
 
     <!-- Appearance -->
     <string name="settings_theme">Thème</string>
-    <string name="settings_app_color_cards">Couleur des cartes par app</string>
     <string name="language_title">Langue de l\'app</string>
     <string name="language_phone">Langue du téléphone</string>
     <string name="settings_theme_dialog_title">Choisir le thème</string>

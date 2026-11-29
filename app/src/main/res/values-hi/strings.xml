@@ -210,7 +210,6 @@
         <item quantity="other">%d दिन</item>
     </plurals>
     <string name="settings_theme">थीम</string>
-    <string name="settings_app_color_cards">ऐप के हिसाब से कार्ड के रंग</string>
     <string name="language_title">ऐप की भाषा</string>
     <string name="language_phone">फ़ोन की भाषा</string>
     <string name="settings_theme_dialog_title">थीम चुनें</string>

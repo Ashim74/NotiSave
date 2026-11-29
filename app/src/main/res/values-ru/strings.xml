@@ -245,7 +245,6 @@
 
     <!-- Appearance -->
     <string name="settings_theme">Тема</string>
-    <string name="settings_app_color_cards">Цвет карточек по приложениям</string>
     <string name="language_title">Язык приложения</string>
     <string name="language_phone">Язык телефона</string>
     <string name="settings_theme_dialog_title">Выберите тему</string>

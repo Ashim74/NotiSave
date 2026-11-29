@@ -236,7 +236,6 @@ Cari “Notification History” → Aktifkan akses.
 
     <!-- Appearance -->
     <string name="settings_theme">Tema</string>
-    <string name="settings_app_color_cards">Warna kartu per aplikasi</string>
     <string name="language_title">Bahasa aplikasi</string>
     <string name="language_phone">Bahasa ponsel</string>
     <string name="settings_theme_dialog_title">Pilih tema</string>

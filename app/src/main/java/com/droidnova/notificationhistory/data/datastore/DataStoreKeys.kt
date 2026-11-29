@@ -20,7 +20,6 @@ object DataStoreKeys {
     val THEME_MODE = stringPreferencesKey("theme_mode")
     val THEME_COLOR = stringPreferencesKey("theme_color")
     /** Tint each notification card with its app's icon color. Free, on by default. */
-    val APP_COLOR_CARDS = booleanPreferencesKey("app_color_cards")
     val ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
     /** The user tapped Done on the OEM step of Home's "Improve reliability" card. */
     val OEM_GUIDANCE_DISMISSED = booleanPreferencesKey("oem_guidance_dismissed")

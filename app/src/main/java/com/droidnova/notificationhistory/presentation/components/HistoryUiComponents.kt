@@ -32,7 +32,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -76,8 +75,9 @@ fun NotificationHistoryCard(
     val appName = notification.appName.ifBlank { notification.packageName }
     val title = notification.title.ifBlank { appName }
     val body = notification.text.replace('\n', ' ')
+    // A neutral card (not the theme color), so the only color on it is the app's own wash.
     val containerColor by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f) else AppCardDefaults.containerColor(),
+        if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f) else neutralCardColor(),
         label = "notificationSelected"
     )
     val interaction = remember { MutableInteractionSource() }
@@ -133,8 +133,10 @@ fun NotificationHistoryCard(
                     Text(
                         text = highlightedText(title, searchQuery),
                         modifier = Modifier.weight(1f),
-                        // A step above titleSmall so rows read at a glance.
-                        style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, lineHeight = 22.sp),
+                        // Reads as the row's heading: bigger and bold, in full-strength text color.
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, lineHeight = 23.sp),
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -155,8 +157,10 @@ fun NotificationHistoryCard(
                 if (body.isNotBlank()) {
                     Text(
                         text = highlightedText(body, searchQuery),
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp, lineHeight = 19.sp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp),
+                        // Dark (not grey) so the message reads as easily as its heading.
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -166,7 +170,8 @@ fun NotificationHistoryCard(
                         text = footerText,
                         modifier = Modifier.padding(top = 2.dp),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -214,8 +219,10 @@ fun rememberAppIcon(packageName: String): ImageBitmap? {
     return icon
 }
 
-/** Whether notification cards carry their app's color (Settings → Color cards by app). */
-val LocalAppColorCards = staticCompositionLocalOf { true }
+/** A notification card's base: plain grey-white (or grey-black), the same for every theme color. */
+@Composable
+private fun neutralCardColor(): Color =
+    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF1F2124) else Color(0xFFF4F5F7)
 
 /** The app's icon colors, once extracted off the main thread; null for grey icons. */
 @Composable
@@ -234,7 +241,7 @@ fun rememberAppAccent(packageName: String): AppAccent? {
  */
 @Composable
 private fun Modifier.appColorWash(packageName: String, enabled: Boolean): Modifier {
-    val accent = if (LocalAppColorCards.current) rememberAppAccent(packageName) else null
+    val accent = rememberAppAccent(packageName)
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val alpha = if (dark) 0.20f else 0.14f
     val show = enabled && accent != null
