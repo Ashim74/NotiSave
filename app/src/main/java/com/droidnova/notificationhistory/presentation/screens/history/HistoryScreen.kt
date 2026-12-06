@@ -282,6 +282,7 @@ fun HistoryScreen(
                         HistoryBarMode.Searching -> {
                             SearchBarRow(
                                 query = searchQuery,
+                                hint = if (view == HistoryView.Apps) R.string.search_apps_hint else R.string.search_notifications_hint,
                                 focusRequester = focusRequester,
                                 onQueryChange = {
                                     searchQuery = it
@@ -1244,6 +1245,7 @@ private enum class HistoryBarMode { Normal, Searching, Selecting }
 @Composable
 private fun SearchBarRow(
     query: String,
+    @StringRes hint: Int = R.string.search_notifications_hint,
     focusRequester: FocusRequester,
     onQueryChange: (String) -> Unit,
     onClose: () -> Unit,
@@ -1254,7 +1256,7 @@ private fun SearchBarRow(
             TextField(
                 value = query,
                 onValueChange = onQueryChange,
-                placeholder = { Text(stringResource(R.string.search_notifications_hint), maxLines = 1) },
+                placeholder = { Text(stringResource(hint), maxLines = 1) },
                 leadingIcon = {
                     Icon(Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 },
