@@ -123,6 +123,7 @@ import com.droidnova.notificationhistory.ads.rememberNativeAds
 import com.droidnova.notificationhistory.ads.rememberShowAds
 import com.google.android.gms.ads.nativead.NativeAd
 import com.droidnova.notificationhistory.R
+import com.droidnova.notificationhistory.presentation.components.CrownBadge
 import com.droidnova.notificationhistory.data.model.NotificationModel
 import com.droidnova.notificationhistory.data.model.HistoryDateFilter
 import com.droidnova.notificationhistory.data.model.HistoryFilterState
@@ -745,9 +746,12 @@ private fun HistoryFilterBar(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Box {
+            // One chip for when: the date, plus the time of day once one is set.
+            val timeLabel = filters.timeOfDay?.displayName()
             ChoicePill(
-                label = filters.dateFilter.displayName(),
-                selected = filters.dateFilter != HistoryDateFilter.AllTime,
+                label = if (timeLabel != null) "${filters.dateFilter.displayName()} · $timeLabel"
+                else filters.dateFilter.displayName(),
+                selected = filters.dateFilter != HistoryDateFilter.AllTime || filters.timeOfDay != null,
                 leadingIcon = Icons.Outlined.DateRange,
                 onClick = {
                     onLeaveArchived()
@@ -776,19 +780,23 @@ private fun HistoryFilterBar(
                         }
                     )
                 }
+                // Time of day (Premium) lives in the same menu, under the dates.
+                androidx.compose.material3.HorizontalDivider()
+                DropdownMenuItem(
+                    text = { Text(timeLabel ?: stringResource(R.string.time_filter_pick)) },
+                    leadingIcon = { Icon(Icons.Outlined.Schedule, contentDescription = null) },
+                    trailingIcon = when {
+                        timeLocked -> { { CrownBadge(size = 18.dp) } }
+                        timeLabel != null -> { { Icon(Icons.Default.Check, contentDescription = null) } }
+                        else -> null
+                    },
+                    onClick = {
+                        showDateMenu = false
+                        onTimeRequested()
+                    }
+                )
             }
         }
-
-        ChoicePill(
-            label = filters.timeOfDay?.displayName() ?: stringResource(R.string.time_filter_any),
-            selected = filters.timeOfDay != null,
-            leadingIcon = Icons.Outlined.Schedule,
-            locked = timeLocked,
-            onClick = {
-                onLeaveArchived()
-                onTimeRequested()
-            }
-        )
 
         // A view switch, not a filter: it never brings up "Clear filters" and leaves the app chip alone.
         if (onArchivedToggled != null) {

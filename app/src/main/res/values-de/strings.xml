@@ -304,6 +304,7 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="widget_preview_text_3">Meeting auf 15:30 verschoben</string>
     <!-- Premium: time-of-day filter -->
     <string name="time_filter_any">Jederzeit</string>
+    <string name="time_filter_pick">Tageszeit</string>
     <string name="time_filter_range">%1$s – %2$s</string>
     <string name="history_time_range_title">Tageszeit</string>
     <string name="history_time_range_hint">Nur Benachrichtigungen anzeigen, die zwischen diesen Uhrzeiten eingegangen sind, an jedem Tag des Datumsfilters.</string>

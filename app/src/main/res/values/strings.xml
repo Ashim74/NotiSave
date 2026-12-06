@@ -311,6 +311,7 @@ Find “Notification History” → Turn ON access.
     <string name="widget_preview_time_3" translatable="false">12:40 PM</string>
     <!-- Premium: time-of-day filter -->
     <string name="time_filter_any">Any time</string>
+    <string name="time_filter_pick">Time of day</string>
     <string name="time_filter_range">%1$s – %2$s</string>
     <string name="history_time_range_title">Time of day</string>
     <string name="history_time_range_hint">Show only notifications that arrived between these times, on every day of the date filter.</string>

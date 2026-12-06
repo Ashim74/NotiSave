@@ -301,6 +301,7 @@
     <string name="widget_preview_text_3">회의가 3시 30분으로 변경됐어요</string>
     <!-- Premium: time-of-day filter -->
     <string name="time_filter_any">모든 시간</string>
+    <string name="time_filter_pick">시간대</string>
     <string name="time_filter_range">%1$s – %2$s</string>
     <string name="history_time_range_title">시간대</string>
     <string name="history_time_range_hint">날짜 필터에 포함된 매일, 이 시간 사이에 도착한 알림만 표시해요.</string>

@@ -268,6 +268,7 @@
     <string name="widget_preview_title_3">टीम चैट</string>
     <string name="widget_preview_text_3">मीटिंग अब 3:30 बजे है</string>
     <string name="time_filter_any">कोई भी समय</string>
+    <string name="time_filter_pick">दिन का समय</string>
     <string name="time_filter_range">%1$s – %2$s</string>
     <string name="history_time_range_title">दिन का समय</string>
     <string name="history_time_range_hint">तारीख फ़िल्टर के हर दिन, सिर्फ़ इन समयों के बीच आए नोटिफ़िकेशन दिखाएं।</string>

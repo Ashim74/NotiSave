@@ -301,6 +301,7 @@ Cari “Notification History” → Aktifkan akses.
     <string name="widget_preview_text_3">Rapat dipindah ke pukul 15.30</string>
     <!-- Premium: time-of-day filter -->
     <string name="time_filter_any">Kapan saja</string>
+    <string name="time_filter_pick">Waktu dalam hari</string>
     <string name="time_filter_range">%1$s – %2$s</string>
     <string name="history_time_range_title">Waktu dalam sehari</string>
     <string name="history_time_range_hint">Tampilkan hanya notifikasi yang masuk di antara jam-jam ini, pada setiap hari dalam filter tanggal.</string>

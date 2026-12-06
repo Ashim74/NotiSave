@@ -307,6 +307,7 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="widget_preview_text_3">Réunion décalée à 15 h 30</string>
     <!-- Premium: time-of-day filter -->
     <string name="time_filter_any">Toute heure</string>
+    <string name="time_filter_pick">Heure de la journée</string>
     <string name="time_filter_range">%1$s – %2$s</string>
     <string name="history_time_range_title">Heure de la journée</string>
     <string name="history_time_range_hint">Afficher uniquement les notifications reçues entre ces heures, chaque jour de la période choisie.</string>
