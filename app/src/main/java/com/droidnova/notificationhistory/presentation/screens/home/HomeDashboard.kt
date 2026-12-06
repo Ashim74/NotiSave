@@ -97,7 +97,6 @@ internal fun HomeDashboard(
     onSeeAllHistory: () -> Unit,
     onManageApps: () -> Unit,
     onInsights: () -> Unit,
-    onTrash: () -> Unit,
     onOpenSetup: () -> Unit,
     /** Saving has stopped and Auto-reconnect is off: the setup card shows. */
     showAutoReconnectOffer: Boolean = false,
@@ -157,8 +156,7 @@ internal fun HomeDashboard(
                 todayCount = todaySummary.total,
                 selectedApps = state.selectedAppsCount,
                 onToday = onInsights,
-                onManageApps = onManageApps,
-                onTrash = onTrash
+                onManageApps = onManageApps
             )
         }
         item(key = "deleted") {
@@ -358,7 +356,7 @@ private fun WarningRow(
 }
 
 /**
- * Today, Apps and Trash as one row of colored tiles. Today's count rides on the bell like an
+ * Today and Apps as one row of colored tiles (Trash lives in History). Today's count rides on the bell like an
  * app-icon badge and opens Insights for the breakdown.
  */
 @Composable
@@ -367,8 +365,7 @@ private fun ShortcutTiles(
     todayCount: Int,
     selectedApps: Int,
     onToday: () -> Unit,
-    onManageApps: () -> Unit,
-    onTrash: () -> Unit
+    onManageApps: () -> Unit
 ) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ShortcutTile(
@@ -386,13 +383,6 @@ private fun ShortcutTiles(
             AccentColors.Green,
             onManageApps,
             badge = selectedApps
-        )
-        ShortcutTile(
-            Modifier.weight(1f).appearIn(5),
-            Icons.Default.Delete,
-            stringResource(R.string.trash_title),
-            AccentColors.Rose,
-            onTrash
         )
     }
 }

@@ -233,7 +233,6 @@ fun HomeScreen(
             onSeeAllHistory = { navController.navigateToTab(Screens.History.route) },
             onManageApps = { navController.navigate(Screens.ManageNotifications.route) },
             onInsights = { navController.navigateToTab(Screens.Insights.route) },
-            onTrash = { navController.navigate(Screens.Trash.route) },
             onOpenSetup = { navController.navigate(Screens.ReliabilitySetup.route) },
             showAutoReconnectOffer = offerAutoReconnect,
             savedMediaCount = savedMedia?.size ?: 0,
