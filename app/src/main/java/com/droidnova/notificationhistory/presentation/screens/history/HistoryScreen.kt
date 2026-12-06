@@ -123,7 +123,6 @@ import com.droidnova.notificationhistory.ads.rememberNativeAds
 import com.droidnova.notificationhistory.ads.rememberShowAds
 import com.google.android.gms.ads.nativead.NativeAd
 import com.droidnova.notificationhistory.R
-import com.droidnova.notificationhistory.presentation.components.CrownBadge
 import com.droidnova.notificationhistory.data.model.NotificationModel
 import com.droidnova.notificationhistory.data.model.HistoryDateFilter
 import com.droidnova.notificationhistory.data.model.HistoryFilterState
@@ -350,8 +349,7 @@ fun HistoryScreen(
                     filters = historyFilters,
                     onDateSelected = { mainViewmodel.setHistoryDateFilter(it) },
                     onCustomDateRequested = { showCustomDateRange = true },
-                    timeLocked = !isPremium,
-                    onTimeRequested = { if (isPremium) showTimeRange = true else showPremium = true },
+                    onTimeRequested = { showTimeRange = true },
                     onClearFilters = mainViewmodel::clearHistoryFilters,
                     onLeaveArchived = { mainViewmodel.setHistoryShowArchived(false) },
                     onArchivedToggled = { mainViewmodel.setHistoryShowArchived(!historyFilters.showArchived) }
@@ -727,8 +725,6 @@ private fun HistoryFilterBar(
     filters: HistoryFilterState,
     onDateSelected: (HistoryDateFilter) -> Unit,
     onCustomDateRequested: () -> Unit,
-    /** Premium: the Time chip shows a lock and [onTimeRequested] opens the upsell instead. */
-    timeLocked: Boolean,
     onTimeRequested: () -> Unit,
     onClearFilters: () -> Unit,
     /** The "Archived" chip; null hides it. */
@@ -780,13 +776,12 @@ private fun HistoryFilterBar(
                         }
                     )
                 }
-                // Time of day (Premium) lives in the same menu, under the dates.
+                // Time of day (free) lives in the same menu, under the dates.
                 androidx.compose.material3.HorizontalDivider()
                 DropdownMenuItem(
                     text = { Text(timeLabel ?: stringResource(R.string.time_filter_pick)) },
                     leadingIcon = { Icon(Icons.Outlined.Schedule, contentDescription = null) },
                     trailingIcon = when {
-                        timeLocked -> { { CrownBadge(size = 18.dp) } }
                         timeLabel != null -> { { Icon(Icons.Default.Check, contentDescription = null) } }
                         else -> null
                     },
