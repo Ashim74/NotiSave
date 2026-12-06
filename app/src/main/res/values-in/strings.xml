@@ -131,6 +131,7 @@ Cari “Notification History” → Aktifkan akses.
     <string name="settings_background_activity">Aktivitas latar belakang</string>
     <string name="settings_background_activity_value">Jaga aplikasi tetap aktif — ketuk untuk membuka</string>
     <string name="home_auto_reconnect_offer">Penyimpanan berhenti. Aktifkan Sambung ulang otomatis</string>
+    <string name="home_setup_needed">Penyimpanan perlu diatur</string>
     <string name="auto_reconnect_turn_on">Aktifkan</string>
     <string name="auto_reconnect_turned_on">Sambung ulang otomatis aktif</string>
     <string name="auto_reconnect_sheet_title">Notifikasi baru tidak tersimpan</string>
@@ -621,9 +622,9 @@ Cari “Notification History” → Aktifkan akses.
     <string name="message_edited_locked">Buka Premium untuk melihat isi pesan sebelum diedit</string>
     <string name="premium_sheet_benefit_edited">Lihat pesan yang diedit</string>
     <string name="saved_media_title">Foto &amp; pesan suara</string>
-    <string name="saved_media_intro">Foto dan pesan suara yang dikirim orang lewat WhatsApp disimpan di sini, meskipun kemudian dihapus.</string>
-    <string name="saved_media_empty_title">Belum ada foto tersimpan</string>
-    <string name="saved_media_locked">Buka Premium untuk menyimpan foto dan pesan suara yang dikirim orang kepada Anda</string>
+    <string name="saved_media_intro">Foto dan pesan suara yang dihapus orang di WhatsApp disimpan di sini, agar tetap bisa Anda lihat.</string>
+    <string name="saved_media_empty_title">Belum ada foto yang dihapus</string>
+    <string name="saved_media_locked">Buka Premium untuk menyimpan foto dan pesan suara yang dihapus orang</string>
     <string name="saved_media_delete_all">Hapus semua foto &amp; pesan suara</string>
     <string name="saved_media_delete_all_title">Hapus semua foto &amp; pesan suara?</string>
     <string name="saved_media_delete_all_message">Semua foto dan pesan suara tersimpan akan dihapus selamanya. Pesan Anda tetap ada.</string>
@@ -637,7 +638,7 @@ Cari “Notification History” → Aktifkan akses.
     <string name="saved_media_saving_stopped">Foto dan pesan suara baru tidak akan disimpan. Yang sudah ada tetap disimpan.</string>
     <string name="saved_media_saving_started">Foto dan pesan suara baru akan disimpan lagi.</string>
     <string name="saved_media_off_intro">Penyimpanan nonaktif. Foto dan pesan suara baru tidak disimpan; aktifkan lagi dari menu.</string>
-    <string name="home_saved_media_none">Simpan foto yang dikirim orang</string>
+    <string name="home_saved_media_none">Simpan foto yang dihapus</string>
     <plurals name="home_saved_media_count">
         <item quantity="other">%d tersimpan</item>
     </plurals>

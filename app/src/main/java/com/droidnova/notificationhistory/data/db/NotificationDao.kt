@@ -615,9 +615,41 @@ interface NotificationDao {
     @Query("SELECT * FROM apps WHERE deletedAt IS NOT NULL AND isTrashed = 0 ORDER BY deletedAt DESC, id DESC")
     fun observeDeleted(): Flow<List<NotificationEntity>>
 
-    /** Saved photos and voice notes (Premium), newest first, for the gallery. */
-    @Query("SELECT * FROM apps WHERE mediaPath IS NOT NULL AND isTrashed = 0 ORDER BY receivedAt DESC, id DESC")
+    /**
+     * Saved photos and voice notes of deleted messages (Premium), newest first, for the gallery.
+     * Media of other messages is only held until their notification goes (see [standingMediaOfKey]).
+     */
+    @Query(
+        """
+        SELECT * FROM apps
+        WHERE mediaPath IS NOT NULL AND deletedAt IS NOT NULL AND isTrashed = 0
+        ORDER BY receivedAt DESC, id DESC
+        """
+    )
     fun observeSavedMedia(): Flow<List<NotificationEntity>>
+
+    /**
+     * Media of messages of [notificationKey] saved up to [receivedBefore] and never deleted:
+     * once their notification is gone they can no longer be found deleted, so it is dropped.
+     */
+    @Query(
+        """
+        SELECT id, mediaPath, mediaType FROM apps
+        WHERE notificationKey = :notificationKey AND mediaPath IS NOT NULL
+          AND deletedAt IS NULL AND receivedAt <= :receivedBefore
+        """
+    )
+    suspend fun standingMediaOfKey(notificationKey: String, receivedBefore: Long): List<MediaRow>
+
+    /** Media of never-deleted messages received in [from]..[to], with their notification key. */
+    @Query(
+        """
+        SELECT * FROM apps
+        WHERE mediaPath IS NOT NULL AND deletedAt IS NULL
+          AND receivedAt BETWEEN :from AND :to
+        """
+    )
+    suspend fun standingMediaBetween(from: Long, to: Long): List<NotificationEntity>
 
     // ---- Backup / export ----
 

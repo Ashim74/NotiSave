@@ -121,7 +121,7 @@ class VanishedMessagesTest {
         // Seen on a device: "Yeah" alone, deleted for everyone, cancelled 2.6 s later.
         val solo = SoloMessages(windowMs = 60_000)
         solo.onPosted("chat", listOf(msg("Yeah", 100)), now = 10_000)
-        assertEquals(msg("Yeah", 100), solo.take("chat", now = 12_600))
+        assertEquals(SoloMessages.Solo(msg("Yeah", 100), 10_000), solo.take("chat", now = 12_600))
         // Taken once: a second removal of the same key decides nothing.
         assertEquals(null, solo.take("chat", now = 12_700))
     }

@@ -134,6 +134,7 @@
     <string name="settings_background_activity">Работа в фоне</string>
     <string name="settings_background_activity_value">Не давайте приложению засыпать — нажмите, чтобы открыть</string>
     <string name="home_auto_reconnect_offer">Сохранение остановлено. Включите автопереподключение</string>
+    <string name="home_setup_needed">Сохранение нужно настроить</string>
     <string name="auto_reconnect_turn_on">Включить</string>
     <string name="auto_reconnect_turned_on">Автопереподключение включено</string>
     <string name="auto_reconnect_sheet_title">Новые уведомления не сохраняются</string>
@@ -675,9 +676,9 @@
     <string name="message_edited_locked">Откройте Premium, чтобы увидеть, что было написано до изменения</string>
     <string name="premium_sheet_benefit_edited">Просмотр изменённых сообщений</string>
     <string name="saved_media_title">Фото и голосовые</string>
-    <string name="saved_media_intro">Фото и голосовые сообщения, которые вам присылают в WhatsApp, хранятся здесь, даже если отправитель их удалит.</string>
-    <string name="saved_media_empty_title">Сохранённых фото пока нет</string>
-    <string name="saved_media_locked">Откройте Premium, чтобы сохранять присланные вам фото и голосовые сообщения</string>
+    <string name="saved_media_intro">Фото и голосовые сообщения, которые удалили в WhatsApp, хранятся здесь, чтобы вы всё равно могли их увидеть.</string>
+    <string name="saved_media_empty_title">Удалённых фото пока нет</string>
+    <string name="saved_media_locked">Откройте Premium, чтобы сохранять удалённые фото и голосовые сообщения</string>
     <string name="saved_media_delete_all">Удалить все фото и голосовые</string>
     <string name="saved_media_delete_all_title">Удалить все фото и голосовые?</string>
     <string name="saved_media_delete_all_message">Все сохранённые фото и голосовые сообщения будут удалены навсегда. Сообщения останутся.</string>
@@ -694,7 +695,7 @@
     <string name="saved_media_saving_stopped">Новые фото и голосовые сообщения не будут сохраняться. Уже сохранённые останутся.</string>
     <string name="saved_media_saving_started">Новые фото и голосовые сообщения снова будут сохраняться.</string>
     <string name="saved_media_off_intro">Сохранение отключено. Новые фото и голосовые сообщения не сохраняются; включить снова можно в меню.</string>
-    <string name="home_saved_media_none">Сохраняйте присланные фото</string>
+    <string name="home_saved_media_none">Сохраняйте удалённые фото</string>
     <plurals name="home_saved_media_count">
         <item quantity="one">Сохранено: %d</item>
         <item quantity="few">Сохранено: %d</item>

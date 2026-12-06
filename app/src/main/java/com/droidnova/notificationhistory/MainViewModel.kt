@@ -77,7 +77,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _settingState = MutableStateFlow(SettingState())
     val settingState: StateFlow<SettingState> = _settingState.asStateFlow()
 
-    private val _hasNotificationAccess = MutableStateFlow(false)
+    // The real value from the start: Home opens Keep capture running while access is missing.
+    private val _hasNotificationAccess = MutableStateFlow(
+        NotificationAccessChecker.hasNotificationAccessPermission(application)
+    )
     val hasNotificationAccess: StateFlow<Boolean> = _hasNotificationAccess.asStateFlow()
 
     // The listener runs in this process, so its live state is the truth. The persisted flag only

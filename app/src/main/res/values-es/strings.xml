@@ -129,6 +129,7 @@
     <string name="settings_background_activity">Actividad en segundo plano</string>
     <string name="settings_background_activity_value">Mantén la app activa: toca para abrir</string>
     <string name="home_auto_reconnect_offer">El guardado se detuvo. Activa la reconexión automática</string>
+    <string name="home_setup_needed">El guardado necesita configuración</string>
     <string name="auto_reconnect_turn_on">Activar</string>
     <string name="auto_reconnect_turned_on">La reconexión automática está activada</string>
     <string name="auto_reconnect_sheet_title">No se están guardando las notificaciones nuevas</string>
@@ -653,9 +654,9 @@
     <string name="message_edited_locked">Desbloquea Premium para ver lo que escribieron antes de editar</string>
     <string name="premium_sheet_benefit_edited">Ve los mensajes editados</string>
     <string name="saved_media_title">Fotos y notas de voz</string>
-    <string name="saved_media_intro">Las fotos y notas de voz que te envían por WhatsApp se guardan aquí, aunque las eliminen después.</string>
-    <string name="saved_media_empty_title">Aún no hay fotos guardadas</string>
-    <string name="saved_media_locked">Desbloquea Premium para conservar las fotos y notas de voz que te envían</string>
+    <string name="saved_media_intro">Las fotos y notas de voz que eliminan en WhatsApp se guardan aquí para que aún puedas verlas.</string>
+    <string name="saved_media_empty_title">Aún no hay fotos eliminadas</string>
+    <string name="saved_media_locked">Desbloquea Premium para conservar las fotos y notas de voz que eliminan</string>
     <string name="saved_media_delete_all">Eliminar todas las fotos y notas de voz</string>
     <string name="saved_media_delete_all_title">¿Eliminar todas las fotos y notas de voz?</string>
     <string name="saved_media_delete_all_message">Todas las fotos y notas de voz guardadas se eliminarán para siempre. Tus mensajes se conservarán.</string>
@@ -671,7 +672,7 @@
     <string name="saved_media_saving_stopped">Las fotos y notas de voz nuevas no se guardarán. Las que ya están aquí se conservan.</string>
     <string name="saved_media_saving_started">Las fotos y notas de voz nuevas se volverán a guardar.</string>
     <string name="saved_media_off_intro">El guardado está desactivado. Las fotos y notas de voz nuevas no se conservan; vuelve a activarlo desde el menú.</string>
-    <string name="home_saved_media_none">Conserva las fotos que te envían</string>
+    <string name="home_saved_media_none">Conserva las fotos eliminadas</string>
     <plurals name="home_saved_media_count">
         <item quantity="one">%d guardado</item>
         <item quantity="many">%d guardados</item>

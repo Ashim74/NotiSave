@@ -765,37 +765,83 @@ class NotificationListener : NotificationListenerService() {
             }
             // A lone message: WhatsApp's own cancel looks the same for a deletion and a read;
             // when its summary goes tells them apart.
-            whatsApp -> when (soloCancels.onThreadRemoved(packageName, key, solo!!, now, reason)) {
+            whatsApp -> when (soloCancels.onThreadRemoved(packageName, key, solo!!.message, now, reason)) {
                 SoloCancels.Verdict.Deleted -> {
-                    recoverLoneSurvivor(key, solo, guess = false)
-                    "lone message ${DeletionLog.quote(solo.text)}: summary went with it → DELETED"
+                    recoverLoneSurvivor(key, solo.message, guess = false)
+                    "lone message ${DeletionLog.quote(solo.message.text)}: summary went with it → DELETED"
                 }
                 SoloCancels.Verdict.NotDeleted ->
-                    "lone message ${DeletionLog.quote(solo.text)}: summary swiped or went separately → not deleted"
+                    "lone message ${DeletionLog.quote(solo.message.text)}: summary swiped or went separately → not deleted"
                 SoloCancels.Verdict.Wait -> {
                     serviceScope.launch {
                         delay(SoloCancels.SUMMARY_WAIT_MS)
                         // The summary stayed (other chats showing): no signal. Most phones keep
                         // some chat's notification up, so guessing here flagged nearly every chat
                         // the user read (seen on a device); a missed deletion is the lesser harm.
-                        soloCancels.expire(packageName, solo)?.let { message ->
+                        soloCancels.expire(packageName, solo.message)?.let { message ->
                             DeletionLog.log(applicationContext) {
                                 "Lone message ${DeletionLog.quote(message.text)}: summary stayed → not marked (no signal)"
                             }
                         }
                     }
-                    "lone message ${DeletionLog.quote(solo.text)}: waiting for its summary"
+                    "lone message ${DeletionLog.quote(solo.message.text)}: waiting for its summary"
                 }
             }
             else -> {
-                recoverLoneSurvivor(key, solo!!, guess = true)
-                "lone message ${DeletionLog.quote(solo.text)} → POSSIBLY DELETED"
+                recoverLoneSurvivor(key, solo!!.message, guess = true)
+                "lone message ${DeletionLog.quote(solo.message.text)} → POSSIBLY DELETED"
             }
         }
         if (whatsApp) {
             DeletionLog.log(applicationContext) { "Thread ${title()} removed (${removalReasonName(reason)}); $verdict" }
         }
+        // Read (the app cancelled it, or the user tapped it): its messages can no longer be
+        // found deleted. A swiped thread can still come back with a message gone, so its media
+        // waits for the sweep (dropOrphanedUndeletedMedia).
+        if (key != null && (reason == REASON_APP_CANCEL || reason == REASON_CLICK)) {
+            dropUndeletedMedia(key, System.currentTimeMillis())
+        }
         super.onNotificationRemoved(sbn, rankingMap, reason)
+    }
+
+    /**
+     * Only photos and voice notes of deleted messages are kept. They are copied as they arrive
+     * (the chat app's link stops working soon), and once the chat's notification is gone its
+     * messages can no longer be found deleted, so the media of those still standing goes. Waits
+     * first for this removal's own verdict, which may mark the last message deleted.
+     */
+    private fun dropUndeletedMedia(notificationKey: String, removedAt: Long) {
+        serviceScope.launch {
+            delay(MEDIA_VERDICT_WAIT_MS)
+            try {
+                val dao = AppDatabase.getInstance(applicationContext).notificationDao()
+                val dropped = persistMutex.withLock {
+                    val rows = dao.standingMediaOfKey(notificationKey, receivedBefore = removedAt)
+                    if (rows.isNotEmpty()) dao.clearMediaForIds(rows.map { it.id })
+                    rows
+                }
+                dropped.forEach { SavedMedia.delete(applicationContext, it.mediaPath) }
+            } catch (t: Throwable) {
+                CrashReporter.record(t)
+            }
+        }
+    }
+
+    /**
+     * Media of messages that were never deleted and are past WhatsApp's delete-for-everyone
+     * limit (about two days), whose notification no longer shows: swiped threads, and any
+     * [dropUndeletedMedia] missed while the listener was down. Looks back a few days only.
+     */
+    private suspend fun dropOrphanedUndeletedMedia(dao: NotificationDao, now: Long) {
+        val showing = runCatching { activeNotifications.orEmpty().mapNotNull { it.key }.toSet() }
+            .getOrNull() ?: return
+        val dropped = persistMutex.withLock {
+            val rows = dao.standingMediaBetween(from = now - MEDIA_SWEEP_LOOKBACK_MS, to = now - MEDIA_DELETE_LIMIT_MS)
+                .filter { it.notificationKey == null || it.notificationKey !in showing }
+            if (rows.isNotEmpty()) dao.clearMediaForIds(rows.map { it.id })
+            rows
+        }
+        dropped.forEach { SavedMedia.delete(applicationContext, it.mediaPath) }
     }
 
     /**
@@ -897,6 +943,7 @@ class NotificationListener : NotificationListenerService() {
             now - TimeUnit.DAYS.toMillis(SettingState.TRASH_RETENTION_DAYS.toLong())
         )
         dao.forgetDeletedMessagesBefore(now - DELETED_MESSAGE_MEMORY_MS)
+        dropOrphanedUndeletedMedia(dao, now)
         // Files of the rows just removed (and of any cleared in the app meanwhile).
         SavedMedia.sweepOrphans(applicationContext, dao, now)
     }
@@ -935,6 +982,12 @@ class NotificationListener : NotificationListenerService() {
         private const val MEDIA_ATTACH_RETRY_MS = 1_500L
         private const val MEDIA_SETTLED_CAPACITY = 512
         private const val MEDIA_MAX_MISSED_POSTS = 3
+        /** A removal's own verdict waits up to SUMMARY_WAIT_MS for the summary; then the save. */
+        private const val MEDIA_VERDICT_WAIT_MS = SoloCancels.SUMMARY_WAIT_MS + 3_500L
+        /** WhatsApp lets a sender delete for everyone for about two days. */
+        private val MEDIA_DELETE_LIMIT_MS = TimeUnit.DAYS.toMillis(2) + TimeUnit.HOURS.toMillis(12)
+        /** The sweep runs every 6 h; this leaves room for a listener that was down a while. */
+        private val MEDIA_SWEEP_LOOKBACK_MS = TimeUnit.DAYS.toMillis(7)
     }
 }
 

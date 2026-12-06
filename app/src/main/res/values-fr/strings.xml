@@ -133,6 +133,7 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="settings_background_activity">Activité en arrière-plan</string>
     <string name="settings_background_activity_value">Garder l\'app active — appuyez pour ouvrir</string>
     <string name="home_auto_reconnect_offer">Enregistrement arrêté. Activez la reconnexion auto</string>
+    <string name="home_setup_needed">Enregistrement à configurer</string>
     <string name="auto_reconnect_turn_on">Activer</string>
     <string name="auto_reconnect_turned_on">Reconnexion auto activée</string>
     <string name="auto_reconnect_sheet_title">Les nouvelles notifications ne sont pas enregistrées</string>
@@ -657,9 +658,9 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="message_edited_locked">Débloquez Premium pour voir ce qui était écrit avant la modification</string>
     <string name="premium_sheet_benefit_edited">Voir les messages modifiés</string>
     <string name="saved_media_title">Photos et messages vocaux</string>
-    <string name="saved_media_intro">Les photos et messages vocaux qu\'on vous envoie sur WhatsApp sont conservés ici, même s\'ils sont supprimés ensuite.</string>
-    <string name="saved_media_empty_title">Aucune photo enregistrée pour l\'instant</string>
-    <string name="saved_media_locked">Débloquez Premium pour garder les photos et messages vocaux qu\'on vous envoie</string>
+    <string name="saved_media_intro">Les photos et messages vocaux supprimés sur WhatsApp sont conservés ici, pour que vous puissiez encore les voir.</string>
+    <string name="saved_media_empty_title">Aucune photo supprimée pour le moment</string>
+    <string name="saved_media_locked">Débloquez Premium pour garder les photos et messages vocaux supprimés</string>
     <string name="saved_media_delete_all">Supprimer toutes les photos et messages vocaux</string>
     <string name="saved_media_delete_all_title">Supprimer toutes les photos et messages vocaux ?</string>
     <string name="saved_media_delete_all_message">Toutes les photos et tous les messages vocaux enregistrés seront définitivement supprimés. Vos messages seront conservés.</string>
@@ -675,7 +676,7 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="saved_media_saving_stopped">Les nouvelles photos et messages vocaux ne seront plus enregistrés. Ceux déjà ici sont conservés.</string>
     <string name="saved_media_saving_started">Les nouvelles photos et messages vocaux seront de nouveau enregistrés.</string>
     <string name="saved_media_off_intro">Enregistrement désactivé. Les nouvelles photos et messages vocaux ne sont pas conservés ; réactivez-le depuis le menu.</string>
-    <string name="home_saved_media_none">Gardez les photos qu\'on vous envoie</string>
+    <string name="home_saved_media_none">Gardez les photos supprimées</string>
     <plurals name="home_saved_media_count">
         <item quantity="one">%d enregistré</item>
         <item quantity="many">%d enregistrés</item>

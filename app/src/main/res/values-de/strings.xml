@@ -132,6 +132,7 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="settings_background_activity">Hintergrundaktivität</string>
     <string name="settings_background_activity_value">App aktiv halten – zum Öffnen tippen</string>
     <string name="home_auto_reconnect_offer">Speichern gestoppt. Auto-Verbindung einschalten</string>
+    <string name="home_setup_needed">Speichern muss eingerichtet werden</string>
     <string name="auto_reconnect_turn_on">Einschalten</string>
     <string name="auto_reconnect_turned_on">Auto-Verbindung ist an</string>
     <string name="auto_reconnect_sheet_title">Neue Benachrichtigungen werden nicht gespeichert</string>
@@ -639,9 +640,9 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="message_edited_locked">Schalte Premium frei, um zu sehen, was vor der Bearbeitung stand</string>
     <string name="premium_sheet_benefit_edited">Bearbeitete Nachrichten sehen</string>
     <string name="saved_media_title">Fotos &amp; Sprachnachrichten</string>
-    <string name="saved_media_intro">Fotos und Sprachnachrichten, die dir auf WhatsApp geschickt werden, bleiben hier – auch wenn sie später gelöscht werden.</string>
-    <string name="saved_media_empty_title">Noch keine gespeicherten Fotos</string>
-    <string name="saved_media_locked">Schalte Premium frei, um Fotos und Sprachnachrichten zu behalten, die dir geschickt werden</string>
+    <string name="saved_media_intro">Fotos und Sprachnachrichten, die auf WhatsApp gelöscht werden, bleiben hier, damit du sie trotzdem sehen kannst.</string>
+    <string name="saved_media_empty_title">Noch keine gelöschten Fotos</string>
+    <string name="saved_media_locked">Schalte Premium frei, um gelöschte Fotos und Sprachnachrichten zu behalten</string>
     <string name="saved_media_delete_all">Alle Fotos &amp; Sprachnachrichten löschen</string>
     <string name="saved_media_delete_all_title">Alle Fotos &amp; Sprachnachrichten löschen?</string>
     <string name="saved_media_delete_all_message">Alle gespeicherten Fotos und Sprachnachrichten werden endgültig gelöscht. Deine Nachrichten bleiben erhalten.</string>
@@ -656,7 +657,7 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="saved_media_saving_stopped">Neue Fotos und Sprachnachrichten werden nicht gespeichert. Die vorhandenen bleiben.</string>
     <string name="saved_media_saving_started">Neue Fotos und Sprachnachrichten werden wieder gespeichert.</string>
     <string name="saved_media_off_intro">Speichern ist aus. Neue Fotos und Sprachnachrichten werden nicht behalten; schalte es im Menü wieder ein.</string>
-    <string name="home_saved_media_none">Fotos behalten, die dir geschickt werden</string>
+    <string name="home_saved_media_none">Gelöschte Fotos behalten</string>
     <plurals name="home_saved_media_count">
         <item quantity="one">%d gespeichert</item>
         <item quantity="other">%d gespeichert</item>

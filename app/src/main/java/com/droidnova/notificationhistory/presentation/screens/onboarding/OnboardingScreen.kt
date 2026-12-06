@@ -1,11 +1,6 @@
 package com.droidnova.notificationhistory.presentation.screens.onboarding
 
-import android.Manifest
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -18,7 +13,6 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,10 +33,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -52,7 +44,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -72,9 +63,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.droidnova.notificationhistory.MainViewModel
 import com.droidnova.notificationhistory.R
 import com.droidnova.notificationhistory.presentation.components.AnimatedText
@@ -85,7 +73,6 @@ import com.droidnova.notificationhistory.presentation.components.ListRow
 import com.droidnova.notificationhistory.presentation.components.appearIn
 import com.droidnova.notificationhistory.presentation.components.floating
 import com.droidnova.notificationhistory.presentation.components.groupedShape
-import com.droidnova.notificationhistory.presentation.components.openNotificationAccessSettings
 import com.droidnova.notificationhistory.presentation.components.pulsing
 import com.droidnova.notificationhistory.presentation.components.tintedCardColor
 import com.droidnova.notificationhistory.presentation.ui.theme.AccentColors
@@ -93,49 +80,22 @@ import com.droidnova.notificationhistory.presentation.ui.theme.Dimens
 import com.droidnova.notificationhistory.utils.Analytics
 
 private const val STEP_INTRO = 0
-private const val STEP_ACCESS = 1
-private const val STEP_APPS = 2
-private const val STEP_COUNT = 3
+private const val STEP_APPS = 1
+private const val STEP_COUNT = 2
 
 /**
- * First-run flow: what the app does → grant notification access → pick apps. Every step can be
- * skipped; finishing (or skipping at the end) marks onboarding complete via [onFinished].
+ * First-run flow: what the app does → pick apps. It asks for no permission: notification access
+ * and every other permission are asked in one place, Keep capture running, which Home opens
+ * next. Finishing marks onboarding complete via [onFinished].
  */
 @Composable
 fun OnboardingScreen(mainViewModel: MainViewModel, onFinished: () -> Unit) {
     val context = LocalContext.current
     var step by rememberSaveable { mutableIntStateOf(STEP_INTRO) }
-    val hasPermission by mainViewModel.hasNotificationAccess.collectAsState()
-
-    // The user comes back from system settings mid-flow; re-check and move on automatically.
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) mainViewModel.onResume()
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-    LaunchedEffect(hasPermission, step) {
-        if (hasPermission && step == STEP_ACCESS) step = STEP_APPS
-    }
 
     fun finish() {
         Analytics.log(context, Analytics.ONBOARDING_COMPLETE)
         onFinished()
-    }
-
-    // The only notification we ever post is "recording stopped"; ask once, at the very end.
-    val notificationPermission = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { finish() }
-
-    fun finishRequestingAlerts() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            finish()
-        }
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -170,7 +130,6 @@ fun OnboardingScreen(mainViewModel: MainViewModel, onFinished: () -> Unit) {
             ) { current ->
                 when (current) {
                     STEP_INTRO -> IntroStep()
-                    STEP_ACCESS -> AccessStep(hasPermission = hasPermission)
                     else -> AppsStep(mainViewModel = mainViewModel)
                 }
             }
@@ -178,12 +137,8 @@ fun OnboardingScreen(mainViewModel: MainViewModel, onFinished: () -> Unit) {
             Button(
                 onClick = {
                     when (step) {
-                        STEP_INTRO -> step = STEP_ACCESS
-                        STEP_ACCESS -> if (hasPermission) step = STEP_APPS else {
-                            mainViewModel.onPermissionSettingsOpened()
-                            openNotificationAccessSettings(context)
-                        }
-                        else -> finishRequestingAlerts()
+                        STEP_INTRO -> step = STEP_APPS
+                        else -> finish()
                     }
                 },
                 shape = RoundedCornerShape(16.dp),
@@ -196,8 +151,6 @@ fun OnboardingScreen(mainViewModel: MainViewModel, onFinished: () -> Unit) {
                     text = stringResource(
                         when (step) {
                             STEP_INTRO -> R.string.onboarding_get_started
-                            STEP_ACCESS -> if (hasPermission) R.string.onboarding_continue
-                            else R.string.onboarding_allow_access
                             else -> R.string.onboarding_done
                         }
                     ),
@@ -288,51 +241,6 @@ private fun FeatureRow(index: Int, icon: ImageVector, accent: Color, title: Stri
         title = title,
         leading = { IconBadge(icon, accent = accent) }
     )
-}
-
-@Composable
-private fun AccessStep(hasPermission: Boolean) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.floating()) {
-            // A breathing ring while access is still needed; it settles once granted.
-            Box(
-                Modifier
-                    .size(124.dp)
-                    .then(if (hasPermission) Modifier else Modifier.pulsing(minScale = 0.88f))
-                    .clip(CircleShape)
-                    .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), CircleShape)
-            )
-            Crossfade(targetState = hasPermission, label = "accessIcon") { granted ->
-                IconBadge(
-                    icon = if (granted) Icons.Default.CheckCircle else Icons.Default.Notifications,
-                    containerColor = tintedCardColor(),
-                    size = 96.dp
-                )
-            }
-        }
-        Spacer(Modifier.height(24.dp))
-        Text(
-            text = stringResource(R.string.onboarding_access_title),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
-        Spacer(Modifier.height(6.dp))
-        // The big button below does the asking; this line only says why.
-        AnimatedText(
-            text = stringResource(
-                if (hasPermission) R.string.onboarding_access_granted_hint
-                else R.string.onboarding_access_description
-            ),
-            style = MaterialTheme.typography.bodyMedium.copy(textAlign = TextAlign.Center),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 3
-        )
-    }
 }
 
 @Composable

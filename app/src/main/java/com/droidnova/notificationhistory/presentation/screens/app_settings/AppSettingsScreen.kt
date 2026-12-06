@@ -110,7 +110,6 @@ import com.droidnova.notificationhistory.presentation.components.appearIn
 import com.droidnova.notificationhistory.presentation.components.pulsing
 import com.droidnova.notificationhistory.presentation.components.oemReliabilityStep
 import com.droidnova.notificationhistory.presentation.components.rememberBatteryOptimizationState
-import com.droidnova.notificationhistory.presentation.components.openNotificationAccessSettings
 import com.droidnova.notificationhistory.presentation.dialogs.PremiumPurchaseBottomSheet
 import com.droidnova.notificationhistory.presentation.dialogs.PremiumWelcomeDialog
 import com.droidnova.notificationhistory.presentation.navigation.Screens
@@ -221,10 +220,8 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                 ).show()
             }
         }
-        val openAccess = {
-            mainViewModel.onPermissionSettingsOpened()
-            openNotificationAccessSettings(context)
-        }
+        // Permissions are asked in one place only: Keep capture running.
+        val openAccess = { navController.navigate(Screens.ReliabilitySetup.route) }
 
         LazyColumn(
             modifier = Modifier

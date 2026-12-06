@@ -123,6 +123,7 @@
     <string name="settings_background_activity">النشاط في الخلفية</string>
     <string name="settings_background_activity_value">إبقاء التطبيق نشطًا — انقر للفتح</string>
     <string name="home_auto_reconnect_offer">توقف الحفظ. فعّل إعادة الاتصال التلقائي</string>
+    <string name="home_setup_needed">الحفظ يحتاج إلى إعداد</string>
     <string name="auto_reconnect_turn_on">تفعيل</string>
     <string name="auto_reconnect_turned_on">إعادة الاتصال التلقائي مفعّلة</string>
     <string name="auto_reconnect_sheet_title">لا يتم حفظ الإشعارات الجديدة</string>
@@ -646,9 +647,9 @@
     <string name="message_edited_locked">افتح Premium لترى ما كتبوه قبل التعديل</string>
     <string name="premium_sheet_benefit_edited">عرض الرسائل المعدّلة</string>
     <string name="saved_media_title">الصور والرسائل الصوتية</string>
-    <string name="saved_media_intro">يتم الاحتفاظ هنا بالصور والرسائل الصوتية التي يرسلها إليك الآخرون على WhatsApp، حتى إذا حذفوها لاحقًا.</string>
-    <string name="saved_media_empty_title">لا توجد صور محفوظة بعد</string>
-    <string name="saved_media_locked">افتح Premium للاحتفاظ بالصور والرسائل الصوتية التي يرسلها إليك الآخرون</string>
+    <string name="saved_media_intro">يتم الاحتفاظ هنا بالصور والرسائل الصوتية التي يحذفها الآخرون على WhatsApp، لتتمكن من رؤيتها.</string>
+    <string name="saved_media_empty_title">لا توجد صور محذوفة بعد</string>
+    <string name="saved_media_locked">افتح Premium للاحتفاظ بالصور والرسائل الصوتية التي يحذفها الآخرون</string>
     <string name="saved_media_delete_all">حذف كل الصور والرسائل الصوتية</string>
     <string name="saved_media_delete_all_title">هل تريد حذف كل الصور والرسائل الصوتية؟</string>
     <string name="saved_media_delete_all_message">سيتم حذف كل صورة ورسالة صوتية محفوظة نهائيًا. ستبقى رسائلك.</string>
@@ -667,7 +668,7 @@
     <string name="saved_media_saving_stopped">لن يتم حفظ الصور والرسائل الصوتية الجديدة. ستبقى الموجودة هنا.</string>
     <string name="saved_media_saving_started">سيتم حفظ الصور والرسائل الصوتية الجديدة مرة أخرى.</string>
     <string name="saved_media_off_intro">الحفظ متوقف. لا يتم الاحتفاظ بالصور والرسائل الصوتية الجديدة؛ أعد تفعيله من القائمة.</string>
-    <string name="home_saved_media_none">احتفظ بالصور التي يرسلها الآخرون</string>
+    <string name="home_saved_media_none">احتفظ بالصور المحذوفة</string>
     <plurals name="home_saved_media_count">
         <item quantity="zero">%d محفوظة</item>
         <item quantity="one">%d محفوظة</item>

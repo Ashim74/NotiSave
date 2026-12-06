@@ -130,6 +130,7 @@
     <string name="settings_background_activity">Робота у фоні</string>
     <string name="settings_background_activity_value">Не давати застосунку засинати — натисніть, щоб відкрити</string>
     <string name="home_auto_reconnect_offer">Збереження зупинилося. Увімкніть автопідключення</string>
+    <string name="home_setup_needed">Збереження потрібно налаштувати</string>
     <string name="auto_reconnect_turn_on">Увімкнути</string>
     <string name="auto_reconnect_turned_on">Автопідключення ввімкнено</string>
     <string name="auto_reconnect_sheet_title">Нові сповіщення не зберігаються</string>
@@ -670,9 +671,9 @@
     <string name="message_edited_locked">Розблокуйте Premium, щоб побачити текст до редагування</string>
     <string name="premium_sheet_benefit_edited">Переглядайте змінені повідомлення</string>
     <string name="saved_media_title">Фото й голосові повідомлення</string>
-    <string name="saved_media_intro">Фото й голосові повідомлення, які вам надсилають у WhatsApp, зберігаються тут, навіть якщо відправник їх потім видалить.</string>
-    <string name="saved_media_empty_title">Збережених фото поки немає</string>
-    <string name="saved_media_locked">Розблокуйте Premium, щоб зберігати фото й голосові повідомлення, які вам надсилають</string>
+    <string name="saved_media_intro">Фото й голосові повідомлення, які видалили у WhatsApp, зберігаються тут, щоб ви все одно могли їх побачити.</string>
+    <string name="saved_media_empty_title">Видалених фото поки немає</string>
+    <string name="saved_media_locked">Розблокуйте Premium, щоб зберігати видалені фото й голосові повідомлення</string>
     <string name="saved_media_delete_all">Видалити всі фото й голосові повідомлення</string>
     <string name="saved_media_delete_all_title">Видалити всі фото й голосові повідомлення?</string>
     <string name="saved_media_delete_all_message">Усі збережені фото й голосові повідомлення буде видалено назавжди. Повідомлення залишаться.</string>
@@ -689,7 +690,7 @@
     <string name="saved_media_saving_stopped">Нові фото й голосові повідомлення не зберігатимуться. Наявні залишаться тут.</string>
     <string name="saved_media_saving_started">Нові фото й голосові повідомлення знову зберігатимуться.</string>
     <string name="saved_media_off_intro">Збереження вимкнено. Нові фото й голосові повідомлення не зберігаються; увімкнути можна в меню.</string>
-    <string name="home_saved_media_none">Зберігайте фото, які вам надсилають</string>
+    <string name="home_saved_media_none">Зберігайте видалені фото</string>
     <plurals name="home_saved_media_count">
         <item quantity="one">Збережено: %d</item>
         <item quantity="few">Збережено: %d</item>

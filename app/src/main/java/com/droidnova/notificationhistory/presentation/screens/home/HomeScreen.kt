@@ -15,11 +15,9 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -40,7 +38,6 @@ import androidx.navigation.NavController
 import com.droidnova.notificationhistory.MainViewModel
 import com.droidnova.notificationhistory.R
 import com.droidnova.notificationhistory.billing.LocalPremiumBillingManager
-import com.droidnova.notificationhistory.presentation.components.NotificationPermissionBottomSheet
 import com.droidnova.notificationhistory.presentation.components.MediaStorageDialog
 import android.text.format.Formatter
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
@@ -49,7 +46,6 @@ import com.droidnova.notificationhistory.presentation.components.oemReliabilityS
 import com.droidnova.notificationhistory.presentation.components.shouldShowOemStep
 import com.droidnova.notificationhistory.presentation.screens.reliability.reliabilitySetupPending
 import com.droidnova.notificationhistory.presentation.components.rememberBatteryOptimizationState
-import com.droidnova.notificationhistory.presentation.components.openNotificationAccessSettings
 import com.droidnova.notificationhistory.presentation.dialogs.PremiumPurchaseBottomSheet
 import com.droidnova.notificationhistory.presentation.dialogs.PremiumWelcomeDialog
 import com.droidnova.notificationhistory.presentation.navigation.Screens
@@ -60,7 +56,6 @@ import com.droidnova.notificationhistory.utils.Analytics
 import com.droidnova.notificationhistory.utils.about_utils.IntentUtil
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
-import com.droidnova.notificationhistory.presentation.components.AutoReconnectSheet
 
 /** How long saving must stay stopped on Home before the Auto-reconnect offer shows. */
 private const val AUTO_RECONNECT_OFFER_DELAY_MS = 8_000L
@@ -92,7 +87,6 @@ fun HomeScreen(
         ?.firstOrNull()
         ?.formattedPrice
     var showPurchaseSheet by remember { mutableStateOf(false) }
-    var showPermissionSheet by remember { mutableStateOf(false) }
     val batteryOptimization = rememberBatteryOptimizationState()
     val oemStep = remember { oemReliabilityStep(context) }
     val oemGuidanceDismissed by homeViewModel.oemGuidanceDismissed.collectAsState()
@@ -100,10 +94,6 @@ fun HomeScreen(
     var autoOpenedSetup by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
-    val permissionSheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true,
-        confirmValueChange = { it != SheetValue.PartiallyExpanded }
-    )
 
     LaunchedEffect(Unit) {
         viewmodel.getAllInstalledApps(context)
@@ -113,16 +103,20 @@ fun HomeScreen(
         billingManager?.errors?.collect { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
     }
     LaunchedEffect(isPremium) { if (isPremium) showPurchaseSheet = false }
-    // Once capture is set up (access granted, apps picked), walk the user through what keeps it
-    // alive in the background. Only once; Home's reliability card leads back afterwards.
+    // Keep capture running is the one place that asks for permissions. Without notification
+    // access nothing is saved, so it opens once per app start until access is granted; after
+    // that, once ever if something else (battery, autostart) is still missing.
     val setupPending = reliabilitySetupPending(
         batteryIgnored = batteryOptimization.isIgnored,
         hasOemStep = oemStep != null,
         oemConfirmed = oemGuidanceDismissed
     )
     val captureReady = hasPermission && state.userToggleTracking && state.selectedAppsCount > 0
-    LaunchedEffect(reliabilitySetupShown, captureReady, setupPending) {
-        if (!reliabilitySetupShown && !autoOpenedSetup && captureReady && setupPending) {
+    LaunchedEffect(reliabilitySetupShown, captureReady, setupPending, hasPermission) {
+        if (!autoOpenedSetup && !hasPermission) {
+            autoOpenedSetup = true
+            navController.navigate(Screens.ReliabilitySetup.route)
+        } else if (!reliabilitySetupShown && !autoOpenedSetup && captureReady && setupPending) {
             autoOpenedSetup = true
             homeViewModel.markReliabilitySetupShown()
             navController.navigate(Screens.ReliabilitySetup.route)
@@ -147,10 +141,9 @@ fun HomeScreen(
         }
     }
 
-    // Auto-reconnect is opt-in. When saving has stopped and it is still off, Home offers it: a
-    // row under the status card, and once every few days a popup that explains it simply.
+    // Auto-reconnect is opt-in. When saving has stopped and it is still off, Home's setup card
+    // shows; Keep capture running is where it is turned on.
     var autoReconnectOn by remember { mutableStateOf(ListenerWatchdog.isEnabled(context)) }
-    var showAutoReconnectSheet by remember { mutableStateOf(false) }
     val captureStopped = hasPermission && state.userToggleTracking && !listenerConnected
     var captureStoppedConfirmed by remember { mutableStateOf(false) }
     LaunchedEffect(captureStopped) {
@@ -163,23 +156,6 @@ fun HomeScreen(
         }
     }
     val offerAutoReconnect = captureStoppedConfirmed && !autoReconnectOn
-    LaunchedEffect(offerAutoReconnect) {
-        if (offerAutoReconnect && ListenerWatchdog.canShowPrompt(context)) {
-            ListenerWatchdog.markPromptShown(context)
-            showAutoReconnectSheet = true
-        }
-    }
-    fun turnOnAutoReconnect(source: String) {
-        autoReconnectOn = true
-        showAutoReconnectSheet = false
-        ListenerWatchdog.setEnabled(context, true, source)
-        // Reconnect now too, rather than waiting for the first background check.
-        val action = ListenerReconnector.ensureConnected(context, userInitiated = true)
-        ListenerWatchdog.followUp(context, action)
-        coroutineScope.launch {
-            snackbarHostState.showSnackbar(context.getString(R.string.auto_reconnect_turned_on))
-        }
-    }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -245,11 +221,11 @@ fun HomeScreen(
             onTrackingChanged = { enabled ->
                 when {
                     !enabled -> viewmodel.setToggleTracking(false)
-                    !hasPermission -> showPermissionSheet = true
+                    !hasPermission -> navController.navigate(Screens.ReliabilitySetup.route)
                     else -> viewmodel.onEnableClick()
                 }
             },
-            onPermissionAction = { showPermissionSheet = true },
+            onPermissionAction = { navController.navigate(Screens.ReliabilitySetup.route) },
             onReconnect = {
                 val action = ListenerReconnector.ensureConnected(context, userInitiated = true)
                 ListenerWatchdog.followUp(context, action)
@@ -258,13 +234,8 @@ fun HomeScreen(
             onManageApps = { navController.navigate(Screens.ManageNotifications.route) },
             onInsights = { navController.navigateToTab(Screens.Insights.route) },
             onTrash = { navController.navigate(Screens.Trash.route) },
-            onBatteryAction = batteryOptimization.requestExemption,
-            onOemAction = { oemStep?.open(context) },
             onOpenSetup = { navController.navigate(Screens.ReliabilitySetup.route) },
-            // Already dismissed: the step is back only because capture is down, so no Done.
-            onReliabilityDone = if (oemGuidanceDismissed) null else homeViewModel::dismissOemGuidance,
             showAutoReconnectOffer = offerAutoReconnect,
-            onTurnOnAutoReconnect = { turnOnAutoReconnect(ListenerWatchdog.SOURCE_HOME) },
             savedMediaCount = savedMedia?.size ?: 0,
             // Free accounts get the Premium sheet straight away; the gallery would be empty.
             onSavedMedia = {
@@ -292,30 +263,6 @@ fun HomeScreen(
                 }
             },
             onKeepSaving = viewmodel::keepSavingMedia
-        )
-    }
-
-    if (showAutoReconnectSheet && !autoReconnectOn) {
-        AutoReconnectSheet(
-            onTurnOn = { turnOnAutoReconnect(ListenerWatchdog.SOURCE_POPUP) },
-            onLater = { showAutoReconnectSheet = false }
-        )
-    }
-
-    if (showPermissionSheet && !hasPermission) {
-        NotificationPermissionBottomSheet(
-            sheetState = permissionSheetState,
-            onDismissRequest = { showPermissionSheet = false },
-            onGoToSettings = {
-                showPermissionSheet = false
-                viewmodel.onPermissionSettingsOpened()
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.notification_permission_toast_message),
-                    Toast.LENGTH_LONG
-                ).show()
-                openNotificationAccessSettings(context)
-            }
         )
     }
 

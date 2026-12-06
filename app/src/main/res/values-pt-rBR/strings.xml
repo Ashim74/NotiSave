@@ -129,6 +129,7 @@
     <string name="settings_background_activity">Atividade em segundo plano</string>
     <string name="settings_background_activity_value">Mantenha o app ativo: toque para abrir</string>
     <string name="home_auto_reconnect_offer">O salvamento parou. Ative a reconexão automática</string>
+    <string name="home_setup_needed">O salvamento precisa de configuração</string>
     <string name="auto_reconnect_turn_on">Ativar</string>
     <string name="auto_reconnect_turned_on">A reconexão automática está ativada</string>
     <string name="auto_reconnect_sheet_title">Novas notificações não estão sendo salvas</string>
@@ -653,9 +654,9 @@
     <string name="message_edited_locked">Desbloqueie o Premium para ver o que foi escrito antes da edição</string>
     <string name="premium_sheet_benefit_edited">Veja mensagens editadas</string>
     <string name="saved_media_title">Fotos e áudios</string>
-    <string name="saved_media_intro">As fotos e áudios que as pessoas enviam para você no WhatsApp ficam guardados aqui, mesmo que elas apaguem depois.</string>
-    <string name="saved_media_empty_title">Nenhuma foto salva ainda</string>
-    <string name="saved_media_locked">Desbloqueie o Premium para guardar as fotos e áudios que as pessoas enviam para você</string>
+    <string name="saved_media_intro">As fotos e áudios que as pessoas apagam no WhatsApp ficam guardados aqui, para você ainda poder ver.</string>
+    <string name="saved_media_empty_title">Nenhuma foto apagada ainda</string>
+    <string name="saved_media_locked">Desbloqueie o Premium para guardar as fotos e áudios que as pessoas apagam</string>
     <string name="saved_media_delete_all">Excluir todas as fotos e áudios</string>
     <string name="saved_media_delete_all_title">Excluir todas as fotos e áudios?</string>
     <string name="saved_media_delete_all_message">Todas as fotos e áudios salvos serão excluídos de vez. Suas mensagens serão mantidas.</string>
@@ -671,7 +672,7 @@
     <string name="saved_media_saving_stopped">Novas fotos e áudios não serão salvos. Os que já estão aqui continuam.</string>
     <string name="saved_media_saving_started">Novas fotos e áudios voltarão a ser salvos.</string>
     <string name="saved_media_off_intro">O salvamento está desativado. Novas fotos e áudios não são guardados; ative de novo pelo menu.</string>
-    <string name="home_saved_media_none">Guarde as fotos que as pessoas enviam</string>
+    <string name="home_saved_media_none">Guarde as fotos apagadas</string>
     <plurals name="home_saved_media_count">
         <item quantity="one">%d salvo</item>
         <item quantity="many">%d salvos</item>

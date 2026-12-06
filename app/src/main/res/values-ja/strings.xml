@@ -127,6 +127,7 @@
     <string name="settings_background_activity">バックグラウンド アクティビティ</string>
     <string name="settings_background_activity_value">アプリをスリープさせない — タップして開く</string>
     <string name="home_auto_reconnect_offer">保存が停止しました。自動再接続をオンにしてください</string>
+    <string name="home_setup_needed">保存の設定が必要です</string>
     <string name="auto_reconnect_turn_on">オンにする</string>
     <string name="auto_reconnect_turned_on">自動再接続はオンです</string>
     <string name="auto_reconnect_sheet_title">新しい通知が保存されていません</string>
@@ -616,9 +617,9 @@
     <string name="message_edited_locked">編集前の内容を見るには Premium にアップグレードしてください</string>
     <string name="premium_sheet_benefit_edited">編集されたメッセージを確認</string>
     <string name="saved_media_title">写真とボイスメッセージ</string>
-    <string name="saved_media_intro">WhatsApp で受け取った写真とボイスメッセージは、相手が後で削除してもここに保存されます。</string>
-    <string name="saved_media_empty_title">保存された写真はまだありません</string>
-    <string name="saved_media_locked">受け取った写真とボイスメッセージを保存するには Premium にアップグレードしてください</string>
+    <string name="saved_media_intro">WhatsApp で相手が削除した写真とボイスメッセージは、ここに保存されるので後から見られます。</string>
+    <string name="saved_media_empty_title">削除された写真はまだありません</string>
+    <string name="saved_media_locked">削除された写真とボイスメッセージを保存するには Premium にアップグレードしてください</string>
     <string name="saved_media_delete_all">写真とボイスメッセージをすべて削除</string>
     <string name="saved_media_delete_all_title">写真とボイスメッセージをすべて削除しますか？</string>
     <string name="saved_media_delete_all_message">保存されたすべての写真とボイスメッセージが完全に削除されます。メッセージは残ります。</string>
@@ -632,7 +633,7 @@
     <string name="saved_media_saving_stopped">新しい写真とボイスメッセージは保存されません。保存済みのものは残ります。</string>
     <string name="saved_media_saving_started">新しい写真とボイスメッセージの保存を再開します。</string>
     <string name="saved_media_off_intro">保存はオフです。新しい写真とボイスメッセージは保存されません。メニューからオンに戻せます。</string>
-    <string name="home_saved_media_none">受け取った写真を保存</string>
+    <string name="home_saved_media_none">削除された写真を保存</string>
     <plurals name="home_saved_media_count">
         <item quantity="other">%d 件保存済み</item>
     </plurals>

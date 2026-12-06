@@ -119,6 +119,7 @@
     <string name="settings_background_activity">बैकग्राउंड गतिविधि</string>
     <string name="settings_background_activity_value">ऐप को चालू रखें — खोलने के लिए टैप करें</string>
     <string name="home_auto_reconnect_offer">सेविंग रुक गई है। ऑटो-रीकनेक्ट चालू करें</string>
+    <string name="home_setup_needed">सेविंग के लिए सेटअप ज़रूरी है</string>
     <string name="auto_reconnect_turn_on">चालू करें</string>
     <string name="auto_reconnect_turned_on">ऑटो-रीकनेक्ट चालू है</string>
     <string name="auto_reconnect_sheet_title">नए नोटिफ़िकेशन सेव नहीं हो रहे हैं</string>
@@ -574,9 +575,9 @@
     <string name="message_edited_locked">बदलाव से पहले क्या लिखा था, यह देखने के लिए प्रीमियम अनलॉक करें</string>
     <string name="premium_sheet_benefit_edited">बदले गए मैसेज देखें</string>
     <string name="saved_media_title">फ़ोटो और वॉइस नोट</string>
-    <string name="saved_media_intro">WhatsApp पर लोग आपको जो फ़ोटो और वॉइस नोट भेजते हैं, वे यहां रखे जाते हैं, भले ही वे बाद में उन्हें मिटा दें।</string>
-    <string name="saved_media_empty_title">अभी कोई सेव की गई फ़ोटो नहीं</string>
-    <string name="saved_media_locked">लोगों की भेजी गई फ़ोटो और वॉइस नोट रखने के लिए प्रीमियम अनलॉक करें</string>
+    <string name="saved_media_intro">WhatsApp पर लोग जो फ़ोटो और वॉइस नोट मिटा देते हैं, वे यहां रखे जाते हैं, ताकि आप उन्हें फिर भी देख सकें।</string>
+    <string name="saved_media_empty_title">अभी कोई मिटाई गई फ़ोटो नहीं</string>
+    <string name="saved_media_locked">मिटाई गई फ़ोटो और वॉइस नोट रखने के लिए प्रीमियम अनलॉक करें</string>
     <string name="saved_media_delete_all">सभी फ़ोटो और वॉइस नोट मिटाएं</string>
     <string name="saved_media_delete_all_title">सभी फ़ोटो और वॉइस नोट मिटाएं?</string>
     <string name="saved_media_delete_all_message">सेव की गई हर फ़ोटो और वॉइस नोट हमेशा के लिए मिट जाएगा। आपके मैसेज बने रहेंगे।</string>
@@ -591,7 +592,7 @@
     <string name="saved_media_saving_stopped">नई फ़ोटो और वॉइस नोट सेव नहीं होंगे। यहां मौजूद फ़ाइलें बनी रहेंगी।</string>
     <string name="saved_media_saving_started">नई फ़ोटो और वॉइस नोट फिर से सेव होंगे।</string>
     <string name="saved_media_off_intro">सेविंग बंद है। नई फ़ोटो और वॉइस नोट नहीं रखे जा रहे; मेन्यू से इसे फिर से चालू करें।</string>
-    <string name="home_saved_media_none">लोगों की भेजी गई फ़ोटो रखें</string>
+    <string name="home_saved_media_none">मिटाई गई फ़ोटो रखें</string>
     <plurals name="home_saved_media_count">
         <item quantity="one">%d सेव की गई</item>
         <item quantity="other">%d सेव की गईं</item>

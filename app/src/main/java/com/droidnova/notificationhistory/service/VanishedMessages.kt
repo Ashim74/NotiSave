@@ -143,9 +143,13 @@ internal class SoloMessages(private val windowMs: Long = SOLO_DELETE_WINDOW_MS) 
         }
     }
 
+    /** A lone message and when it arrived (elapsedRealtime). */
+    data class Solo(val message: ExtractedMessage, val arrivedAt: Long)
+
     /** The lone message of [key] if it arrived within [windowMs] of [now]; forgets [key]. */
-    fun take(key: String, now: Long): ExtractedMessage? = synchronized(entries) {
-        entries.remove(key)?.takeIf { (_, at) -> now - at in 0..windowMs }?.first
+    fun take(key: String, now: Long): Solo? = synchronized(entries) {
+        entries.remove(key)?.takeIf { (_, at) -> now - at in 0..windowMs }
+            ?.let { (message, at) -> Solo(message, at) }
     }
 
     companion object {
@@ -255,8 +259,12 @@ internal class SoloCancels(
     }
 
     companion object {
-        /** Deletions measured within 30 ms, reads from 160 ms; the middle leaves room for load. */
-        const val TOGETHER_MS = 90L
+        /**
+         * Deletions measured within 30 ms (Vivo, 2026-11-27 and 2026-12-06: 1-27 ms), reads from
+         * 128 ms (opening WhatsApp right as the message arrives: 128-251 ms). Kept well under the
+         * reads, since a read taken for a deletion is the worse mistake.
+         */
+        const val TOGETHER_MS = 60L
         /** How long a lone message waits for its summary before falling back to a guess. */
         const val SUMMARY_WAIT_MS = 1_500L
         // NotificationListenerService.REASON_*, kept here so this stays a plain, testable class.
