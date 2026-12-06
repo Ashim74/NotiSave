@@ -520,6 +520,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var latestHistoryCursor: HistoryCursor? = null
     private var historyCursor: HistoryCursor? = null
     private var activeHistoryQuery = HistoryPageQuery()
+    /** The app whose chats the chat list shows (see showAppConversations); null before any. */
+    private var appConversationQuery: ConversationQuery? = null
     private var historySearchJob: Job? = null
 
     /** Hidden apps (Premium), sorted so an unchanged set compares equal. */
@@ -902,7 +904,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         historyCursor = null
         endReached = false
         activeHistoryQuery = _historyFilters.value.toPageQuery()
-        conversations.setQuery(activeHistoryQuery.toConversationQuery())
+        conversations.setQuery(appConversationQuery ?: activeHistoryQuery.toConversationQuery())
         _history.value = emptyList()
         _historyLoadState.value = HistoryLoadState()
         _isHistoryRefreshing.value = true
@@ -1195,6 +1197,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun loadMoreConversations() = conversations.loadMoreConversations()
+
+    /**
+     * The chat list belongs to one app's screen (History → Apps → an app → Chats): it lists only
+     * [packageName]'s chats matching [searchQuery], whatever History's own filters are.
+     */
+    fun showAppConversations(packageName: String, searchQuery: String = "") {
+        val query = ConversationQuery(packageName = packageName, searchQuery = searchQuery)
+        appConversationQuery = query
+        conversations.setQuery(query)
+    }
 
     fun conversationDetailState(conversationKey: String): StateFlow<ConversationDetailUiState> =
         conversations.conversationDetail(conversationKey)

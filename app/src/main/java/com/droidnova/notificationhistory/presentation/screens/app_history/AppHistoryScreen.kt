@@ -1,5 +1,10 @@
 package com.droidnova.notificationhistory.presentation.screens.app_history
 
+import androidx.compose.material.icons.outlined.Forum
+import com.droidnova.notificationhistory.presentation.navigation.Screens
+import com.droidnova.notificationhistory.presentation.screens.conversations.ConversationListContent
+import com.droidnova.notificationhistory.presentation.screens.history.PillTab
+import com.droidnova.notificationhistory.presentation.screens.history.PillTabs
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -110,6 +115,17 @@ fun AppHistoryScreen(
     val listState = rememberLazyListState()
 
     var title by remember { mutableStateOf(packageName) }
+
+    // Chats / History tabs, shown once this app turns out to have chats (WhatsApp, Telegram...);
+    // apps without chats (mail, banking) open straight on their history.
+    val chatState by mainViewModel.conversationList.collectAsState()
+    val appChats = chatState.conversations.filter { it.packageName == packageName }
+    var hasChats by rememberSaveable(packageName) { mutableStateOf(false) }
+    if (!hasChats && appChats.isNotEmpty()) hasChats = true
+    var tab by rememberSaveable(packageName) { mutableStateOf(AppTab.Chats) }
+    LaunchedEffect(packageName, searchQuery) {
+        mainViewModel.showAppConversations(packageName, searchQuery)
+    }
 
     LaunchedEffect(packageName) {
         mainViewModel.ensureAppHistoryLoaded(packageName)
@@ -264,7 +280,30 @@ fun AppHistoryScreen(
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
-            PullToRefreshBox(
+            if (hasChats) {
+                PillTabs(
+                    tabs = AppTab.entries.map { it.tab },
+                    selectedIndex = tab.ordinal,
+                    onSelected = { tab = AppTab.entries[it] }
+                )
+            }
+            if (hasChats && tab == AppTab.Chats) {
+                ConversationListContent(
+                    mainViewModel = mainViewModel,
+                    searchQuery = searchQuery,
+                    hasActiveFilters = false,
+                    onConversationClick = { conversation ->
+                        navController.navigate(
+                            Screens.ConversationDetail.createRoute(conversation.conversationKey)
+                        )
+                    },
+                    modifier = Modifier.weight(1f),
+                    onClearSearch = {
+                        searchQuery = ""
+                        mainViewModel.updateAppHistorySearchQuery(packageName, "")
+                    }
+                )
+            } else PullToRefreshBox(
                 isRefreshing = isRefreshing,
                 onRefresh = { mainViewModel.refreshAppHistory(packageName) },
                 modifier = Modifier
@@ -397,4 +436,10 @@ fun AppHistoryScreen(
             replyLocked = !isPremium
         )
     }
+}
+
+/** The two views of an app that has chats: its chats, and every notification it posted. */
+private enum class AppTab(val tab: PillTab) {
+    Chats(PillTab(Icons.Outlined.Forum, R.string.history_mode_conversations)),
+    History(PillTab(Icons.Outlined.Notifications, R.string.history_title))
 }

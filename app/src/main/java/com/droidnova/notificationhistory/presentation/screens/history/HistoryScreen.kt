@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.presentation.screens.history
 
+import androidx.annotation.StringRes
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.text.format.DateFormat
@@ -159,7 +160,7 @@ import java.time.format.FormatStyle
 
 
 /** One segmented control replaces the former Messages/Apps tabs plus All/Conversations selector. */
-enum class HistoryView { All, Conversations, Apps }
+enum class HistoryView { All, Apps }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -209,14 +210,7 @@ fun HistoryScreen(
     }
     BackHandler(enabled = isSelecting) { selectedIds = emptySet() }
 
-    LaunchedEffect(view) {
-        selectedIds = emptySet()
-        if (view == HistoryView.Apps) {
-            isSearchActive = false
-            searchQuery = ""
-            mainViewmodel.updateHistorySearchQuery("")
-        }
-    }
+    LaunchedEffect(view) { selectedIds = emptySet() }
     // "Search" launcher shortcut: land on the flat list with the search field open.
     val searchFocusRequested by mainViewmodel.historySearchFocusRequested.collectAsState()
     LaunchedEffect(searchFocusRequested) {
@@ -291,7 +285,8 @@ fun HistoryScreen(
                                 focusRequester = focusRequester,
                                 onQueryChange = {
                                     searchQuery = it
-                                    mainViewmodel.updateHistorySearchQuery(it)
+                                    // On Apps the field only narrows the app list, on screen.
+                                    if (view != HistoryView.Apps) mainViewmodel.updateHistorySearchQuery(it)
                                 },
                                 onClose = {
                                     isSearchActive = false
@@ -310,13 +305,11 @@ fun HistoryScreen(
                         HistoryBarMode.Normal -> ScreenTopBar(
                             title = stringResource(R.string.history_title),
                             actions = {
-                                if (view != HistoryView.Apps) {
-                                    HeaderButton(
-                                        icon = Icons.Default.Search,
-                                        contentDescription = stringResource(R.string.content_description_search),
-                                        onClick = { isSearchActive = true }
-                                    )
-                                }
+                                HeaderButton(
+                                    icon = Icons.Default.Search,
+                                    contentDescription = stringResource(R.string.content_description_search),
+                                    onClick = { isSearchActive = true }
+                                )
                                 HeaderButton(
                                     icon = Icons.Outlined.DeleteOutline,
                                     contentDescription = stringResource(R.string.trash_title),
@@ -327,11 +320,23 @@ fun HistoryScreen(
                         )
                     }
                 }
-                HistoryViewSelector(selected = view, onSelected = {
-                    view = it
-                    // Archived is a peek, not a mode: any tab tap leaves it.
-                    mainViewmodel.setHistoryShowArchived(false)
-                })
+                PillTabs(
+                    tabs = HistoryView.entries.map { it.tab },
+                    selectedIndex = view.ordinal,
+                    onSelected = { index ->
+                        val next = HistoryView.entries[index]
+                        if (next != view) {
+                            // The search field stays open; its text meant something else there.
+                            if (searchQuery.isNotEmpty()) {
+                                searchQuery = ""
+                                mainViewmodel.updateHistorySearchQuery("")
+                            }
+                            view = next
+                        }
+                        // Archived is a peek, not a mode: any tab tap leaves it.
+                        mainViewmodel.setHistoryShowArchived(false)
+                    }
+                )
             }
         }
     ) { innerPadding ->
@@ -339,20 +344,13 @@ fun HistoryScreen(
             if (view != HistoryView.Apps) {
                 HistoryFilterBar(
                     filters = historyFilters,
-                    appSummaries = appSummaries,
-                    onAppSelected = mainViewmodel::setHistoryAppFilter,
                     onDateSelected = { mainViewmodel.setHistoryDateFilter(it) },
                     onCustomDateRequested = { showCustomDateRange = true },
                     timeLocked = !isPremium,
                     onTimeRequested = { if (isPremium) showTimeRange = true else showPremium = true },
                     onClearFilters = mainViewmodel::clearHistoryFilters,
                     onLeaveArchived = { mainViewmodel.setHistoryShowArchived(false) },
-                    // Archive belongs to single messages, so the chip lives on the All view only.
-                    onArchivedToggled = if (view == HistoryView.All) {
-                        { mainViewmodel.setHistoryShowArchived(!historyFilters.showArchived) }
-                    } else {
-                        null
-                    }
+                    onArchivedToggled = { mainViewmodel.setHistoryShowArchived(!historyFilters.showArchived) }
                 )
             }
             when (view) {
@@ -388,23 +386,16 @@ fun HistoryScreen(
                     onClearFilters = mainViewmodel::clearHistoryFilters,
                     onManageApps = openManageApps
                 )
-                HistoryView.Conversations -> ConversationListContent(
-                    mainViewModel = mainViewmodel,
-                    searchQuery = historyFilters.searchQuery,
-                    hasActiveFilters = historyFilters.hasActiveFilters,
-                    onConversationClick = { conversation ->
-                        navController.navigate(
-                            Screens.ConversationDetail.createRoute(conversation.conversationKey)
-                        )
-                    },
-                    modifier = Modifier.weight(1f),
-                    onClearSearch = clearSearch,
-                    onClearFilters = mainViewmodel::clearHistoryFilters
-                )
                 HistoryView.Apps -> AppHistoryContent(
                     modifier = Modifier.weight(1f),
                     isRefreshing = isRefreshing,
-                    packages = appSummaries,
+                    packages = appSummaries.filter { app ->
+                        searchQuery.isBlank() ||
+                            app.appName.contains(searchQuery.trim(), ignoreCase = true) ||
+                            app.packageName.contains(searchQuery.trim(), ignoreCase = true)
+                    },
+                    searchQuery = searchQuery,
+                    onClearSearch = clearSearch,
                     onAppClick = { packageName ->
                         navController.navigate(Screens.AppsNotificationListScreen.createRoute(packageName))
                     },
@@ -730,8 +721,6 @@ fun HistoryScreenContent(
 @Composable
 private fun HistoryFilterBar(
     filters: HistoryFilterState,
-    appSummaries: List<NotificationModel>,
-    onAppSelected: (String?) -> Unit,
     onDateSelected: (HistoryDateFilter) -> Unit,
     onCustomDateRequested: () -> Unit,
     /** Premium: the Time chip shows a lock and [onTimeRequested] opens the upsell instead. */
@@ -740,16 +729,10 @@ private fun HistoryFilterBar(
     onClearFilters: () -> Unit,
     /** The "Archived" chip; null hides it. */
     onArchivedToggled: (() -> Unit)? = null,
-    /** Tapping the app or date chip leaves the Archived view at once. */
+    /** Tapping the date or time chip leaves the Archived view at once. */
     onLeaveArchived: () -> Unit = {}
 ) {
-    var showAppMenu by remember { mutableStateOf(false) }
     var showDateMenu by remember { mutableStateOf(false) }
-    val selectedApp = appSummaries.firstOrNull { it.packageName == filters.packageName }
-    val appLabel = selectedApp?.appName?.ifBlank { selectedApp.packageName }
-        ?: filters.packageName
-        ?: stringResource(R.string.history_filter_all_apps)
-
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -758,48 +741,6 @@ private fun HistoryFilterBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Box {
-            ChoicePill(
-                label = appLabel,
-                selected = filters.packageName != null,
-                leadingIcon = Icons.Outlined.Apps,
-                onClick = {
-                    onLeaveArchived()
-                    showAppMenu = true
-                }
-            )
-            DropdownMenu(
-                expanded = showAppMenu,
-                onDismissRequest = { showAppMenu = false },
-                modifier = Modifier.heightIn(max = 320.dp)
-            ) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.history_filter_all_apps)) },
-                    leadingIcon = { HistoryAppIcon(null) },
-                    onClick = {
-                        showAppMenu = false
-                        onAppSelected(null)
-                    }
-                )
-                appSummaries.forEach { app ->
-                    val label = app.appName.ifBlank { app.packageName }
-                    DropdownMenuItem(
-                        leadingIcon = { HistoryAppIcon(packageName = app.packageName) },
-                        text = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        trailingIcon = if (app.packageName == filters.packageName) {
-                            { Icon(Icons.Default.Check, contentDescription = null) }
-                        } else {
-                            null
-                        },
-                        onClick = {
-                            showAppMenu = false
-                            onAppSelected(app.packageName)
-                        }
-                    )
-                }
-            }
-        }
-
         Box {
             ChoicePill(
                 label = filters.dateFilter.displayName(),
@@ -871,30 +812,34 @@ private fun HistoryFilterBar(
     }
 }
 
+/** One option of [PillTabs]: an icon and a short word. */
+internal data class PillTab(val icon: ImageVector, @param:StringRes val label: Int)
+
 /**
- * All / Chats / Apps as one rounded track with a sliding highlight, each option an icon and a
- * short word (replaces the Material segmented buttons).
+ * Options as one rounded track with a soft sliding highlight, each an icon and a short word.
+ * Used for History's All / Apps and an app's Chats / History.
  */
 @Composable
-private fun HistoryViewSelector(
-    selected: HistoryView,
-    onSelected: (HistoryView) -> Unit
+internal fun PillTabs(
+    tabs: List<PillTab>,
+    selectedIndex: Int,
+    onSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val options = HistoryView.entries
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = Dimens.ScreenHorizontal, vertical = 4.dp)
             .clip(RoundedCornerShape(50))
             .background(tintedCardColor())
             .padding(4.dp)
     ) {
-        val segment = maxWidth / options.size
+        val segment = maxWidth / tabs.size
         val offset by animateDpAsState(
-            targetValue = segment * options.indexOf(selected),
+            targetValue = segment * selectedIndex,
             animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow),
-            label = "historyViewIndicator"
+            label = "pillTabsIndicator"
         )
         Box(
             Modifier
@@ -902,50 +847,41 @@ private fun HistoryViewSelector(
                 .width(segment)
                 .height(40.dp)
                 .clip(RoundedCornerShape(50))
-                .background(colors.primary)
+                .background(colors.surface)
         )
         Row(
             Modifier
                 .fillMaxWidth()
                 .selectableGroup()
         ) {
-            options.forEach { option ->
-                val isSelected = selected == option
+            tabs.forEachIndexed { index, tab ->
+                val isSelected = index == selectedIndex
                 val content by animateColorAsState(
-                    if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
-                    label = "historyViewContent"
+                    if (isSelected) colors.primary else colors.onSurfaceVariant,
+                    label = "pillTabsContent"
                 )
                 Row(
                     modifier = Modifier
                         .weight(1f)
                         .height(40.dp)
                         .clip(RoundedCornerShape(50))
-                        .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelected(option) })
+                        .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelected(index) })
                         .padding(horizontal = 6.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = when (option) {
-                            HistoryView.All -> Icons.Outlined.Notifications
-                            HistoryView.Conversations -> Icons.Outlined.Forum
-                            HistoryView.Apps -> Icons.Outlined.Apps
-                        },
+                        imageVector = tab.icon,
                         contentDescription = null,
                         tint = content,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = stringResource(
-                            when (option) {
-                                HistoryView.All -> R.string.history_mode_all
-                                HistoryView.Conversations -> R.string.history_mode_conversations
-                                HistoryView.Apps -> R.string.history_tab_apps
-                            }
-                        ),
+                        text = stringResource(tab.label),
                         color = content,
                         style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
@@ -956,6 +892,12 @@ private fun HistoryViewSelector(
         }
     }
 }
+
+private val HistoryView.tab: PillTab
+    get() = when (this) {
+        HistoryView.All -> PillTab(Icons.Outlined.Notifications, R.string.history_mode_all)
+        HistoryView.Apps -> PillTab(Icons.Outlined.Apps, R.string.history_tab_apps)
+    }
 
 @Composable
 private fun CustomDateRangeDialog(
@@ -1156,6 +1098,9 @@ fun AppHistoryContent(
     modifier: Modifier,
     isRefreshing: Boolean,
     packages: List<NotificationModel>,
+    /** What the search field holds; the caller has already narrowed [packages] by it. */
+    searchQuery: String = "",
+    onClearSearch: () -> Unit = {},
     onAppClick: (String) -> Unit,
     onRefresh: () -> Unit,
     onManageApps: () -> Unit
@@ -1167,6 +1112,13 @@ fun AppHistoryContent(
                 item(key = "apps-state") {
                     if (isRefreshing) {
                         HistoryLoadingState(Modifier.fillParentMaxSize())
+                    } else if (searchQuery.isNotBlank()) {
+                        EmptyState(
+                            title = stringResource(R.string.history_empty_search),
+                            modifier = Modifier.fillParentMaxSize(),
+                            actionLabel = stringResource(R.string.content_description_clear_search),
+                            onAction = onClearSearch
+                        )
                     } else {
                         EmptyState(
                             title = stringResource(R.string.history_empty),

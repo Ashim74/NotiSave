@@ -226,10 +226,9 @@ fun InsightsScreen(
                                     .then(sectionPadding)
                                     .appearIn(4),
                                 onAppClick = { app ->
-                                    // Fresh args must win over any saved History tab state.
-                                    navController.navigateToTab(
-                                        Screens.History.createRoute(app.packageName),
-                                        restoreState = false
+                                    // The app's own screen: its chats and its history.
+                                    navController.navigate(
+                                        Screens.AppsNotificationListScreen.createRoute(app.packageName)
                                     )
                                 }
                             )
