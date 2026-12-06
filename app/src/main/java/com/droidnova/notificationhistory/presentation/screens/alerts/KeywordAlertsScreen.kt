@@ -117,7 +117,8 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
     val allSuggestions = stringArrayResource(R.array.keyword_suggestions)
     val suggestions = remember(rules, allSuggestions) {
         val added = rules.mapTo(HashSet()) { comparisonKey(it.entry) }
-        allSuggestions.filter { comparisonKey(normalizeKeywordEntry(it)) !in added }
+        // Only a few at a time; the next one shows once one is added.
+        allSuggestions.filter { comparisonKey(normalizeKeywordEntry(it)) !in added }.take(3)
     }
     val weekCounts = remember(matches) {
         val since = System.currentTimeMillis() - WEEK_MS
@@ -130,7 +131,26 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
 
     Scaffold(
         topBar = {
-            ScreenTopBar(title = stringResource(R.string.settings_keyword_alerts), onBack = { navController.popBackStack() })
+            ScreenTopBar(
+                title = stringResource(R.string.settings_keyword_alerts),
+                onBack = { navController.popBackStack() },
+                actions = {
+                    // Matches and Quiet hours (Premium): small icons with a crown while locked.
+                    TopBarTool(
+                        icon = Icons.Outlined.ManageSearch,
+                        label = stringResource(R.string.keyword_matches_title),
+                        locked = !isPremium,
+                        onClick = { if (isPremium) navController.navigate(Screens.KeywordMatches.route) else showPremium = true }
+                    )
+                    TopBarTool(
+                        icon = Icons.Outlined.Bedtime,
+                        label = stringResource(R.string.keyword_quiet_hours),
+                        locked = !isPremium,
+                        active = quietHours != null,
+                        onClick = { if (isPremium) showQuietHours = true else showPremium = true }
+                    )
+                }
+            )
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -145,16 +165,6 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
             item(key = "blocked") {
                 AlertsBlockedBanner(Modifier.padding(horizontal = Dimens.ScreenHorizontal, vertical = 4.dp))
             }
-            item(key = "intro") {
-                Text(
-                    stringResource(R.string.keyword_intro),
-                    modifier = Modifier
-                        .padding(horizontal = Dimens.ScreenHorizontal + 4.dp, vertical = 6.dp)
-                        .appearIn(0),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
             item(key = "add") {
                 AddWordField(
                     placeholder = stringResource(R.string.keyword_add_hint),
@@ -166,13 +176,15 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
                         .padding(top = 10.dp)
                         .appearIn(1)
                 )
+                // One short line only when it says something: the typed word's count, or the free limit.
+                val note = when {
+                    typedCount != null -> pluralStringResource(R.plurals.keyword_test_count, typedCount, typedCount)
+                    !canAdd -> stringResource(R.string.keyword_free_limit)
+                    else -> null
+                }
                 Text(
-                    when {
-                        typedCount != null -> pluralStringResource(R.plurals.keyword_test_count, typedCount, typedCount)
-                        !canAdd -> stringResource(R.string.keyword_free_limit)
-                        else -> stringResource(R.string.keyword_group_hint)
-                    },
-                    modifier = Modifier.padding(horizontal = Dimens.ScreenHorizontal + 12.dp, vertical = 6.dp),
+                    note.orEmpty(),
+                    modifier = Modifier.padding(horizontal = Dimens.ScreenHorizontal + 12.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (typedCount != null) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant
@@ -208,53 +220,11 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
                     }
                 }
             }
-            // Matches and Quiet hours side by side, as two small tiles.
-            item(key = "tools") {
-                Row(
-                    Modifier
-                        .padding(horizontal = Dimens.ScreenHorizontal)
-                        .padding(top = 6.dp)
-                        .height(IntrinsicSize.Min)
-                        .appearIn(3),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    ToolTile(
-                        icon = Icons.Outlined.ManageSearch,
-                        accent = AccentColors.Blue,
-                        title = stringResource(R.string.keyword_matches_title),
-                        value = matches?.size?.let { pluralStringResource(R.plurals.keyword_matches_value, it, it) }.orEmpty(),
-                        onClick = {
-                            if (isPremium) navController.navigate(Screens.KeywordMatches.route) else showPremium = true
-                        },
-                        locked = !isPremium,
-                        modifier = Modifier.weight(1f).fillMaxHeight()
-                    )
-                    ToolTile(
-                        icon = Icons.Outlined.Bedtime,
-                        accent = AccentColors.Purple,
-                        title = stringResource(R.string.keyword_quiet_hours),
-                        value = quietHours?.let { formatRange(it) } ?: stringResource(R.string.keyword_quiet_hours_off),
-                        onClick = { if (isPremium) showQuietHours = true else showPremium = true },
-                        locked = !isPremium,
-                        modifier = Modifier.weight(1f).fillMaxHeight()
-                    )
-                }
-            }
             if (rules.isEmpty()) {
                 item(key = "empty") {
                     EmptyState(title = stringResource(R.string.keyword_empty), icon = Icons.Outlined.NotificationsActive)
                 }
             } else {
-                item(key = "list-header") {
-                    SectionHeader(
-                        stringResource(R.string.keyword_list_header),
-                        Modifier.padding(horizontal = Dimens.ScreenHorizontal).padding(top = 14.dp, bottom = 6.dp)
-                    )
-                }
-                // Until a keyword is opened once: a bouncing finger saying the rows can be tapped.
-                if (!tapHintDone) {
-                    item(key = "tap-hint") { KeywordTapHint(Modifier.padding(horizontal = Dimens.ScreenHorizontal)) }
-                }
                 itemsIndexed(rules, key = { _, rule -> rule.entry }) { index, rule ->
                     // Free: only the oldest keyword alerts; newer ones wait for Premium.
                     val locked = !isPremium && index < rules.size - FREE_KEYWORD_LIMIT
@@ -296,38 +266,24 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
     }
 }
 
-/** A pointing finger that bobs down toward the keyword list, with one short line. */
+/** A top-bar icon; a crown while it needs Premium, tinted while [active] (e.g. quiet hours set). */
 @Composable
-private fun KeywordTapHint(modifier: Modifier = Modifier) {
-    val bob by rememberInfiniteTransition(label = "tapHint").animateFloat(
-        initialValue = 0f,
-        targetValue = 8f,
-        animationSpec = infiniteRepeatable(tween(600), RepeatMode.Reverse),
-        label = "tapHintBob"
-    )
-    Row(
-        modifier = modifier
-            .padding(start = 8.dp, bottom = 4.dp)
-            .clip(RoundedCornerShape(50))
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            Icons.Outlined.TouchApp,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier
-                .size(22.dp)
-                .graphicsLayer { translationY = bob * density; rotationZ = 180f }
-        )
-        Text(
-            stringResource(R.string.keyword_tap_hint),
-            modifier = Modifier.padding(start = 8.dp),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.SemiBold
-        )
+private fun TopBarTool(
+    icon: ImageVector,
+    label: String,
+    locked: Boolean,
+    onClick: () -> Unit,
+    active: Boolean = false
+) {
+    androidx.compose.material3.IconButton(onClick = onClick) {
+        Box {
+            Icon(
+                icon,
+                contentDescription = label,
+                tint = if (active) AccentColors.Purple else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (locked) CrownBadge(Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-6).dp), size = 12.dp)
+        }
     }
 }
 
@@ -392,52 +348,6 @@ internal fun keywordAccent(position: Int): Color = keywordPalette[Math.floorMod(
 internal fun keywordAccentFor(rules: List<KeywordRule>, entry: String): Color {
     val index = rules.indexOfFirst { it.entry == entry }
     return keywordAccent(if (index < 0) 0 else rules.size - 1 - index)
-}
-
-/** A small card with a solid icon, a title and a one-line value. */
-@Composable
-private fun ToolTile(
-    icon: ImageVector,
-    accent: Color,
-    title: String,
-    value: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    /** Premium only: a crown in the corner. */
-    locked: Boolean = false
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(22.dp),
-        color = AppCardDefaults.containerColor()
-    ) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box {
-                IconBadge(icon, containerColor = accent, contentColor = Color.White, size = 34.dp)
-                if (locked) {
-                    CrownBadge(Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-6).dp), size = 16.dp)
-                }
-            }
-            Column(Modifier.padding(start = 10.dp)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                value,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                // Two lines kept even while loading, so the list below never jumps.
-                minLines = 2,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            }
-        }
-    }
 }
 
 /** Start and end of keyword quiet hours; Turn off clears them. */
