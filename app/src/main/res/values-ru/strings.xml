@@ -461,14 +461,14 @@
     <string name="lock_feature_fingerprint">Отпечаток</string>
     <string name="lock_feature_recovery">Восстановление</string>
     <string name="hist_action_reply">Ответить</string>
-    <string name="hist_action_archive">В архив</string>
-    <string name="hist_action_unarchive">Из архива</string>
+    <string name="hist_action_archive">Отметить как важное</string>
+    <string name="hist_action_unarchive">Убрать из важных</string>
     <string name="hist_action_pin">Закрепить</string>
     <string name="hist_action_unpin">Открепить</string>
     <string name="history_section_pinned">Закреплённые</string>
-    <string name="history_filter_archived">Архив</string>
-    <string name="history_empty_archived">В архиве нет уведомлений</string>
-    <string name="history_empty_archived_hint">Нажмите на уведомление и выберите «В архив», чтобы хранить его здесь, отдельно от основного списка.</string>
+    <string name="history_filter_archived">Важные</string>
+    <string name="history_empty_archived">Нет важных уведомлений</string>
+    <string name="history_empty_archived_hint">Нажмите на уведомление и выберите «Отметить как важное», чтобы сохранить его здесь.</string>
     <string name="history_swipe_delete">Удалить</string>
     <string name="history_swipe_details">Подробнее</string>
     <!-- One-time notice before the first in-app reply. -->

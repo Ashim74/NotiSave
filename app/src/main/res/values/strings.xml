@@ -457,14 +457,14 @@ Find “Notification History” → Turn ON access.
     <string name="lock_feature_fingerprint">Fingerprint</string>
     <string name="lock_feature_recovery">Recovery</string>
     <string name="hist_action_reply">Reply</string>
-    <string name="hist_action_archive">Archive</string>
-    <string name="hist_action_unarchive">Unarchive</string>
+    <string name="hist_action_archive">Mark important</string>
+    <string name="hist_action_unarchive">Remove from important</string>
     <string name="hist_action_pin">Pin</string>
     <string name="hist_action_unpin">Unpin</string>
     <string name="history_section_pinned">Pinned</string>
-    <string name="history_filter_archived">Archived</string>
-    <string name="history_empty_archived">No archived notifications</string>
-    <string name="history_empty_archived_hint">Tap a notification and choose Archive to keep it here, out of your main list.</string>
+    <string name="history_filter_archived">Important</string>
+    <string name="history_empty_archived">No important notifications</string>
+    <string name="history_empty_archived_hint">Tap a notification and choose Mark important to keep it here.</string>
     <string name="history_swipe_delete">Delete</string>
     <string name="history_swipe_details">Details</string>
     <!-- One-time notice before the first in-app reply. -->

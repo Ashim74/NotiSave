@@ -457,14 +457,14 @@
     <string name="lock_feature_fingerprint">Відбиток пальця</string>
     <string name="lock_feature_recovery">Відновлення</string>
     <string name="hist_action_reply">Відповісти</string>
-    <string name="hist_action_archive">Архівувати</string>
-    <string name="hist_action_unarchive">Розархівувати</string>
+    <string name="hist_action_archive">Позначити як важливе</string>
+    <string name="hist_action_unarchive">Прибрати з важливих</string>
     <string name="hist_action_pin">Закріпити</string>
     <string name="hist_action_unpin">Відкріпити</string>
     <string name="history_section_pinned">Закріплені</string>
-    <string name="history_filter_archived">Архів</string>
-    <string name="history_empty_archived">Немає архівованих сповіщень</string>
-    <string name="history_empty_archived_hint">Натисніть сповіщення й виберіть «Архівувати», щоб зберігати його тут, окремо від основного списку.</string>
+    <string name="history_filter_archived">Важливі</string>
+    <string name="history_empty_archived">Немає важливих сповіщень</string>
+    <string name="history_empty_archived_hint">Натисніть на сповіщення й виберіть «Позначити як важливе», щоб зберегти його тут.</string>
     <string name="history_swipe_delete">Видалити</string>
     <string name="history_swipe_details">Деталі</string>
     <!-- One-time notice before the first in-app reply. -->

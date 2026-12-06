@@ -443,14 +443,14 @@ Cari “Notification History” → Aktifkan akses.
     <string name="lock_feature_fingerprint">Sidik jari</string>
     <string name="lock_feature_recovery">Pemulihan</string>
     <string name="hist_action_reply">Balas</string>
-    <string name="hist_action_archive">Arsipkan</string>
-    <string name="hist_action_unarchive">Batalkan arsip</string>
+    <string name="hist_action_archive">Tandai penting</string>
+    <string name="hist_action_unarchive">Hapus dari penting</string>
     <string name="hist_action_pin">Sematkan</string>
     <string name="hist_action_unpin">Lepas sematan</string>
     <string name="history_section_pinned">Disematkan</string>
-    <string name="history_filter_archived">Diarsipkan</string>
-    <string name="history_empty_archived">Tidak ada notifikasi yang diarsipkan</string>
-    <string name="history_empty_archived_hint">Ketuk notifikasi lalu pilih Arsipkan untuk menyimpannya di sini, terpisah dari daftar utama.</string>
+    <string name="history_filter_archived">Penting</string>
+    <string name="history_empty_archived">Tidak ada notifikasi penting</string>
+    <string name="history_empty_archived_hint">Ketuk notifikasi dan pilih Tandai penting untuk menyimpannya di sini.</string>
     <string name="history_swipe_delete">Hapus</string>
     <string name="history_swipe_details">Detail</string>
     <!-- One-time notice before the first in-app reply. -->

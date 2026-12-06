@@ -1,5 +1,7 @@
 package com.droidnova.notificationhistory.presentation.screens.history
 
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.filled.Star
 import androidx.annotation.StringRes
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
@@ -599,7 +601,7 @@ fun HistoryScreenContent(
                                 title = stringResource(R.string.history_empty_archived),
                                 description = stringResource(R.string.history_empty_archived_hint),
                                 modifier = Modifier.fillParentMaxSize(),
-                                icon = Icons.Outlined.Archive
+                                icon = Icons.Outlined.StarOutline
                             )
                             hasActiveFilters -> EmptyState(
                                 title = stringResource(R.string.history_empty_filters),
@@ -793,7 +795,7 @@ private fun HistoryFilterBar(
             ChoicePill(
                 label = stringResource(R.string.history_filter_archived),
                 selected = filters.showArchived,
-                leadingIcon = if (filters.showArchived) Icons.Filled.Archive else Icons.Outlined.Archive,
+                leadingIcon = if (filters.showArchived) Icons.Filled.Star else Icons.Outlined.StarOutline,
                 onClick = onArchivedToggled
             )
         }

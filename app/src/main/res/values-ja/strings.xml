@@ -439,14 +439,14 @@
     <string name="lock_feature_fingerprint">指紋</string>
     <string name="lock_feature_recovery">復元</string>
     <string name="hist_action_reply">返信</string>
-    <string name="hist_action_archive">アーカイブ</string>
-    <string name="hist_action_unarchive">アーカイブ解除</string>
+    <string name="hist_action_archive">重要にする</string>
+    <string name="hist_action_unarchive">重要から外す</string>
     <string name="hist_action_pin">固定</string>
     <string name="hist_action_unpin">固定を解除</string>
     <string name="history_section_pinned">固定済み</string>
-    <string name="history_filter_archived">アーカイブ済み</string>
-    <string name="history_empty_archived">アーカイブした通知はありません</string>
-    <string name="history_empty_archived_hint">通知をタップして［アーカイブ］を選ぶと、メインのリストから外してここに保管できます。</string>
+    <string name="history_filter_archived">重要</string>
+    <string name="history_empty_archived">重要な通知はありません</string>
+    <string name="history_empty_archived_hint">通知をタップして「重要にする」を選ぶと、ここに保存されます。</string>
     <string name="history_swipe_delete">削除</string>
     <string name="history_swipe_details">詳細</string>
     <!-- One-time notice before the first in-app reply. -->

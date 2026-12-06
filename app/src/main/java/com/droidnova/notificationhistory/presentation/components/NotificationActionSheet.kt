@@ -1,5 +1,7 @@
 package com.droidnova.notificationhistory.presentation.components
 
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -76,7 +78,7 @@ fun NotificationActionSheet(
         if (onToggleArchive != null) {
             add(
                 SheetTile(
-                    if (isArchived) Icons.Outlined.Unarchive else Icons.Outlined.Archive,
+                    if (isArchived) Icons.Filled.Star else Icons.Outlined.StarOutline,
                     stringResource(if (isArchived) R.string.hist_action_unarchive else R.string.hist_action_archive),
                     onToggleArchive, AccentColors.Amber
                 )

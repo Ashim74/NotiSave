@@ -449,14 +449,14 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="lock_feature_fingerprint">Fingerabdruck</string>
     <string name="lock_feature_recovery">Wiederherstellung</string>
     <string name="hist_action_reply">Antworten</string>
-    <string name="hist_action_archive">Archivieren</string>
-    <string name="hist_action_unarchive">Dearchivieren</string>
+    <string name="hist_action_archive">Als wichtig markieren</string>
+    <string name="hist_action_unarchive">Aus Wichtig entfernen</string>
     <string name="hist_action_pin">Anheften</string>
     <string name="hist_action_unpin">Loslösen</string>
     <string name="history_section_pinned">Angeheftet</string>
-    <string name="history_filter_archived">Archiviert</string>
-    <string name="history_empty_archived">Keine archivierten Benachrichtigungen</string>
-    <string name="history_empty_archived_hint">Tippe auf eine Benachrichtigung und wähle „Archivieren“, um sie hier außerhalb deiner Hauptliste aufzubewahren.</string>
+    <string name="history_filter_archived">Wichtig</string>
+    <string name="history_empty_archived">Keine wichtigen Benachrichtigungen</string>
+    <string name="history_empty_archived_hint">Tippe auf eine Benachrichtigung und wähle Als wichtig markieren, um sie hier zu behalten.</string>
     <string name="history_swipe_delete">Löschen</string>
     <string name="history_swipe_details">Details</string>
     <!-- One-time notice before the first in-app reply. -->

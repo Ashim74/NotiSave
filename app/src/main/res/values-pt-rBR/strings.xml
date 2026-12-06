@@ -451,14 +451,14 @@
     <string name="lock_feature_fingerprint">Digital</string>
     <string name="lock_feature_recovery">Recuperação</string>
     <string name="hist_action_reply">Responder</string>
-    <string name="hist_action_archive">Arquivar</string>
-    <string name="hist_action_unarchive">Desarquivar</string>
+    <string name="hist_action_archive">Marcar como importante</string>
+    <string name="hist_action_unarchive">Remover dos importantes</string>
     <string name="hist_action_pin">Fixar</string>
     <string name="hist_action_unpin">Desafixar</string>
     <string name="history_section_pinned">Fixadas</string>
-    <string name="history_filter_archived">Arquivadas</string>
-    <string name="history_empty_archived">Nenhuma notificação arquivada</string>
-    <string name="history_empty_archived_hint">Toque em uma notificação e escolha Arquivar para guardá-la aqui, fora da lista principal.</string>
+    <string name="history_filter_archived">Importantes</string>
+    <string name="history_empty_archived">Nenhuma notificação importante</string>
+    <string name="history_empty_archived_hint">Toque em uma notificação e escolha Marcar como importante para guardá-la aqui.</string>
     <string name="history_swipe_delete">Excluir</string>
     <string name="history_swipe_details">Detalhes</string>
     <!-- One-time notice before the first in-app reply. -->

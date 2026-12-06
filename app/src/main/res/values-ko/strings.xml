@@ -443,14 +443,14 @@
     <string name="lock_feature_fingerprint">지문</string>
     <string name="lock_feature_recovery">복구</string>
     <string name="hist_action_reply">답장</string>
-    <string name="hist_action_archive">보관</string>
-    <string name="hist_action_unarchive">보관 해제</string>
+    <string name="hist_action_archive">중요 표시</string>
+    <string name="hist_action_unarchive">중요에서 제거</string>
     <string name="hist_action_pin">고정</string>
     <string name="hist_action_unpin">고정 해제</string>
     <string name="history_section_pinned">고정됨</string>
-    <string name="history_filter_archived">보관됨</string>
-    <string name="history_empty_archived">보관된 알림이 없어요</string>
-    <string name="history_empty_archived_hint">알림을 탭하고 보관을 선택하면 기본 목록에서 빠져 여기에 보관돼요.</string>
+    <string name="history_filter_archived">중요</string>
+    <string name="history_empty_archived">중요한 알림이 없어요</string>
+    <string name="history_empty_archived_hint">알림을 탭하고 중요 표시를 선택하면 여기에 보관돼요.</string>
     <string name="history_swipe_delete">삭제</string>
     <string name="history_swipe_details">세부정보</string>
     <!-- One-time notice before the first in-app reply. -->

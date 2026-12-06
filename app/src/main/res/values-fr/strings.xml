@@ -455,14 +455,14 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="lock_feature_fingerprint">Empreinte</string>
     <string name="lock_feature_recovery">Récupération</string>
     <string name="hist_action_reply">Répondre</string>
-    <string name="hist_action_archive">Archiver</string>
-    <string name="hist_action_unarchive">Désarchiver</string>
+    <string name="hist_action_archive">Marquer comme important</string>
+    <string name="hist_action_unarchive">Retirer des importants</string>
     <string name="hist_action_pin">Épingler</string>
     <string name="hist_action_unpin">Désépingler</string>
     <string name="history_section_pinned">Épinglées</string>
-    <string name="history_filter_archived">Archivées</string>
-    <string name="history_empty_archived">Aucune notification archivée</string>
-    <string name="history_empty_archived_hint">Appuyez sur une notification et choisissez Archiver pour la garder ici, hors de votre liste principale.</string>
+    <string name="history_filter_archived">Importants</string>
+    <string name="history_empty_archived">Aucune notification importante</string>
+    <string name="history_empty_archived_hint">Touchez une notification et choisissez Marquer comme important pour la garder ici.</string>
     <string name="history_swipe_delete">Supprimer</string>
     <string name="history_swipe_details">Détails</string>
     <!-- One-time notice before the first in-app reply. -->
