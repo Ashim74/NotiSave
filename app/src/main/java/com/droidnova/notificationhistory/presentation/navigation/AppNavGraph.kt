@@ -8,6 +8,11 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -367,8 +372,8 @@ private fun MainShell(mainViewModel: MainViewModel, launchAction: LaunchAction) 
 }
 
 /**
- * Compact bottom bar: four icons on a raised surface. The selected tab grows into a tinted pill
- * with its label, with a springy bounce, so the bar stays short and needs little reading.
+ * Bottom bar: four tabs, each an icon with its full name always written below it, so nobody has
+ * to guess what a tab is. The selected tab's icon sits in a soft tinted pill.
  */
 @Composable
 private fun AppNavigationBar(currentRoute: String?, onNavigate: (String) -> Unit) {
@@ -377,17 +382,17 @@ private fun AppNavigationBar(currentRoute: String?, onNavigate: (String) -> Unit
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.navigationBars)
-                .height(64.dp)
-                .padding(horizontal = 10.dp)
+                .height(72.dp)
+                .padding(horizontal = 8.dp)
                 .selectableGroup(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
             TopLevelDestination.entries.forEach { destination ->
-                NavPill(
+                NavTab(
                     destination = destination,
                     selected = currentRoute == destination.route,
-                    onClick = { onNavigate(destination.navigateRoute) }
+                    onClick = { onNavigate(destination.navigateRoute) },
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
@@ -395,58 +400,71 @@ private fun AppNavigationBar(currentRoute: String?, onNavigate: (String) -> Unit
 }
 
 @Composable
-private fun NavPill(destination: TopLevelDestination, selected: Boolean, onClick: () -> Unit) {
+private fun NavTab(
+    destination: TopLevelDestination,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val colors = MaterialTheme.colorScheme
     val label = stringResource(destination.labelRes)
     val interaction = remember { MutableInteractionSource() }
-    val container by animateColorAsState(
+    val pill by animateColorAsState(
         if (selected) colors.primaryContainer.copy(alpha = 0.75f) else Color.Transparent,
-        label = "navContainer"
+        label = "navPill"
     )
-    val content by animateColorAsState(
+    val iconTint by animateColorAsState(
         if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
-        label = "navContent"
+        label = "navIcon"
     )
-    val iconScale by animateFloatAsState(
-        targetValue = if (selected) 1.1f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
-        label = "navIconScale"
+    val labelColor by animateColorAsState(
+        if (selected) colors.onSurface else colors.onSurfaceVariant,
+        label = "navLabel"
     )
-    Row(
-        modifier = Modifier
-            .pressScale(interaction, 0.9f)
-            .clip(RoundedCornerShape(50))
-            .background(container)
+    val pillWidth by animateDpAsState(
+        targetValue = if (selected) 56.dp else 40.dp,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow),
+        label = "navPillWidth"
+    )
+    Column(
+        modifier = modifier
+            .fillMaxHeight()
             .selectable(
                 selected = selected,
                 onClick = onClick,
                 role = Role.Tab,
                 interactionSource = interaction,
-                indication = ripple()
+                indication = null
             )
-            .semantics { contentDescription = label }
-            .animateContentSize(spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow))
-            .padding(horizontal = 14.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .pressScale(interaction, 0.92f),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        val iconModifier = Modifier
-            .size(22.dp)
-            .graphicsLayer { scaleX = iconScale; scaleY = iconScale }
-        when {
-            destination.iconVector != null ->
-                Icon(destination.iconVector, contentDescription = null, tint = content, modifier = iconModifier)
-            destination.iconRes != null ->
-                Icon(painterResource(destination.iconRes), contentDescription = null, tint = content, modifier = iconModifier)
+        Box(
+            modifier = Modifier
+                .size(width = pillWidth, height = 32.dp)
+                .clip(RoundedCornerShape(50))
+                .background(pill)
+                .indication(interaction, ripple(bounded = true)),
+            contentAlignment = Alignment.Center
+        ) {
+            val iconModifier = Modifier.size(22.dp)
+            when {
+                destination.iconVector != null ->
+                    Icon(destination.iconVector, contentDescription = null, tint = iconTint, modifier = iconModifier)
+                destination.iconRes != null ->
+                    Icon(painterResource(destination.iconRes), contentDescription = null, tint = iconTint, modifier = iconModifier)
+            }
         }
-        if (selected) {
-            Text(
-                text = label,
-                modifier = Modifier.padding(start = 8.dp),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = content,
-                maxLines = 1
-            )
-        }
+        Text(
+            text = label,
+            modifier = Modifier.padding(top = 4.dp, start = 2.dp, end = 2.dp),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            color = labelColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
+        )
     }
 }
