@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Star
 import com.droidnova.notificationhistory.presentation.ui.theme.AccentColors
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Box
@@ -140,6 +141,14 @@ fun NotificationHistoryCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                    if (notification.isArchived) {
+                        Icon(
+                            imageVector = Icons.Filled.Star,
+                            contentDescription = stringResource(R.string.history_filter_archived),
+                            modifier = Modifier.padding(start = 6.dp).size(16.dp),
+                            tint = Color(0xFFF5B400)
+                        )
+                    }
                     val time = notification.receivedAt.substringAfter(", ")
                     Text(
                         // "Edited · 1:40 am" when the sender edited it, as chat apps label it.

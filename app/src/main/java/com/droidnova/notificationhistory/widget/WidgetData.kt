@@ -61,7 +61,7 @@ internal object WidgetDataLoader {
             cursorReceivedAt = null,
             cursorId = null,
             limit = MAX_ROWS,
-            archived = false,
+            archived = null,
             pinned = null
         )
         val pm = context.packageManager

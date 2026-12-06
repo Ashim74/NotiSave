@@ -854,19 +854,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Archive or unarchive one message, WhatsApp style: it leaves the list it is in (History or
-     * Archived) at once, the database follows.
+     * Mark one message Important (a star) or take the star off. It stays in the main History list;
+     * the Important view lists only starred messages. The database follows.
      */
     fun setArchived(notification: NotificationModel, archived: Boolean) {
         val id = notification.id
-        fun List<NotificationModel>.withArchived() = map { if (it.id == id) it.copy(isArchived = archived, isPinned = it.isPinned && !archived) else it }
-        // History shows either only archived or only unarchived rows, so a change always moves it out.
-        _pinnedHistory.update { current -> current.filterNot { it.id == id } }
-        _history.update { current -> current.filterNot { it.id == id } }
+        fun List<NotificationModel>.withArchived() = map { if (it.id == id) it.copy(isArchived = archived) else it }
+        // The main list keeps the message and shows its star; the Important view drops an unstarred one.
+        _pinnedHistory.update { it.withArchived() }
+        _history.update { current ->
+            if (activeHistoryQuery.showArchived && !archived) current.filterNot { it.id == id }
+            else current.withArchived()
+        }
         appHistoryStates.values.forEach { state ->
             state.update { it.copy(notifications = it.notifications.withArchived()) }
         }
-        conversations.updateMessage(id) { it.copy(isArchived = archived, isPinned = it.isPinned && !archived) }
+        conversations.updateMessage(id) { it.copy(isArchived = archived) }
         Analytics.log(
             if (archived) Analytics.NOTIFICATION_ARCHIVED else Analytics.NOTIFICATION_UNARCHIVED
         )
@@ -929,7 +932,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     cursorReceivedAt = null,
                     cursorId = null,
                     limit = MAX_LOADED_PINNED,
-                    archived = false,
+                    archived = null,
                     pinned = true,
                     timeStartMinute = query.timeStartMinute,
                     timeEndMinute = query.timeEndMinute
@@ -994,8 +997,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     cursorReceivedAt = cursor?.receivedAt,
                     cursorId = cursor?.id,
                     limit = pageSize,
-                    archived = query.showArchived,
-                    // Pinned rows have their own section above; in Archived nothing is pinned.
+                    // Important view: starred only. Main list: everything, starred rows included.
+                    archived = if (query.showArchived) true else null,
+                    // Pinned rows have their own section above the main list.
                     pinned = if (query.showArchived) null else false,
                     timeStartMinute = query.timeStartMinute,
                     timeEndMinute = query.timeEndMinute

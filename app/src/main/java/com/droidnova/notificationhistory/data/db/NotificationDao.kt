@@ -218,11 +218,8 @@ interface NotificationDao {
     @Query("SELECT COUNT(*) FROM apps WHERE isTrashed = 0 AND receivedAt >= :startInclusive AND receivedAt < :endExclusive")
     suspend fun countActiveBetween(startInclusive: Long, endExclusive: Long): Int
 
-    // Archiving unpins, WhatsApp style: an archived message has no place at the top of History.
-    @Query(
-        "UPDATE apps SET isArchived = :archived, " +
-            "isPinned = CASE WHEN :archived THEN 0 ELSE isPinned END WHERE id = :notificationId"
-    )
+    // Important (isArchived) is a star: it leaves the pin as it is.
+    @Query("UPDATE apps SET isArchived = :archived WHERE id = :notificationId")
     suspend fun setArchived(notificationId: Long, archived: Boolean): Int
 
     @Query("UPDATE apps SET isPinned = :pinned WHERE id = :notificationId")

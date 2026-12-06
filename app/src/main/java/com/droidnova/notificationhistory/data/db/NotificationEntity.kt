@@ -53,7 +53,7 @@ data class NotificationEntity(
      * cancelled soon after arrival, which reading the chat also does), not a sure deletion.
      */
     @ColumnInfo(defaultValue = "0") val deletedGuess: Boolean = false,
-    /** Archived by the user: hidden from the History list (shown under Archived) and kept past retention. */
+    /** Marked Important (starred) by the user: listed under Important and kept past retention. */
     @ColumnInfo(defaultValue = "0") val isArchived: Boolean = false,
     /** Pinned by the user: shown at the top of History and kept past retention. */
     @ColumnInfo(defaultValue = "0") val isPinned: Boolean = false,

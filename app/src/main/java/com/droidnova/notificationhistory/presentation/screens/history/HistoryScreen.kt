@@ -508,8 +508,8 @@ fun HistoryScreen(
                 selectedNotification = null
             },
             isArchived = notification.isArchived,
-            // Pinning is for the main list; an archived message is never pinned.
-            onTogglePin = if (notification.isArchived) null else {
+            // Pins live at the top of the main list; the Important view has no pinned section.
+            onTogglePin = if (historyFilters.showArchived) null else {
                 {
                     mainViewmodel.setPinned(notification, !notification.isPinned)
                     selectedNotification = null
