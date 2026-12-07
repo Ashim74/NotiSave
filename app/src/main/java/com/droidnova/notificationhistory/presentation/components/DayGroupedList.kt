@@ -38,6 +38,8 @@ fun <T> LazyListScope.dayGroupedItems(
     epochOf: (T) -> Long,
     slotAfter: (globalIndex: Int) -> Int? = { null },
     slot: @Composable LazyItemScope.(slot: Int) -> Unit = {},
+    /** Draws a day's heading in place of the default [DayHeader]. */
+    header: (@Composable LazyItemScope.(date: LocalDate, first: Boolean) -> Unit)? = null,
     content: @Composable LazyItemScope.(item: T, shape: Shape) -> Unit
 ) {
     val zone = ZoneId.systemDefault()
@@ -48,7 +50,8 @@ fun <T> LazyListScope.dayGroupedItems(
         val isFirst = first
         first = false
         item(key = "day-$date", contentType = "day-header") {
-            DayHeader(date = date, first = isFirst, modifier = Modifier.animateItem())
+            if (header != null) header(date, isFirst)
+            else DayHeader(date = date, first = isFirst, modifier = Modifier.animateItem())
         }
         // Split the day into runs at every slot; each run is one segmented block
         var run = mutableListOf<T>()

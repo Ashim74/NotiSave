@@ -22,6 +22,13 @@ private val provider = GoogleFont.Provider(
  */
 private val jakarta = GoogleFont("Plus Jakarta Sans")
 private val inter = GoogleFont("Inter")
+private val fraunces = GoogleFont("Fraunces")
+
+/** Warm editorial serif for a few big headings (History's title and its day headings). */
+val SerifFontFamily = FontFamily(
+    Font(googleFont = fraunces, fontProvider = provider, weight = FontWeight.Medium),
+    Font(googleFont = fraunces, fontProvider = provider, weight = FontWeight.SemiBold)
+)
 
 val DisplayFontFamily = FontFamily(
     Font(googleFont = jakarta, fontProvider = provider, weight = FontWeight.Medium),

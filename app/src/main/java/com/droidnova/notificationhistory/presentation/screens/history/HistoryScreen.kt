@@ -47,6 +47,11 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.border
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.text.font.FontWeight
 import com.droidnova.notificationhistory.presentation.components.AnimatedText
 import com.droidnova.notificationhistory.presentation.components.ChoicePill
@@ -228,17 +233,20 @@ fun HistoryScreen(
         searchQuery = ""
         mainViewmodel.updateHistorySearchQuery("")
     }
+    val closeSearch = {
+        isSearchActive = false
+        searchQuery = ""
+        mainViewmodel.updateHistorySearchQuery("")
+    }
+    // The inline field has no back arrow of its own: Back closes it.
+    BackHandler(enabled = isSearchActive && !isSelecting) { closeSearch() }
     val openManageApps = { navController.navigate(Screens.ManageNotifications.route) }
 
     Scaffold(
         topBar = {
             Column {
                 AnimatedContent(
-                    targetState = when {
-                        isSelecting -> HistoryBarMode.Selecting
-                        isSearchActive -> HistoryBarMode.Searching
-                        else -> HistoryBarMode.Normal
-                    },
+                    targetState = if (isSelecting) HistoryBarMode.Selecting else HistoryBarMode.Normal,
                     transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
                     label = "historyTopBar"
                 ) { mode ->
@@ -281,53 +289,43 @@ fun HistoryScreen(
                                 containerColor = MaterialTheme.colorScheme.background
                             )
                         )
-                        HistoryBarMode.Searching -> {
-                            SearchBarRow(
-                                query = searchQuery,
-                                hint = if (view == HistoryView.Apps) R.string.search_apps_hint else R.string.search_notifications_hint,
-                                focusRequester = focusRequester,
-                                onQueryChange = {
-                                    searchQuery = it
-                                    // On Apps the field only narrows the app list, on screen.
-                                    if (view != HistoryView.Apps) mainViewmodel.updateHistorySearchQuery(it)
-                                },
-                                onClose = {
-                                    isSearchActive = false
-                                    searchQuery = ""
-                                    mainViewmodel.updateHistorySearchQuery("")
-                                },
-                                onClear = {
-                                    searchQuery = ""
-                                    mainViewmodel.updateHistorySearchQuery("")
-                                }
-                            )
-                            LaunchedEffect(Unit) {
-                                focusRequester.requestFocus()
-                            }
-                        }
-                        HistoryBarMode.Normal -> ScreenTopBar(
-                            title = stringResource(R.string.history_title),
-                            actions = {
-                                HeaderButton(
+                        HistoryBarMode.Normal -> Column(Modifier.statusBarsPadding()) {
+                            EditorialTitleRow(title = stringResource(R.string.history_title)) {
+                                CircleIconButton(
                                     icon = Icons.Default.Search,
-                                    contentDescription = stringResource(R.string.content_description_search),
-                                    onClick = { isSearchActive = true }
+                                    contentDescription = stringResource(
+                                        if (isSearchActive) R.string.content_description_close_search
+                                        else R.string.content_description_search
+                                    ),
+                                    active = isSearchActive,
+                                    onClick = { if (isSearchActive) closeSearch() else isSearchActive = true }
                                 )
-                                HeaderButton(
+                                CircleIconButton(
                                     icon = Icons.Outlined.DeleteOutline,
                                     contentDescription = stringResource(R.string.trash_title),
-                                    onClick = { navController.navigate(Screens.Trash.route) },
-                                    modifier = Modifier.padding(end = 8.dp)
+                                    onClick = { navController.navigate(Screens.Trash.route) }
                                 )
                             }
-                        )
+                            AnimatedVisibility(visible = isSearchActive) {
+                                InlineSearchField(
+                                    query = searchQuery,
+                                    hint = if (view == HistoryView.Apps) R.string.search_apps_hint else R.string.search_notifications_hint,
+                                    focusRequester = focusRequester,
+                                    onQueryChange = {
+                                        searchQuery = it
+                                        // On Apps the field only narrows the app list, on screen.
+                                        if (view != HistoryView.Apps) mainViewmodel.updateHistorySearchQuery(it)
+                                    },
+                                    onClear = clearSearch
+                                )
+                                LaunchedEffect(Unit) { focusRequester.requestFocus() }
+                            }
+                        }
                     }
                 }
-                PillTabs(
-                    tabs = HistoryView.entries.map { it.tab },
-                    selectedIndex = view.ordinal,
-                    onSelected = { index ->
-                        val next = HistoryView.entries[index]
+                HistoryTabsAndFilters(
+                    view = view,
+                    onViewSelected = { next ->
                         if (next != view) {
                             // The search field stays open; its text meant something else there.
                             if (searchQuery.isNotEmpty()) {
@@ -338,14 +336,7 @@ fun HistoryScreen(
                         }
                         // Archived is a peek, not a mode: any tab tap leaves it.
                         mainViewmodel.setHistoryShowArchived(false)
-                    }
-                )
-            }
-        }
-    ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding)) {
-            if (view != HistoryView.Apps) {
-                HistoryFilterBar(
+                    },
                     filters = historyFilters,
                     onDateSelected = { mainViewmodel.setHistoryDateFilter(it) },
                     onCustomDateRequested = { showCustomDateRange = true },
@@ -354,7 +345,11 @@ fun HistoryScreen(
                     onLeaveArchived = { mainViewmodel.setHistoryShowArchived(false) },
                     onArchivedToggled = { mainViewmodel.setHistoryShowArchived(!historyFilters.showArchived) }
                 )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
             }
+        }
+    ) { innerPadding ->
+        Column(modifier = Modifier.padding(innerPadding)) {
             when (view) {
                 HistoryView.All -> HistoryScreenContent(
                     modifier = Modifier.weight(1f),
@@ -469,6 +464,7 @@ fun HistoryScreen(
 
     selectedNotification?.let { notification ->
         NotificationActionSheet(
+            notification = notification,
             onViewDetails = {
                 showDetailsDialog = notification
                 selectedNotification = null
@@ -618,45 +614,47 @@ fun HistoryScreenContent(
                     }
                 }
             } else {
-                val row: @Composable LazyItemScope.(NotificationModel, Shape) -> Unit = { item, shape ->
+                // Every notification is its own card, a small gap apart (the day block's shape is unused).
+                val row: @Composable LazyItemScope.(NotificationModel, Shape) -> Unit = { item, _ ->
                     SwipeableHistoryRow(
                         modifier = Modifier.animateItem(),
-                        shape = shape,
-                        spacing = GroupRowGap,
+                        shape = EditorialCardShape,
+                        spacing = EditorialCardGap,
                         onSwipeDelete = onSwipeDelete?.let { { it(item) } },
                         onSwipeDetails = onSwipeDetails?.let { { it(item) } }
                     ) {
-                        NotificationHistoryCard(
+                        EditorialNotificationCard(
                             notification = item,
                             searchQuery = searchQuery,
-                            onClick = { onItemClick(item) },
-                            onLongClick = { onItemLongClick(item) },
                             selected = item.id in selectedIds,
-                            shape = shape,
-                            // The swipe box around the card owns the outer padding.
-                            spacing = 0.dp,
-                            horizontalPadding = 0.dp
+                            onClick = { onItemClick(item) },
+                            onLongClick = { onItemLongClick(item) }
                         )
                     }
                 }
-                // Pinned messages first, as one block under their own header.
+                // Pinned messages first, under their own heading.
                 if (pinned.isNotEmpty()) {
                     item(key = "pinned-header", contentType = "day-header") {
-                        SectionHeader(
+                        Text(
                             text = stringResource(R.string.history_section_pinned),
-                            first = true,
                             modifier = Modifier
                                 .animateItem()
+                                .fillMaxWidth()
                                 .padding(
-                                    start = Dimens.ScreenHorizontal,
+                                    start = Dimens.ScreenHorizontal + 4.dp,
                                     end = Dimens.ScreenHorizontal,
-                                    top = 4.dp,
+                                    top = 12.dp,
                                     bottom = 6.dp
                                 )
+                                .semantics { heading() },
+                            style = EditorialHeadingStyle,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                     }
-                    itemsIndexed(pinned, key = { _, item -> item.id }, contentType = { _, _ -> "row" }) { index, item ->
-                        row(item, groupedShape(index, pinned.size))
+                    items(pinned, key = { item -> item.id }, contentType = { "row" }) { item ->
+                        row(item, EditorialCardShape)
                     }
                     item(key = "pinned-gap") { Spacer(Modifier.height(10.dp)) }
                 }
@@ -670,6 +668,9 @@ fun HistoryScreenContent(
                     },
                     slot = { slot ->
                         NativeAdCard(nativeAds[slot], Modifier.animateItem())
+                    },
+                    header = { date, first ->
+                        EditorialDayHeader(date = date, first = first && pinned.isEmpty(), modifier = Modifier.animateItem())
                     }
                 ) { item, shape -> row(item, shape) }
                 if (isLoadingMore) {
@@ -720,35 +721,52 @@ fun HistoryScreenContent(
     }
 }
 
+/**
+ * History's second header row: All / Apps as underline tabs on the left; on All, a round
+ * calendar button (date and time of day, filled while one is set) and the Important chip.
+ */
 @Composable
-private fun HistoryFilterBar(
+private fun HistoryTabsAndFilters(
+    view: HistoryView,
+    onViewSelected: (HistoryView) -> Unit,
     filters: HistoryFilterState,
     onDateSelected: (HistoryDateFilter) -> Unit,
     onCustomDateRequested: () -> Unit,
     onTimeRequested: () -> Unit,
     onClearFilters: () -> Unit,
-    /** The "Archived" chip; null hides it. */
-    onArchivedToggled: (() -> Unit)? = null,
-    /** Tapping the date or time chip leaves the Archived view at once. */
+    onArchivedToggled: () -> Unit,
+    /** Tapping the date button leaves the Important view at once. */
     onLeaveArchived: () -> Unit = {}
 ) {
     var showDateMenu by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = Dimens.ScreenHorizontal, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(start = Dimens.ScreenHorizontal - 6.dp, end = Dimens.ScreenHorizontal, top = 4.dp),
+        verticalAlignment = Alignment.Bottom
     ) {
+        UnderlineTabs(
+            labels = HistoryView.entries.map { it.label },
+            selectedIndex = view.ordinal,
+            onSelected = { onViewSelected(HistoryView.entries[it]) },
+            modifier = Modifier.weight(1f)
+        )
+        if (view == HistoryView.All) Row(
+            modifier = Modifier.padding(bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
         Box {
-            // One chip for when: the date, plus the time of day once one is set.
+            // One button for when: the date, plus the time of day once one is set.
             val timeLabel = filters.timeOfDay?.displayName()
-            ChoicePill(
-                label = if (timeLabel != null) "${filters.dateFilter.displayName()} · $timeLabel"
-                else filters.dateFilter.displayName(),
-                selected = filters.dateFilter != HistoryDateFilter.AllTime || filters.timeOfDay != null,
-                leadingIcon = Icons.Outlined.DateRange,
+            val whenLabel = if (timeLabel != null) "${filters.dateFilter.displayName()} · $timeLabel"
+            else filters.dateFilter.displayName()
+            CircleIconButton(
+                icon = Icons.Outlined.DateRange,
+                contentDescription = whenLabel,
+                active = filters.dateFilter != HistoryDateFilter.AllTime || filters.timeOfDay != null,
+                size = 36.dp,
+                iconSize = 17.dp,
                 onClick = {
                     onLeaveArchived()
                     showDateMenu = true
@@ -790,32 +808,74 @@ private fun HistoryFilterBar(
                         onTimeRequested()
                     }
                 )
+                // "Clear filters" moved here from its own chip, shown while any filter is on.
+                if (filters.hasActiveFilters) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.history_clear_filters)) },
+                        leadingIcon = { Icon(Icons.Default.Close, contentDescription = null) },
+                        onClick = {
+                            showDateMenu = false
+                            onClearFilters()
+                        }
+                    )
+                }
             }
         }
 
         // A view switch, not a filter: it never brings up "Clear filters" and leaves the app chip alone.
-        if (onArchivedToggled != null) {
-            ChoicePill(
-                label = stringResource(R.string.history_filter_archived),
-                selected = filters.showArchived,
-                leadingIcon = if (filters.showArchived) Icons.Filled.Star else Icons.Outlined.StarOutline,
-                onClick = onArchivedToggled
-            )
-        }
-
-        AnimatedVisibility(
-            visible = filters.hasActiveFilters,
-            enter = fadeIn() + scaleIn(),
-            exit = fadeOut() + scaleOut()
-        ) {
-            ChoicePill(
-                label = stringResource(R.string.history_clear_filters),
-                selected = false,
-                leadingIcon = Icons.Default.Close,
-                onClick = onClearFilters
-            )
+        EditorialChip(
+            label = stringResource(R.string.history_filter_archived),
+            icon = if (filters.showArchived) Icons.Filled.Star else Icons.Outlined.StarOutline,
+            selected = filters.showArchived,
+            onClick = onArchivedToggled
+        )
         }
     }
+}
+
+/** The search field, opened inline under the title by the search button. */
+@Composable
+private fun InlineSearchField(
+    query: String,
+    @StringRes hint: Int,
+    focusRequester: FocusRequester,
+    onQueryChange: (String) -> Unit,
+    onClear: () -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    TextField(
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = { Text(stringResource(hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = colors.onSurfaceVariant) },
+        trailingIcon = {
+            AnimatedVisibility(visible = query.isNotEmpty(), enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
+                IconButton(onClick = onClear) {
+                    Icon(
+                        imageVector = Icons.Default.Clear,
+                        contentDescription = stringResource(R.string.content_description_clear_search)
+                    )
+                }
+            }
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = Dimens.ScreenHorizontal, end = Dimens.ScreenHorizontal, top = 10.dp)
+            .height(52.dp)
+            .border(1.dp, colors.outlineVariant, RoundedCornerShape(50))
+            .focusRequester(focusRequester),
+        singleLine = true,
+        shape = RoundedCornerShape(50),
+        textStyle = MaterialTheme.typography.bodyLarge,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = colors.surfaceContainerLowest,
+            unfocusedContainerColor = colors.surfaceContainerLowest,
+            disabledContainerColor = colors.surfaceContainerLowest,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            disabledIndicatorColor = Color.Transparent,
+        )
+    )
 }
 
 /** One option of [PillTabs]: an icon and a short word. */
@@ -899,10 +959,11 @@ internal fun PillTabs(
     }
 }
 
-private val HistoryView.tab: PillTab
+@get:StringRes
+private val HistoryView.label: Int
     get() = when (this) {
-        HistoryView.All -> PillTab(Icons.Outlined.Notifications, R.string.history_mode_all)
-        HistoryView.Apps -> PillTab(Icons.Outlined.Apps, R.string.history_tab_apps)
+        HistoryView.All -> R.string.history_mode_all
+        HistoryView.Apps -> R.string.history_tab_apps
     }
 
 @Composable
@@ -1137,35 +1198,19 @@ fun AppHistoryContent(
                 }
             } else {
                 itemsIndexed(packages, key = { _, item -> item.packageName }) { index, latest ->
-                    val name = latest.appName.ifBlank { latest.packageName }
-                    ListRow(
+                    // Just the app, logo and name: no last-notification time.
+                    EditorialAppCard(
+                        packageName = latest.packageName,
+                        appName = latest.appName.ifBlank { latest.packageName },
+                        onClick = { onAppClick(latest.packageName) },
                         modifier = Modifier
                             .animateItem()
                             .appearIn(index)
-                            .padding(horizontal = Dimens.ScreenHorizontal, vertical = GroupRowGap / 2),
-                        shape = groupedShape(index, packages.size),
-                        title = name,
-                        value = latest.receivedAt,
-                        leading = { AppIconTile(latest.packageName) },
-                        onClick = { onAppClick(latest.packageName) }
+                            .padding(horizontal = Dimens.ScreenHorizontal, vertical = EditorialCardGap / 2)
                     )
                 }
             }
         }
-    }
-}
-
-/** An app's launcher icon on a small rounded tile, the lead of app rows. */
-@Composable
-private fun AppIconTile(packageName: String) {
-    Box(
-        modifier = Modifier
-            .size(38.dp)
-            .clip(RoundedCornerShape(Dimens.TileCornerRadius))
-            .background(tileColor()),
-        contentAlignment = Alignment.Center
-    ) {
-        HistoryAppIcon(packageName, size = 28.dp)
     }
 }
 
@@ -1243,64 +1288,4 @@ private fun SwipeBackground(direction: SwipeToDismissBoxValue) {
     }
 }
 
-private enum class HistoryBarMode { Normal, Searching, Selecting }
-
-/** The search field as a rounded pill in place of the title bar. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SearchBarRow(
-    query: String,
-    @StringRes hint: Int = R.string.search_notifications_hint,
-    focusRequester: FocusRequester,
-    onQueryChange: (String) -> Unit,
-    onClose: () -> Unit,
-    onClear: () -> Unit
-) {
-    TopAppBar(
-        title = {
-            TextField(
-                value = query,
-                onValueChange = onQueryChange,
-                placeholder = { Text(stringResource(hint), maxLines = 1) },
-                leadingIcon = {
-                    Icon(Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                },
-                trailingIcon = {
-                    AnimatedVisibility(visible = query.isNotEmpty(), enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
-                        IconButton(onClick = onClear) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = stringResource(R.string.content_description_clear_search)
-                            )
-                        }
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(end = 12.dp)
-                    .height(52.dp)
-                    .focusRequester(focusRequester),
-                singleLine = true,
-                shape = RoundedCornerShape(50),
-                textStyle = MaterialTheme.typography.bodyLarge,
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = tintedCardColor(),
-                    unfocusedContainerColor = tintedCardColor(),
-                    disabledContainerColor = tintedCardColor(),
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    disabledIndicatorColor = Color.Transparent,
-                )
-            )
-        },
-        navigationIcon = {
-            IconButton(onClick = onClose) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.content_description_close_search)
-                )
-            }
-        },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
-    )
-}
+private enum class HistoryBarMode { Normal, Selecting }

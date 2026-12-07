@@ -418,7 +418,7 @@ private fun NavTab(
         label = "navIcon"
     )
     val labelColor by animateColorAsState(
-        if (selected) colors.onSurface else colors.onSurfaceVariant,
+        if (selected) colors.primary else colors.onSurfaceVariant,
         label = "navLabel"
     )
     val pillWidth by animateDpAsState(

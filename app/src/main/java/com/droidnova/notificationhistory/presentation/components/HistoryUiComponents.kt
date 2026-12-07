@@ -257,7 +257,7 @@ fun rememberAppAccent(packageName: String): AppAccent? {
  * readable. Fades in once the colors are known.
  */
 @Composable
-private fun Modifier.appColorWash(packageName: String, enabled: Boolean): Modifier {
+internal fun Modifier.appColorWash(packageName: String, enabled: Boolean): Modifier {
     val accent = rememberAppAccent(packageName)
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val alpha = if (dark) 0.20f else 0.14f

@@ -389,6 +389,7 @@ fun AppHistoryScreen(
 
     selectedNotification?.let { notification ->
         NotificationActionSheet(
+            notification = notification,
             onViewDetails = {
                 showDetailsDialog = notification
                 selectedNotification = null
