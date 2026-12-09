@@ -668,4 +668,15 @@
     <string name="keyword_free_limit">फ़्री प्लान: 1 कीवर्ड। ज़्यादा के लिए Premium लें।</string>
     <string name="keyword_premium_needed">Premium: अलर्ट रुके हैं</string>
     <string name="keyword_tap_hint">मैसेज देखने के लिए किसी कीवर्ड पर टैप करें</string>
+    <string name="home_greeting_morning">सुप्रभात ☀️</string>
+    <string name="home_greeting_afternoon">नमस्ते 🌤️</string>
+    <string name="home_greeting_evening">शुभ संध्या 🌙</string>
+    <string name="home_greeting_night">अभी तक जाग रहे हैं? ✨</string>
+    <plurals name="home_greeting_saved_today">
+        <item quantity="one">आज %d सूचना सुरक्षित रखी</item>
+        <item quantity="other">आज %d सूचनाएँ सुरक्षित रखीं</item>
+    </plurals>
+    <string name="menu_report_problem">समस्या बताएँ</string>
+    <string name="deleted_search_hint">हटाए गए संदेश खोजें</string>
+    <string name="deleted_no_match">कुछ नहीं मिला</string>
 </resources>

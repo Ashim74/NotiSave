@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.unit.dp
@@ -38,6 +39,7 @@ import androidx.navigation.NavController
 import com.droidnova.notificationhistory.MainViewModel
 import com.droidnova.notificationhistory.R
 import com.droidnova.notificationhistory.billing.LocalPremiumBillingManager
+import com.droidnova.notificationhistory.presentation.components.BellMascot
 import com.droidnova.notificationhistory.presentation.components.MediaStorageDialog
 import android.text.format.Formatter
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
@@ -302,9 +304,12 @@ private fun HomeTopBar(
     onAbout: () -> Unit,
     onRemoveAds: () -> Unit
 ) {
+    val context = LocalContext.current
     var showMenu by remember { mutableStateOf(false) }
     ScreenTopBar(
-        title = stringResource(R.string.app_name),
+        // Home greets by time of day instead of showing the app name.
+        title = stringResource(greetingFor(remember { java.time.LocalTime.now().hour })),
+        leading = { BellMascot(size = 44.dp, waving = true, decorated = false) },
         actions = {
             // Premium is one tap away, like the star in Secret Calculator's vault header
             if (!isPremium) {
@@ -332,6 +337,15 @@ private fun HomeTopBar(
                             }
                         )
                     }
+                    // Opens an email to support@hyronova.com with the device details filled in.
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.menu_report_problem)) },
+                        leadingIcon = { Icon(Icons.Outlined.BugReport, contentDescription = null) },
+                        onClick = {
+                            showMenu = false
+                            IntentUtil.sendSupportMail(context, isBug = true)
+                        }
+                    )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.about_title)) },
                         leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },

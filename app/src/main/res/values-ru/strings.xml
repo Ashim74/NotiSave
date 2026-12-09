@@ -783,4 +783,17 @@
     <string name="keyword_free_limit">Бесплатно: 1 ключевое слово. Больше — в Premium.</string>
     <string name="keyword_premium_needed">Premium: оповещения на паузе</string>
     <string name="keyword_tap_hint">Нажмите на слово, чтобы увидеть его сообщения</string>
+    <string name="home_greeting_morning">Доброе утро ☀️</string>
+    <string name="home_greeting_afternoon">Добрый день 🌤️</string>
+    <string name="home_greeting_evening">Добрый вечер 🌙</string>
+    <string name="home_greeting_night">Ещё не спите? ✨</string>
+    <plurals name="home_greeting_saved_today">
+        <item quantity="one">Сегодня сохранено %d уведомление</item>
+        <item quantity="few">Сегодня сохранено %d уведомления</item>
+        <item quantity="many">Сегодня сохранено %d уведомлений</item>
+        <item quantity="other">Сегодня сохранено %d уведомления</item>
+    </plurals>
+    <string name="menu_report_problem">Сообщить о проблеме</string>
+    <string name="deleted_search_hint">Поиск удалённых сообщений</string>
+    <string name="deleted_no_match">Ничего не найдено</string>
 </resources>

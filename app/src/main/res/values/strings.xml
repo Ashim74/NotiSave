@@ -751,4 +751,16 @@ Find “Notification History” → Turn ON access.
     <string name="keyword_free_limit">Free plan: 1 keyword. Get Premium for more.</string>
     <string name="keyword_premium_needed">Premium: alerts paused</string>
     <string name="keyword_tap_hint">Tap a keyword to see its messages</string>
+    <!-- Home greeting, by time of day -->
+    <string name="home_greeting_morning">Good morning ☀️</string>
+    <string name="home_greeting_afternoon">Good afternoon 🌤️</string>
+    <string name="home_greeting_evening">Good evening 🌙</string>
+    <string name="home_greeting_night">Still up? ✨</string>
+    <plurals name="home_greeting_saved_today">
+        <item quantity="one">%d notification kept safe today</item>
+        <item quantity="other">%d notifications kept safe today</item>
+    </plurals>
+    <string name="menu_report_problem">Report a problem</string>
+    <string name="deleted_search_hint">Search deleted messages</string>
+    <string name="deleted_no_match">Nothing matches</string>
 </resources>

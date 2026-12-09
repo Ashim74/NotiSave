@@ -741,4 +741,15 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="keyword_free_limit">Gratis: 1 Stichwort. Mehr mit Premium.</string>
     <string name="keyword_premium_needed">Premium: Hinweise pausiert</string>
     <string name="keyword_tap_hint">Tippe auf ein Stichwort, um seine Nachrichten zu sehen</string>
+    <string name="home_greeting_morning">Guten Morgen ☀️</string>
+    <string name="home_greeting_afternoon">Guten Tag 🌤️</string>
+    <string name="home_greeting_evening">Guten Abend 🌙</string>
+    <string name="home_greeting_night">Noch wach? ✨</string>
+    <plurals name="home_greeting_saved_today">
+        <item quantity="one">Heute %d Benachrichtigung gesichert</item>
+        <item quantity="other">Heute %d Benachrichtigungen gesichert</item>
+    </plurals>
+    <string name="menu_report_problem">Problem melden</string>
+    <string name="deleted_search_hint">Gelöschte Nachrichten suchen</string>
+    <string name="deleted_no_match">Keine Treffer</string>
 </resources>

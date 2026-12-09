@@ -720,4 +720,14 @@ Cari “Notification History” → Aktifkan akses.
     <string name="keyword_free_limit">Gratis: 1 kata kunci. Ambil Premium untuk lebih.</string>
     <string name="keyword_premium_needed">Premium: peringatan dijeda</string>
     <string name="keyword_tap_hint">Ketuk kata kunci untuk melihat pesannya</string>
+    <string name="home_greeting_morning">Selamat pagi ☀️</string>
+    <string name="home_greeting_afternoon">Selamat siang 🌤️</string>
+    <string name="home_greeting_evening">Selamat malam 🌙</string>
+    <string name="home_greeting_night">Masih begadang? ✨</string>
+    <plurals name="home_greeting_saved_today">
+        <item quantity="other">%d notifikasi tersimpan hari ini</item>
+    </plurals>
+    <string name="menu_report_problem">Laporkan masalah</string>
+    <string name="deleted_search_hint">Cari pesan yang dihapus</string>
+    <string name="deleted_no_match">Tidak ada yang cocok</string>
 </resources>

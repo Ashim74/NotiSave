@@ -758,4 +758,16 @@
     <string name="keyword_free_limit">Plan gratis: 1 palabra clave. Hazte Premium para más.</string>
     <string name="keyword_premium_needed">Premium: avisos en pausa</string>
     <string name="keyword_tap_hint">Toca una palabra clave para ver sus mensajes</string>
+    <string name="home_greeting_morning">Buenos días ☀️</string>
+    <string name="home_greeting_afternoon">Buenas tardes 🌤️</string>
+    <string name="home_greeting_evening">Buenas noches 🌙</string>
+    <string name="home_greeting_night">¿Todavía despierto? ✨</string>
+    <plurals name="home_greeting_saved_today">
+        <item quantity="one">%d notificación guardada hoy</item>
+        <item quantity="many">%d notificaciones guardadas hoy</item>
+        <item quantity="other">%d notificaciones guardadas hoy</item>
+    </plurals>
+    <string name="menu_report_problem">Informar de un problema</string>
+    <string name="deleted_search_hint">Buscar mensajes eliminados</string>
+    <string name="deleted_no_match">No hay coincidencias</string>
 </resources>

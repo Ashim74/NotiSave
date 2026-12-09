@@ -156,6 +156,18 @@ internal class SoloMessages(private val windowMs: Long = SOLO_DELETE_WINDOW_MS) 
         /** Senders usually take back a wrong message within seconds. */
         const val SOLO_DELETE_WINDOW_MS = 60_000L
 
+        /**
+         * A lone message gone sooner than this after it arrived was not deleted: with the chat
+         * open (or opened right then) WhatsApp posts and cancels it within milliseconds (16 ms
+         * seen on a Vivo, 2026-12-08), and its summary goes with it just like a deletion. A
+         * sender needs a long-press, Delete and Delete for everyone, which takes seconds.
+         */
+        const val TOO_SOON_TO_DELETE_MS = 1_500L
+
+        /** True when a removal at [now] came too soon after [arrivedAt] to be a deletion. */
+        fun tooSoonToBeDeleted(arrivedAt: Long, now: Long): Boolean =
+            now - arrivedAt < TOO_SOON_TO_DELETE_MS
+
         /** Only WhatsApp is known to cancel a thread this way on delete-for-everyone. */
         val PACKAGES = setOf("com.whatsapp", "com.whatsapp.w4b")
     }

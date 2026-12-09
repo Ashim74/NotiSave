@@ -719,4 +719,14 @@
     <string name="keyword_free_limit">무료: 키워드 1개. 더 쓰려면 Premium.</string>
     <string name="keyword_premium_needed">Premium: 알림 일시중지</string>
     <string name="keyword_tap_hint">키워드를 탭해 메시지를 보세요</string>
+    <string name="home_greeting_morning">좋은 아침이에요 ☀️</string>
+    <string name="home_greeting_afternoon">좋은 오후예요 🌤️</string>
+    <string name="home_greeting_evening">좋은 저녁이에요 🌙</string>
+    <string name="home_greeting_night">아직 안 주무세요? ✨</string>
+    <plurals name="home_greeting_saved_today">
+        <item quantity="other">오늘 알림 %d개를 저장했어요</item>
+    </plurals>
+    <string name="menu_report_problem">문제 신고</string>
+    <string name="deleted_search_hint">삭제된 메시지 검색</string>
+    <string name="deleted_no_match">일치하는 항목 없음</string>
 </resources>

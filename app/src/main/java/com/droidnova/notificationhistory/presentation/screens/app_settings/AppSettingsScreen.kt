@@ -36,7 +36,6 @@ import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.DeleteForever
-import androidx.compose.material.icons.outlined.NotificationImportant
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.TableChart
@@ -161,7 +160,6 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
     val themeMode by mainViewModel.themeMode.collectAsState()
     val themeColor by mainViewModel.themeColor.collectAsState()
     val isTransferring by mainViewModel.isTransferring.collectAsState()
-    val deletedAlertsEnabled by mainViewModel.deletedAlertsEnabled.collectAsState()
     val debugPremium by mainViewModel.debugPremium.collectAsState()
     val keywordAlerts by mainViewModel.keywordAlerts.collectAsState()
     val hiddenApps by mainViewModel.hiddenApps.collectAsState()
@@ -481,16 +479,6 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                         accent = AccentColors.Purple,
                         title = stringResource(R.string.deleted_title),
                         onClick = { navController.navigate(Screens.DeletedMessages.route) }
-                    )
-                    SettingRow(
-                        icon = Icons.Outlined.NotificationImportant,
-                        accent = AccentColors.Rose,
-                        title = stringResource(R.string.settings_deleted_alerts),
-                        locked = !isPremium,
-                        trailing = { Switch(checked = deletedAlertsEnabled, onCheckedChange = null) },
-                        onClick = {
-                            if (isPremium) mainViewModel.setDeletedAlertsEnabled(!deletedAlertsEnabled) else onRemoveAds()
-                        }
                     )
                     SettingRow(
                         icon = Icons.Outlined.Sell,

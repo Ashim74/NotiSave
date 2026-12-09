@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -114,6 +115,14 @@ internal fun HomeDashboard(
         modifier = modifier,
         contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp)
     ) {
+        // Only once something was saved today; a day with nothing shows no line.
+        if (todaySummary.total > 0) item(key = "greeting") {
+            HomeGreeting(
+                // 4 dp more so the line starts under the top bar title (16 dp inset).
+                modifier = Modifier.animateItem().then(side).padding(start = 4.dp, bottom = 12.dp),
+                savedToday = todaySummary.total
+            )
+        }
         item(key = "status") {
             CaptureStatusCard(
                 modifier = side.appearIn(0),
@@ -428,6 +437,36 @@ private fun ShortcutTile(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 autoSize = fitToWidth(MaterialTheme.typography.labelLarge.fontSize)
+            )
+        }
+    }
+}
+
+/** The greeting's line for this hour: morning 5–11, afternoon 12–16, evening 17–21, night otherwise. */
+@StringRes
+internal fun greetingFor(hour: Int): Int = when (hour) {
+    in 5..11 -> R.string.home_greeting_morning
+    in 12..16 -> R.string.home_greeting_afternoon
+    in 17..21 -> R.string.home_greeting_evening
+    else -> R.string.home_greeting_night
+}
+
+/**
+ * Under the greeting title: how many notifications were kept safe
+ * today.
+ */
+@Composable
+private fun HomeGreeting(modifier: Modifier, savedToday: Int) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        AnimatedContent(
+            targetState = savedToday,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            label = "greeting-count"
+        ) { count ->
+            Text(
+                text = pluralStringResource(R.plurals.home_greeting_saved_today, count, count),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

@@ -762,4 +762,16 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="keyword_free_limit">Gratuit : 1 mot-clé. Passez à Premium pour plus.</string>
     <string name="keyword_premium_needed">Premium : alertes en pause</string>
     <string name="keyword_tap_hint">Touchez un mot-clé pour voir ses messages</string>
+    <string name="home_greeting_morning">Bonjour ☀️</string>
+    <string name="home_greeting_afternoon">Bon après-midi 🌤️</string>
+    <string name="home_greeting_evening">Bonsoir 🌙</string>
+    <string name="home_greeting_night">Encore debout ? ✨</string>
+    <plurals name="home_greeting_saved_today">
+        <item quantity="one">%d notification gardée aujourd’hui</item>
+        <item quantity="many">%d notifications gardées aujourd’hui</item>
+        <item quantity="other">%d notifications gardées aujourd’hui</item>
+    </plurals>
+    <string name="menu_report_problem">Signaler un problème</string>
+    <string name="deleted_search_hint">Rechercher les messages supprimés</string>
+    <string name="deleted_no_match">Aucun résultat</string>
 </resources>

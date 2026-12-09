@@ -752,4 +752,19 @@
     <string name="keyword_free_limit">الخطة المجانية: كلمة مفتاحية واحدة. احصل على Premium للمزيد.</string>
     <string name="keyword_premium_needed">Premium: التنبيهات متوقفة</string>
     <string name="keyword_tap_hint">اضغط على كلمة مفتاحية لرؤية رسائلها</string>
+    <string name="home_greeting_morning">صباح الخير ☀️</string>
+    <string name="home_greeting_afternoon">طاب يومك 🌤️</string>
+    <string name="home_greeting_evening">مساء الخير 🌙</string>
+    <string name="home_greeting_night">ما زلت مستيقظًا؟ ✨</string>
+    <plurals name="home_greeting_saved_today">
+        <item quantity="zero">لم يُحفظ أي إشعار اليوم</item>
+        <item quantity="one">تم حفظ إشعار واحد اليوم</item>
+        <item quantity="two">تم حفظ إشعارين اليوم</item>
+        <item quantity="few">تم حفظ %d إشعارات اليوم</item>
+        <item quantity="many">تم حفظ %d إشعارًا اليوم</item>
+        <item quantity="other">تم حفظ %d إشعار اليوم</item>
+    </plurals>
+    <string name="menu_report_problem">الإبلاغ عن مشكلة</string>
+    <string name="deleted_search_hint">ابحث في الرسائل المحذوفة</string>
+    <string name="deleted_no_match">لا توجد نتائج</string>
 </resources>

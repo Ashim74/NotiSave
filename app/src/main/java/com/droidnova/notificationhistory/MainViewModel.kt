@@ -236,7 +236,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { userPrefs.setKeywordSenders(entry, senders) }
     }
 
-
     /** Pausing lasts until switched back on; switching on also ends a one-hour mute. */
     fun setKeywordPaused(entry: String, paused: Boolean) {
         viewModelScope.launch { userPrefs.setKeywordPausedUntil(entry, if (paused) KeywordRule.PAUSED else 0L) }
@@ -367,14 +366,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setDebugPremium(enabled: Boolean) {
         viewModelScope.launch { userPrefs.setDebugPremium(enabled) }
-    }
-
-
-    val deletedAlertsEnabled: StateFlow<Boolean> =
-        userPrefs.deletedAlertsEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
-
-    fun setDeletedAlertsEnabled(enabled: Boolean) {
-        viewModelScope.launch { userPrefs.setDeletedAlertsEnabled(enabled) }
     }
 
     val saveMediaEnabled: StateFlow<Boolean> =
@@ -532,13 +523,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var activeHistoryLoadGeneration: Int? = null
     private var refreshGeneration: Int? = null
 
-
     private val _allInstalledApps = MutableStateFlow<List<AppInfo>>(emptyList())
     val allInstalledApps: StateFlow<List<AppInfo>> =
         combine(_allInstalledApps, userPrefs.allowedApps) { apps, allowed ->
             apps.map { it.copy(isAllowed = it.packageName in allowed) }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
 
     private var allowedPackagesSet = emptySet<String>()
     private var awaitingGrant = false
@@ -573,7 +562,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val timeStartMinute: Int = TimeOfDayRange.NONE,
         val timeEndMinute: Int = TimeOfDayRange.NONE
     )
-
 
     init {
         viewModelScope.launch {
@@ -1228,6 +1216,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun markKeywordTapHintDone() {
         viewModelScope.launch { userPrefs.markKeywordTapHintDone() }
+    }
+
+    /** Ready-made keyword chips the user closed with ✕ (positions in keyword_suggestions). */
+    val dismissedKeywordSuggestions: StateFlow<Set<Int>> =
+        userPrefs.dismissedKeywordSuggestions.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    fun dismissKeywordSuggestion(index: Int) {
+        viewModelScope.launch { userPrefs.dismissKeywordSuggestion(index) }
     }
 
     fun markReplyNoticeShown() {

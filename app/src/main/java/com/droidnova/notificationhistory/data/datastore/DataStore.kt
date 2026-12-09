@@ -15,7 +15,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.ALLOWED_APPS_KEY
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.BLOCK_PREFIX
-import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.DELETED_ALERTS
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.SAVE_MEDIA
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.MEDIA_WARN_AT_BYTES
 import com.droidnova.notificationhistory.service.SavedMedia
@@ -164,6 +163,17 @@ class UserPreferences(private val context: Context) {
         context.dataStore.edit { it[DataStoreKeys.KEYWORD_TAP_HINT_DONE] = true }
     }
 
+    val dismissedKeywordSuggestions: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        prefs[DataStoreKeys.KEYWORD_SUGGESTIONS_DISMISSED].orEmpty().mapNotNullTo(HashSet()) { it.toIntOrNull() }
+    }
+
+    suspend fun dismissKeywordSuggestion(index: Int) {
+        context.dataStore.edit {
+            it[DataStoreKeys.KEYWORD_SUGGESTIONS_DISMISSED] =
+                it[DataStoreKeys.KEYWORD_SUGGESTIONS_DISMISSED].orEmpty() + index.toString()
+        }
+    }
+
     suspend fun markReplyNoticeShown() {
         context.dataStore.edit { it[DataStoreKeys.REPLY_NOTICE_SHOWN] = true }
     }
@@ -299,13 +309,6 @@ class UserPreferences(private val context: Context) {
     ) {
         val next = change(this[key].orEmpty()).filterTo(linkedSetOf()) { it.isNotBlank() }
         if (next.isEmpty()) remove(key) else this[key] = next
-    }
-
-    /** On by default: recovering a deleted message is worth a heads-up. */
-    val deletedAlertsEnabled: Flow<Boolean> = context.dataStore.data.map { it[DELETED_ALERTS] ?: true }
-
-    suspend fun setDeletedAlertsEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[DELETED_ALERTS] = enabled }
     }
 
     /** Premium: keep copies of chat photos and voice notes. On by default once Premium. */

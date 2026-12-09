@@ -715,4 +715,14 @@
     <string name="keyword_free_limit">無料プラン: キーワード1個まで。もっと使うにはPremium。</string>
     <string name="keyword_premium_needed">Premium: 通知は停止中</string>
     <string name="keyword_tap_hint">キーワードをタップしてメッセージを見る</string>
+    <string name="home_greeting_morning">おはようございます ☀️</string>
+    <string name="home_greeting_afternoon">こんにちは 🌤️</string>
+    <string name="home_greeting_evening">こんばんは 🌙</string>
+    <string name="home_greeting_night">まだ起きていますか？ ✨</string>
+    <plurals name="home_greeting_saved_today">
+        <item quantity="other">今日 %d 件の通知を保存しました</item>
+    </plurals>
+    <string name="menu_report_problem">問題を報告</string>
+    <string name="deleted_search_hint">削除されたメッセージを検索</string>
+    <string name="deleted_no_match">一致するものはありません</string>
 </resources>

@@ -1,5 +1,11 @@
 package com.droidnova.notificationhistory.presentation.screens.history
 
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.AnimatedVisibility
 import androidx.annotation.StringRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
@@ -322,7 +328,15 @@ internal fun EditorialNotificationCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    if (notification.isArchived) {
+                    // Pops in with a bounce when starred; already-starred rows show it still.
+                    AnimatedVisibility(
+                        visible = notification.isArchived,
+                        enter = scaleIn(
+                            spring(dampingRatio = 0.35f, stiffness = 400f),
+                            initialScale = 0.2f
+                        ) + fadeIn(),
+                        exit = scaleOut() + fadeOut()
+                    ) {
                         Icon(
                             imageVector = Icons.Filled.Star,
                             contentDescription = stringResource(R.string.history_filter_archived),

@@ -156,4 +156,13 @@ class VanishedMessagesTest {
         val posted = listOf(msg("1", 0L), msg("3", 300L))
         assertEquals(emptyList<Long>(), findVanishedMessageIds(thread, posted))
     }
+
+    @Test
+    fun `a message gone the moment it arrived was not deleted`() {
+        // Chat open as it arrives: WhatsApp cancelled it 16 ms later (Vivo, 2026-12-08).
+        assertEquals(true, SoloMessages.tooSoonToBeDeleted(arrivedAt = 1_000, now = 1_016))
+        assertEquals(true, SoloMessages.tooSoonToBeDeleted(arrivedAt = 1_000, now = 2_499))
+        // A sender takes seconds to delete for everyone.
+        assertEquals(false, SoloMessages.tooSoonToBeDeleted(arrivedAt = 1_000, now = 4_000))
+    }
 }

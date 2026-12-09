@@ -778,4 +778,17 @@
     <string name="keyword_free_limit">Безкоштовно: 1 ключове слово. Більше — у Premium.</string>
     <string name="keyword_premium_needed">Premium: сповіщення призупинено</string>
     <string name="keyword_tap_hint">Торкніться слова, щоб побачити його повідомлення</string>
+    <string name="home_greeting_morning">Доброго ранку ☀️</string>
+    <string name="home_greeting_afternoon">Добрий день 🌤️</string>
+    <string name="home_greeting_evening">Добрий вечір 🌙</string>
+    <string name="home_greeting_night">Ще не спите? ✨</string>
+    <plurals name="home_greeting_saved_today">
+        <item quantity="one">Сьогодні збережено %d сповіщення</item>
+        <item quantity="few">Сьогодні збережено %d сповіщення</item>
+        <item quantity="many">Сьогодні збережено %d сповіщень</item>
+        <item quantity="other">Сьогодні збережено %d сповіщення</item>
+    </plurals>
+    <string name="menu_report_problem">Повідомити про проблему</string>
+    <string name="deleted_search_hint">Пошук видалених повідомлень</string>
+    <string name="deleted_no_match">Нічого не знайдено</string>
 </resources>

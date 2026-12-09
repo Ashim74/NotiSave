@@ -89,7 +89,6 @@ class NotificationListener : NotificationListenerService() {
     // Premium features; each only acts while isPremium is true.
     @Volatile private var isPremium: Boolean = false
     @Volatile private var blockWords: Map<String, Set<String>> = emptyMap()
-    @Volatile private var deletedAlertsEnabled: Boolean = true
     @Volatile private var saveMediaEnabled: Boolean = true
 
     /** "key|receivedAt" slots whose media is being copied right now (rapid re-posts race). */
@@ -157,7 +156,6 @@ class NotificationListener : NotificationListenerService() {
         serviceScope.launch { prefs.allBlockWords.collect { blockWords = it } }
         serviceScope.launch { prefs.keywordRules.collect { keywordRules = it } }
         serviceScope.launch { prefs.keywordQuietHours.collect { keywordQuietHours = it } }
-        serviceScope.launch { prefs.deletedAlertsEnabled.collect { deletedAlertsEnabled = it } }
         serviceScope.launch { prefs.saveMediaEnabled.collect { saveMediaEnabled = it } }
     }
 
@@ -632,22 +630,14 @@ class NotificationListener : NotificationListenerService() {
     }
 
     /**
-     * Alerts for what this post saved (keyword, free) or recovered (deleted, Premium). [sourceIntent] is the posting
+     * Keyword alerts for what this post saved. [sourceIntent] is the posting
      * notification's tap action, reused by a keyword alert's "Open" button.
      */
+
     private fun raiseAlerts(outcome: CaptureOutcome, sourceIntent: PendingIntent? = null) {
         val context = applicationContext
-        if (isPremium && deletedAlertsEnabled) {
-            outcome.recovered.forEach { original ->
-                SmartAlerts.showDeletedMessage(
-                    context,
-                    appName = fetchAppName(packageManager, original.packageName),
-                    sender = original.title,
-                    original = original.message,
-                    possibly = original.deletedGuess
-                )
-            }
-        }
+        // Deleted messages and photos never raise an alert: the user opens the app to see them.
+
         // Free: one keyword, no quiet hours and no Mute button (Premium).
         val rules = activeKeywordRules(keywordRules, isPremium)
         if (rules.isNotEmpty()) {
@@ -677,7 +667,7 @@ class NotificationListener : NotificationListenerService() {
         }
     }
 
-    /** What one post changed: rows saved (keyword alerts) and originals recovered (deleted alerts). */
+    /** What one post changed: rows saved (keyword alerts) and originals recovered (deleted). */
     private class CaptureOutcome {
         val saved = mutableListOf<NotificationEntity>()
         val recovered = mutableListOf<NotificationEntity>()
@@ -751,6 +741,10 @@ class NotificationListener : NotificationListenerService() {
         val verdict: String = when {
             key == null || (survivor == null && solo == null) -> "no candidate (not one message, or older than the window) → not deleted"
             !appCancelled -> "removed by ${removalReasonName(reason)}, not the app → not deleted"
+            // Gone the moment it arrived: the chat was open; nobody deletes that fast.
+            survivor == null && SoloMessages.tooSoonToBeDeleted(solo!!.arrivedAt, now) ->
+                "lone message ${DeletionLog.quote(solo.message.text)} gone ${now - solo.arrivedAt} ms " +
+                    "after arriving (too soon for a delete) → not deleted"
             // A thread left with one message after a deletion is near certain, unless the user
             // swiped its summary away.
             survivor != null -> {

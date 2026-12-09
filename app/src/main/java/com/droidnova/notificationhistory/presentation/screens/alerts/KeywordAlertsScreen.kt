@@ -29,6 +29,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.outlined.TouchApp
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +41,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.ManageSearch
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -113,12 +116,15 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
     val addKeyword = { word: String -> if (canAdd) mainViewModel.addKeywordAlert(word) else showPremium = true }
     LaunchedEffect(Unit) { mainViewModel.refreshKeywordScan() }
 
-    // Ready-made keywords, one tap to add; each disappears once added.
+    // Ready-made keywords (OTP, urgent, payment), one tap to add; each disappears once
+    // added or closed with ✕, and no others take their place.
     val allSuggestions = stringArrayResource(R.array.keyword_suggestions)
-    val suggestions = remember(rules, allSuggestions) {
+    val dismissedSuggestions by mainViewModel.dismissedKeywordSuggestions.collectAsState()
+    val suggestions = remember(rules, allSuggestions, dismissedSuggestions) {
         val added = rules.mapTo(HashSet()) { comparisonKey(it.entry) }
-        // Only a few at a time; the next one shows once one is added.
-        allSuggestions.filter { comparisonKey(normalizeKeywordEntry(it)) !in added }.take(3)
+        allSuggestions.take(3).withIndex().filter { (i, word) ->
+            i !in dismissedSuggestions && comparisonKey(normalizeKeywordEntry(word)) !in added
+        }
     }
     val weekCounts = remember(matches) {
         val since = System.currentTimeMillis() - WEEK_MS
@@ -199,7 +205,7 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
                             .appearIn(2),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        suggestions.forEach { suggestion ->
+                        suggestions.forEach { (suggestionIndex, suggestion) ->
                             // Tinted in the color the next keyword will get.
                             val accent = keywordAccent(rules.size)
                             AssistChip(
@@ -207,6 +213,17 @@ fun KeywordAlertsScreen(navController: NavController, mainViewModel: MainViewMod
                                 label = { Text(suggestion) },
                                 leadingIcon = {
                                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                },
+                                // ✕ hides this ready-made word for good.
+                                trailingIcon = {
+                                    Icon(
+                                        Icons.Filled.Close,
+                                        contentDescription = stringResource(R.string.remove),
+                                        modifier = Modifier
+                                            .size(18.dp)
+                                            .clip(CircleShape)
+                                            .clickable { mainViewModel.dismissKeywordSuggestion(suggestionIndex) }
+                                    )
                                 },
                                 shape = RoundedCornerShape(50),
                                 border = null,

@@ -1,5 +1,14 @@
 package com.droidnova.notificationhistory.presentation.screens.deleted
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -58,7 +67,7 @@ import com.droidnova.notificationhistory.presentation.ui.theme.Dimens
 /**
  * Messages their senders deleted, recovered from the notification that showed them. Recovery
  * runs for everyone; without Premium the list shows who and when, but the text stays locked,
- * which is the strongest reason to upgrade.
+ * which is the strongest reason to upgrade. A search box and sender chips narrow the list.
  */
 @Composable
 fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewModel) {
@@ -69,6 +78,25 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
     var notDeletedId by rememberSaveable { mutableStateOf<Long?>(null) }
     var confirmClearAll by rememberSaveable { mutableStateOf(false) }
     val lockedText = stringResource(R.string.deleted_locked_text)
+    var query by rememberSaveable { mutableStateOf("") }
+    var sender by rememberSaveable { mutableStateOf<String?>(null) }
+    // Senders with the most deleted messages first, as filter chips.
+    val senders = remember(deleted) {
+        deleted.orEmpty().groupingBy { it.title }.eachCount().entries
+            .filter { it.key.isNotBlank() }
+            .sortedByDescending { it.value }
+            .map { it.key }
+            .take(12)
+    }
+    // Free users search by sender and app only: their message text is locked.
+    val shownRows = remember(deleted, query, sender, isPremium) {
+        val q = query.trim()
+        deleted?.filter { row ->
+            (sender == null || row.title == sender) &&
+                (q.isEmpty() || row.title.contains(q, true) || row.appName.contains(q, true) ||
+                    (isPremium && row.text.contains(q, true)))
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -114,6 +142,19 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
                     }
                 }
             }
+            if (!rows.isNullOrEmpty()) {
+                item(key = "search") {
+                    SearchAndSenders(
+                        query = query,
+                        onQueryChange = { query = it },
+                        senders = senders,
+                        selected = sender,
+                        onSelect = { sender = if (sender == it) null else it },
+                        modifier = Modifier.padding(top = 10.dp, bottom = 6.dp)
+                    )
+                }
+            }
+            val visible = shownRows
             when {
                 rows == null -> item(key = "loading") { HistoryLoadingState(Modifier.padding(vertical = 48.dp)) }
                 rows.isEmpty() -> item(key = "empty") {
@@ -123,7 +164,13 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
                         modifier = Modifier.padding(top = 32.dp)
                     )
                 }
-                else -> itemsIndexed(rows, key = { _, row -> row.id }) { index, row ->
+                visible.isNullOrEmpty() -> item(key = "no-match") {
+                    EmptyState(
+                        title = stringResource(R.string.deleted_no_match),
+                        modifier = Modifier.padding(top = 24.dp)
+                    )
+                }
+                else -> itemsIndexed(visible, key = { _, row -> row.id }) { index, row ->
                     val shown = if (isPremium) row else row.copy(text = lockedText)
                     NotificationHistoryCard(
                         modifier = Modifier.animateItem(),
@@ -137,7 +184,7 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
                         },
                         onClick = { if (isPremium) openedId = row.id else showPremium = true },
                         onLongClick = { notDeletedId = row.id },
-                        shape = groupedShape(index, rows.size),
+                        shape = groupedShape(index, visible.size),
                         spacing = GroupRowGap
                     )
                 }
@@ -210,5 +257,52 @@ private fun IntroCard(showWrongHint: Boolean, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+/** A rounded search box, then the senders as chips (tap again to clear) when there is more than one. */
+@Composable
+private fun SearchAndSenders(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    senders: List<String>,
+    selected: String?,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.ScreenHorizontal),
+            placeholder = { Text(stringResource(R.string.deleted_search_hint)) },
+            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { onQueryChange("") }) {
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.close))
+                    }
+                }
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(28.dp)
+        )
+        if (senders.size > 1) {
+            LazyRow(
+                modifier = Modifier.padding(top = 8.dp),
+                contentPadding = PaddingValues(horizontal = Dimens.ScreenHorizontal),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(senders, key = { it }) { name ->
+                    FilterChip(
+                        selected = name == selected,
+                        onClick = { onSelect(name) },
+                        label = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    )
+                }
+            }
+        }
     }
 }

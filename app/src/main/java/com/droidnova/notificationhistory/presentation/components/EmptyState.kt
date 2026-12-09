@@ -17,7 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /**
- * Centered empty/zero-data state: a softly floating icon badge, a one-line title, an optional
+ * Centered empty/zero-data state: Bello the bell mascot ([icon] is no longer drawn), a one-line title, an optional
  * short explanation and one action. Every list in the app uses this so empties look the same.
  */
 @Composable
@@ -36,12 +36,8 @@ fun EmptyState(
                 .appearIn(0),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            IconBadge(
-                icon = icon,
-                containerColor = tintedCardColor(),
-                size = 64.dp,
-                modifier = Modifier.floating()
-            )
+            // Bello the bell, swinging and blinking, for every empty list.
+            BellMascot(size = 112.dp)
             Text(
                 text = title,
                 modifier = Modifier.padding(top = 14.dp),

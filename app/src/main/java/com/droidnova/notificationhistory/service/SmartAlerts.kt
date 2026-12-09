@@ -37,29 +37,6 @@ object SmartAlerts {
     private class ChatAlert(val id: Int, var count: Int, val lines: ArrayDeque<String>, var lastAt: Long)
     private val chatAlerts = HashMap<String, ChatAlert>()
 
-    /** [possibly]: a best-guess deletion, worded as "may have deleted". */
-    fun showDeletedMessage(
-        context: Context,
-        appName: String,
-        sender: String,
-        original: String,
-        possibly: Boolean = false
-    ) {
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        val id = newId()
-        val builder = baseBuilder(context, manager, CHANNEL_ID, id, LaunchAction.OPEN_DELETED, notificationId = null)
-            .setContentTitle(
-                context.getString(
-                    if (possibly) R.string.alert_possibly_deleted_title else R.string.alert_deleted_title,
-                    sender.ifBlank { appName }
-                )
-            )
-            .setContentText(original)
-            .setSubText(appName)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(original))
-        notify(manager, id, builder)
-    }
-
     /**
      * A keyword alert. Tapping opens the saved message ([notificationId]) in the app. Buttons:
      * copy (just the code when the message carries one, like an OTP), open the source app through

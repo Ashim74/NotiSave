@@ -88,6 +88,7 @@ fun NotificationActionSheet(
     /** Shares the message as a picture (MessageCard); null hides the action. */
     onShareImage: (() -> Unit)? = null,
 ) {
+    val haptic = rememberSoftHaptic()
     val tiles = buildList {
         if (onReply != null) {
             add(SheetTile(Icons.AutoMirrored.Outlined.Reply, stringResource(R.string.hist_action_reply), onReply, primary = true, premiumLocked = replyLocked))
@@ -110,7 +111,7 @@ fun NotificationActionSheet(
                 SheetTile(
                     if (isArchived) Icons.Filled.Star else Icons.Outlined.StarOutline,
                     stringResource(R.string.history_filter_archived),
-                    onToggleArchive,
+                    { haptic(); onToggleArchive() },
                     iconTint = if (isArchived) Color(0xFFB7862C) else null
                 )
             )
@@ -146,7 +147,7 @@ fun NotificationActionSheet(
                     repeat(PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
-            TrashButton(onDelete, Modifier.appearIn(tiles.size))
+            TrashButton({ haptic(); onDelete() }, Modifier.appearIn(tiles.size))
         }
     }
 }
