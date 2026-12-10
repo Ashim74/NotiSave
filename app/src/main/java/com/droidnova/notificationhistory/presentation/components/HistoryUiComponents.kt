@@ -77,7 +77,9 @@ fun NotificationHistoryCard(
     selected: Boolean = false,
     shape: Shape = MaterialTheme.shapes.medium,
     spacing: Dp = 8.dp,
-    horizontalPadding: Dp = Dimens.ScreenHorizontal
+    horizontalPadding: Dp = Dimens.ScreenHorizontal,
+    /** Shown under the message text, such as the message's saved photo or voice note. */
+    extraContent: (@Composable () -> Unit)? = null
 ) {
     val appName = notification.appName.ifBlank { notification.packageName }
     val title = notification.title.ifBlank { appName }
@@ -188,6 +190,7 @@ fun NotificationHistoryCard(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+                extraContent?.invoke()
                 if (!footerText.isNullOrBlank()) {
                     Text(
                         text = footerText,

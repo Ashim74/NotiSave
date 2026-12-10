@@ -55,6 +55,7 @@ import com.droidnova.notificationhistory.data.model.NotificationModel
 import com.droidnova.notificationhistory.presentation.components.EmptyState
 import com.droidnova.notificationhistory.presentation.components.GroupRowGap
 import com.droidnova.notificationhistory.presentation.components.HistoryLoadingState
+import com.droidnova.notificationhistory.presentation.components.MessageMedia
 import com.droidnova.notificationhistory.presentation.components.NotificationDetailsDialog
 import com.droidnova.notificationhistory.presentation.components.NotificationHistoryCard
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
@@ -171,8 +172,17 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
                     )
                 }
                 else -> itemsIndexed(visible, key = { _, row -> row.id }) { index, row ->
-                    val shown = if (isPremium) row else row.copy(text = lockedText)
+                    // A deleted photo or voice note shows itself, not its "📷 Photo" text.
+                    val media = isPremium && row.mediaPath != null
+                    val shown = when {
+                        !isPremium -> row.copy(text = lockedText)
+                        media -> row.copy(text = mediaCaption(row.text))
+                        else -> row
+                    }
                     NotificationHistoryCard(
+                        extraContent = if (media) {
+                            { MessageMedia(row, Modifier.padding(top = 4.dp, bottom = 2.dp)) }
+                        } else null,
                         modifier = Modifier.animateItem(),
                         notification = shown,
                         searchQuery = "",
@@ -233,6 +243,24 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
             }
         )
     }
+}
+
+private val MEDIA_EMOJI = Regex("^\\s*(📷|📸|🎤|🎙️?|🎵|🎧)\\s*")
+private val MEDIA_PLACEHOLDERS = setOf("photo", "image", "voice message", "audio", "फ़ोटो", "फोटो", "वॉइस मैसेज", "ऑडियो")
+
+/**
+ * What to show beside a message's own photo or voice note: its caption, without the chat app's
+ * "📷 Photo" / "🎤 Voice message" label (the media shows itself), or nothing when that is all.
+ */
+private fun mediaCaption(text: String): String {
+    val rest = text.replace(MEDIA_EMOJI, "").trim()
+    if (rest.isEmpty() || rest.lowercase() in MEDIA_PLACEHOLDERS) return ""
+    // Voice notes carry only their length, such as "Voice message (0:07)".
+    val lower = rest.lowercase()
+    if (lower.startsWith("voice message") || lower.startsWith("sent a voice") || lower.startsWith("sent an audio")) return ""
+    // Some WhatsApp versions say "Sent a photo" instead of "Photo".
+    if (lower == "sent a photo" || lower == "sent an image" || lower == "sent a picture") return ""
+    return rest
 }
 
 @Composable

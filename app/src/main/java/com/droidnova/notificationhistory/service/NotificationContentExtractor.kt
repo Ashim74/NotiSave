@@ -56,6 +56,15 @@ internal object NotificationContentExtractor {
     }.getOrDefault(emptyList())
 
     /**
+     * True when the thread shows a message of the user's own (no sender among named ones), as
+     * WhatsApp re-posts it after a reply typed in the notification. [extractMessages] drops it.
+     */
+    fun hasOwnMessage(notification: Notification): Boolean = runCatching {
+        val messages = readMessagingStyleMessages(notification.extras)
+        messages.any { it.sender != null } && messages.any { it.sender == null }
+    }.getOrDefault(false)
+
+    /**
      * Photos and voice notes attached to the thread's messages, keyed by message time. Uses the
      * same sender rule as [extractMessages], so media is only collected for messages that get
      * saved as rows (never the user's own sent photos).

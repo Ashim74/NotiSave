@@ -270,7 +270,13 @@ class NotificationListener : NotificationListenerService() {
         }
         loneSurvivors.onPosted(notificationKey, previouslyShown, messages, SystemClock.elapsedRealtime())
         if (packageName in SoloMessages.PACKAGES) {
-            soloMessages.onPosted(notificationKey, messages, SystemClock.elapsedRealtime())
+            // Replied from the notification: WhatsApp then cancels the thread and its summary
+            // together, just like a deletion, so its message is no longer a candidate.
+            val replied = NotificationContentExtractor.hasOwnMessage(notification)
+            if (replied) {
+                DeletionLog.log(applicationContext) { "Thread shows the user's reply → not a deletion candidate" }
+            }
+            soloMessages.onPosted(notificationKey, if (replied) emptyList() else messages, SystemClock.elapsedRealtime())
         }
 
         serviceScope.launch {
