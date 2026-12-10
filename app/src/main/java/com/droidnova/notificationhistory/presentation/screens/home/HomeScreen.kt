@@ -46,6 +46,7 @@ import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
 import com.droidnova.notificationhistory.presentation.components.HeaderButton
 import com.droidnova.notificationhistory.presentation.components.oemReliabilityStep
 import com.droidnova.notificationhistory.presentation.components.shouldShowOemStep
+import com.droidnova.notificationhistory.presentation.components.oemAutostartAllowed
 import com.droidnova.notificationhistory.presentation.screens.reliability.reliabilitySetupPending
 import com.droidnova.notificationhistory.presentation.components.rememberBatteryOptimizationState
 import com.droidnova.notificationhistory.presentation.dialogs.PremiumPurchaseBottomSheet
@@ -91,7 +92,11 @@ fun HomeScreen(
     var showPurchaseSheet by remember { mutableStateOf(false) }
     val batteryOptimization = rememberBatteryOptimizationState()
     val oemStep = remember { oemReliabilityStep(context) }
-    val oemGuidanceDismissed by homeViewModel.oemGuidanceDismissed.collectAsState()
+    val oemGuidanceConfirmed by homeViewModel.oemGuidanceDismissed.collectAsState()
+    // Read from the phone where it can be (Xiaomi), as the setup screen does: there it shows
+    // as done with no button to confirm, so the confirmation alone would keep the card up.
+    var oemAllowed by remember { mutableStateOf(oemAutostartAllowed(context)) }
+    val oemGuidanceDismissed = oemAllowed ?: oemGuidanceConfirmed
     val reliabilitySetupShown by homeViewModel.reliabilitySetupShown.collectAsState()
     var autoOpenedSetup by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -168,6 +173,7 @@ fun HomeScreen(
                 homeViewModel.refresh()
                 // The switch can change in Settings or the setup screen while Home is away.
                 autoReconnectOn = ListenerWatchdog.isEnabled(context)
+                oemAllowed = oemAutostartAllowed(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
