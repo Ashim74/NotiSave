@@ -4,7 +4,6 @@ import android.content.Context
 import com.droidnova.notificationhistory.BuildConfig
 import android.app.Activity
 import android.widget.Toast
-import androidx.compose.ui.res.vectorResource
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.PluralsRes
@@ -78,10 +77,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -375,17 +375,6 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                             MaterialTheme.colorScheme.error
                         },
                         onClick = if (hasPermission) null else openAccess
-                    )
-                    SettingRow(
-                        icon = ImageVector.vectorResource(R.drawable.ic_nh_apps_saved),
-                        accent = AccentColors.Purple,
-                        title = stringResource(R.string.home_manage_apps),
-                        value = pluralStringResource(
-                            R.plurals.settings_apps_count,
-                            state.selectedAppsCount,
-                            state.selectedAppsCount
-                        ),
-                        onClick = { navController.navigate(Screens.ManageNotifications.route) }
                     )
                     SettingRow(
                         icon = if (batteryOptimization.isIgnored) Icons.Outlined.BatteryChargingFull else Icons.Outlined.BatteryAlert,
