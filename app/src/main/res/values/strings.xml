@@ -525,6 +525,11 @@ Find “Notification History” → Turn ON access.
     <string name="settings_deleted_alerts">Deleted message alerts</string>
     <string name="settings_keyword_alerts">Keyword alerts</string>
     <string name="settings_daily_reminder">Daily reminder</string>
+    <string name="settings_follow_up">Follow up</string>
+    <string name="follow_up_title">Follow up</string>
+    <string name="follow_up_missed_call">Missed call</string>
+    <string name="follow_up_empty">All caught up</string>
+    <string name="follow_up_clear">Clear</string>
     <string name="settings_reminder_time">Reminder time</string>
     <string name="reminder_time_save">Save</string>
     <string name="daily_reminder_channel_name">Daily reminder</string>

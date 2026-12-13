@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Sell
+import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -117,6 +118,7 @@ import com.droidnova.notificationhistory.presentation.ui.theme.Dimens
 import com.droidnova.notificationhistory.presentation.ui.theme.isDark
 import com.droidnova.notificationhistory.presentation.ui.theme.scheme
 import com.droidnova.notificationhistory.service.DailyReminder
+import com.droidnova.notificationhistory.service.FollowUps
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.TimePicker
@@ -151,6 +153,7 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
     val batteryOptimization = rememberBatteryOptimizationState()
     val oemStep = remember { oemReliabilityStep(context) }
     var dailyReminder by remember { mutableStateOf(DailyReminder.isEnabled(context)) }
+    var followUp by remember { mutableStateOf(FollowUps.isEnabled(context)) }
     var reminderTime by remember { mutableStateOf(DailyReminder.reminderTime(context)) }
     var showReminderTimePicker by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
@@ -475,6 +478,25 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                         title = stringResource(R.string.settings_keyword_alerts),
                         value = if (keywordAlerts.isNotEmpty()) keywordAlerts.size.toString() else null,
                         onClick = { navController.navigate(Screens.KeywordAlerts.route) }
+                    )
+                    // Premium: at 7 PM, chats and missed calls swiped away unopened. The row
+                    // opens the list; the switch turns the reminder off.
+                    SettingRow(
+                        icon = Icons.Outlined.TaskAlt,
+                        accent = AccentColors.Green,
+                        title = stringResource(R.string.settings_follow_up),
+                        locked = !isPremium,
+                        trailing = if (isPremium) {
+                            {
+                                Switch(checked = followUp, onCheckedChange = {
+                                    followUp = it
+                                    FollowUps.setEnabled(context, it)
+                                })
+                            }
+                        } else null,
+                        onClick = {
+                            if (isPremium) navController.navigate(Screens.FollowUp.route) else onRemoveAds()
+                        }
                     )
                     // Free and on by default: one nudge a day, at the user's time, on days the
                     // app wasn't opened.

@@ -275,6 +275,8 @@ class NotificationListener : NotificationListenerService() {
             val replied = NotificationContentExtractor.hasOwnMessage(notification)
             if (replied) {
                 DeletionLog.log(applicationContext) { "Thread shows the user's reply → not a deletion candidate" }
+                // Answered: nothing to follow up.
+                FollowUps.onReplied(applicationContext, packageName, notification)
             }
             soloMessages.onPosted(notificationKey, if (replied) emptyList() else messages, SystemClock.elapsedRealtime())
         }
@@ -725,6 +727,11 @@ class NotificationListener : NotificationListenerService() {
         reason: Int
     ) {
         NotificationProbe.removed(sbn, reason)
+        if (isPremium && trackingEnabled && sbn.packageName in allowedCache &&
+            FollowUps.isEnabled(applicationContext)
+        ) {
+            FollowUps.onRemoved(applicationContext, sbn, reason)
+        }
         val key = sbn.key
         val now = SystemClock.elapsedRealtime()
         // Both are taken so neither outlives the notification.

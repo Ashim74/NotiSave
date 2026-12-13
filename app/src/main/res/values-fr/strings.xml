@@ -525,6 +525,11 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="settings_deleted_alerts">Alertes messages supprimés</string>
     <string name="settings_keyword_alerts">Alertes mots-clés</string>
     <string name="settings_daily_reminder">Rappel quotidien</string>
+    <string name="settings_follow_up">À suivre</string>
+    <string name="follow_up_title">À suivre</string>
+    <string name="follow_up_missed_call">Appel manqué</string>
+    <string name="follow_up_empty">Tout est à jour</string>
+    <string name="follow_up_clear">Effacer</string>
     <string name="settings_reminder_time">Heure du rappel</string>
     <string name="reminder_time_save">Enregistrer</string>
     <string name="daily_reminder_channel_name">Rappel quotidien</string>

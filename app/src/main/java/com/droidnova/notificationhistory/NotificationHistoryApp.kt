@@ -5,6 +5,7 @@ import android.content.Context
 import com.droidnova.notificationhistory.debug.SampleNotifications
 import com.droidnova.notificationhistory.utils.AppLanguage
 import com.droidnova.notificationhistory.service.DailyReminder
+import com.droidnova.notificationhistory.service.FollowUps
 import com.droidnova.notificationhistory.service.ListenerReconnector
 import com.droidnova.notificationhistory.service.ListenerWatchdog
 import com.droidnova.notificationhistory.utils.Analytics
@@ -25,6 +26,8 @@ class NotificationHistoryApp : Application() {
         ListenerWatchdog.sync(this)
         // Evening reminder (on by default): one short job a day, cancelled while switched off.
         DailyReminder.sync(this)
+        // Follow up (Premium): a 7 PM list of chats and missed calls swiped away unopened.
+        FollowUps.sync(this)
         // Debug builds only: sample History rows on a fresh install (release stub does nothing).
         SampleNotifications.seedOnce(this)
     }

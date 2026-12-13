@@ -493,6 +493,11 @@
     <string name="settings_deleted_alerts">تنبيهات الرسائل المحذوفة</string>
     <string name="settings_keyword_alerts">تنبيهات الكلمات المفتاحية</string>
     <string name="settings_daily_reminder">تذكير يومي</string>
+    <string name="settings_follow_up">للمتابعة</string>
+    <string name="follow_up_title">للمتابعة</string>
+    <string name="follow_up_missed_call">مكالمة فائتة</string>
+    <string name="follow_up_empty">لا شيء متبقٍّ</string>
+    <string name="follow_up_clear">مسح</string>
     <string name="settings_reminder_time">وقت التذكير</string>
     <string name="reminder_time_save">حفظ</string>
     <string name="daily_reminder_channel_name">تذكير يومي</string>

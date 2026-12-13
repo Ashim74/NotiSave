@@ -509,6 +509,11 @@ Cari “Notification History” → Aktifkan akses.
     <string name="settings_deleted_alerts">Peringatan pesan dihapus</string>
     <string name="settings_keyword_alerts">Peringatan kata kunci</string>
     <string name="settings_daily_reminder">Pengingat harian</string>
+    <string name="settings_follow_up">Tindak lanjut</string>
+    <string name="follow_up_title">Tindak lanjut</string>
+    <string name="follow_up_missed_call">Panggilan tak terjawab</string>
+    <string name="follow_up_empty">Semua beres</string>
+    <string name="follow_up_clear">Hapus</string>
     <string name="settings_reminder_time">Waktu pengingat</string>
     <string name="reminder_time_save">Simpan</string>
     <string name="daily_reminder_channel_name">Pengingat harian</string>

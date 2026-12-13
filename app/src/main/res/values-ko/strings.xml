@@ -509,6 +509,11 @@
     <string name="settings_deleted_alerts">삭제된 메시지 알림</string>
     <string name="settings_keyword_alerts">키워드 알림</string>
     <string name="settings_daily_reminder">일일 리마인더</string>
+    <string name="settings_follow_up">후속 확인</string>
+    <string name="follow_up_title">후속 확인</string>
+    <string name="follow_up_missed_call">부재중 전화</string>
+    <string name="follow_up_empty">모두 확인함</string>
+    <string name="follow_up_clear">지우기</string>
     <string name="settings_reminder_time">리마인더 시간</string>
     <string name="reminder_time_save">저장</string>
     <string name="daily_reminder_channel_name">일일 리마인더</string>
