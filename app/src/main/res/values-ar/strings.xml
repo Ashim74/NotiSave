@@ -767,4 +767,14 @@
     <string name="menu_report_problem">الإبلاغ عن مشكلة</string>
     <string name="deleted_search_hint">ابحث في الرسائل المحذوفة</string>
     <string name="deleted_no_match">لا توجد نتائج</string>
+    <!-- "Remind me" on one saved notification -->
+    <string name="notif_reminder_action">ذكّرني</string>
+    <string name="notif_reminder_set_for">تذكير: %1$s</string>
+    <string name="notif_reminder_hour">بعد ساعة</string>
+    <string name="notif_reminder_evening">هذا المساء</string>
+    <string name="notif_reminder_tomorrow">صباح الغد</string>
+    <string name="notif_reminder_pick">اختيار التاريخ والوقت</string>
+    <string name="notif_reminder_remove">إزالة التذكير</string>
+    <string name="notif_reminder_past">اختر وقتًا لاحقًا</string>
+    <string name="notif_reminder_channel">تذكيرات الرسائل</string>
 </resources>

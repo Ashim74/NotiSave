@@ -770,4 +770,14 @@
     <string name="menu_report_problem">Informar de un problema</string>
     <string name="deleted_search_hint">Buscar mensajes eliminados</string>
     <string name="deleted_no_match">No hay coincidencias</string>
+    <!-- "Remind me" on one saved notification -->
+    <string name="notif_reminder_action">Recordarme</string>
+    <string name="notif_reminder_set_for">Recordatorio: %1$s</string>
+    <string name="notif_reminder_hour">En 1 hora</string>
+    <string name="notif_reminder_evening">Esta tarde</string>
+    <string name="notif_reminder_tomorrow">Mañana por la mañana</string>
+    <string name="notif_reminder_pick">Elegir fecha y hora</string>
+    <string name="notif_reminder_remove">Quitar recordatorio</string>
+    <string name="notif_reminder_past">Elige una hora posterior</string>
+    <string name="notif_reminder_channel">Recordatorios de mensajes</string>
 </resources>

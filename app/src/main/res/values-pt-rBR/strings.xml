@@ -770,4 +770,14 @@
     <string name="menu_report_problem">Relatar um problema</string>
     <string name="deleted_search_hint">Pesquisar mensagens apagadas</string>
     <string name="deleted_no_match">Nada encontrado</string>
+    <!-- "Remind me" on one saved notification -->
+    <string name="notif_reminder_action">Lembrar-me</string>
+    <string name="notif_reminder_set_for">Lembrete: %1$s</string>
+    <string name="notif_reminder_hour">Em 1 hora</string>
+    <string name="notif_reminder_evening">Hoje à noite</string>
+    <string name="notif_reminder_tomorrow">Amanhã de manhã</string>
+    <string name="notif_reminder_pick">Escolher data e hora</string>
+    <string name="notif_reminder_remove">Remover lembrete</string>
+    <string name="notif_reminder_past">Escolha um horário futuro</string>
+    <string name="notif_reminder_channel">Lembretes de mensagens</string>
 </resources>

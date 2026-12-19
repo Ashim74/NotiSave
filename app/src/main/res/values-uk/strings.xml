@@ -791,4 +791,14 @@
     <string name="menu_report_problem">Повідомити про проблему</string>
     <string name="deleted_search_hint">Пошук видалених повідомлень</string>
     <string name="deleted_no_match">Нічого не знайдено</string>
+    <!-- "Remind me" on one saved notification -->
+    <string name="notif_reminder_action">Нагадати</string>
+    <string name="notif_reminder_set_for">Нагадування: %1$s</string>
+    <string name="notif_reminder_hour">Через 1 годину</string>
+    <string name="notif_reminder_evening">Сьогодні ввечері</string>
+    <string name="notif_reminder_tomorrow">Завтра вранці</string>
+    <string name="notif_reminder_pick">Вибрати дату й час</string>
+    <string name="notif_reminder_remove">Видалити нагадування</string>
+    <string name="notif_reminder_past">Виберіть пізніший час</string>
+    <string name="notif_reminder_channel">Нагадування про повідомлення</string>
 </resources>

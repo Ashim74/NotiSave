@@ -679,4 +679,14 @@
     <string name="menu_report_problem">समस्या बताएँ</string>
     <string name="deleted_search_hint">हटाए गए संदेश खोजें</string>
     <string name="deleted_no_match">कुछ नहीं मिला</string>
+    <!-- "Remind me" on one saved notification -->
+    <string name="notif_reminder_action">याद दिलाएं</string>
+    <string name="notif_reminder_set_for">रिमाइंडर: %1$s</string>
+    <string name="notif_reminder_hour">1 घंटे में</string>
+    <string name="notif_reminder_evening">आज शाम</string>
+    <string name="notif_reminder_tomorrow">कल सुबह</string>
+    <string name="notif_reminder_pick">तारीख और समय चुनें</string>
+    <string name="notif_reminder_remove">रिमाइंडर हटाएं</string>
+    <string name="notif_reminder_past">बाद का समय चुनें</string>
+    <string name="notif_reminder_channel">संदेश रिमाइंडर</string>
 </resources>

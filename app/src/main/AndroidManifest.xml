@@ -83,6 +83,11 @@
             android:name=".service.AlertActionReceiver"
             android:exported="false" />
 
+        <!-- "Remind me" on a saved notification. -->
+        <receiver
+            android:name=".service.NotificationReminderReceiver"
+            android:exported="false" />
+
         <receiver
             android:name=".widget.RecentNotificationsWidgetReceiver"
             android:exported="true"

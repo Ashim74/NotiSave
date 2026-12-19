@@ -725,4 +725,14 @@
     <string name="menu_report_problem">問題を報告</string>
     <string name="deleted_search_hint">削除されたメッセージを検索</string>
     <string name="deleted_no_match">一致するものはありません</string>
+    <!-- "Remind me" on one saved notification -->
+    <string name="notif_reminder_action">リマインド</string>
+    <string name="notif_reminder_set_for">リマインダー: %1$s</string>
+    <string name="notif_reminder_hour">1 時間後</string>
+    <string name="notif_reminder_evening">今日の夕方</string>
+    <string name="notif_reminder_tomorrow">明日の朝</string>
+    <string name="notif_reminder_pick">日時を選択</string>
+    <string name="notif_reminder_remove">リマインダーを削除</string>
+    <string name="notif_reminder_past">これより後の時刻を選んでください</string>
+    <string name="notif_reminder_channel">メッセージのリマインダー</string>
 </resources>

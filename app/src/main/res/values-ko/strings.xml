@@ -729,4 +729,14 @@
     <string name="menu_report_problem">문제 신고</string>
     <string name="deleted_search_hint">삭제된 메시지 검색</string>
     <string name="deleted_no_match">일치하는 항목 없음</string>
+    <!-- "Remind me" on one saved notification -->
+    <string name="notif_reminder_action">알림 받기</string>
+    <string name="notif_reminder_set_for">리마인더: %1$s</string>
+    <string name="notif_reminder_hour">1시간 후</string>
+    <string name="notif_reminder_evening">오늘 저녁</string>
+    <string name="notif_reminder_tomorrow">내일 아침</string>
+    <string name="notif_reminder_pick">날짜 및 시간 선택</string>
+    <string name="notif_reminder_remove">리마인더 삭제</string>
+    <string name="notif_reminder_past">이후 시간을 선택하세요</string>
+    <string name="notif_reminder_channel">메시지 리마인더</string>
 </resources>

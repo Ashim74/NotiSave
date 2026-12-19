@@ -774,4 +774,14 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="menu_report_problem">Signaler un problème</string>
     <string name="deleted_search_hint">Rechercher les messages supprimés</string>
     <string name="deleted_no_match">Aucun résultat</string>
+    <!-- "Remind me" on one saved notification -->
+    <string name="notif_reminder_action">Me le rappeler</string>
+    <string name="notif_reminder_set_for">Rappel : %1$s</string>
+    <string name="notif_reminder_hour">Dans 1 heure</string>
+    <string name="notif_reminder_evening">Ce soir</string>
+    <string name="notif_reminder_tomorrow">Demain matin</string>
+    <string name="notif_reminder_pick">Choisir la date et l\'heure</string>
+    <string name="notif_reminder_remove">Supprimer le rappel</string>
+    <string name="notif_reminder_past">Choisissez une heure à venir</string>
+    <string name="notif_reminder_channel">Rappels de messages</string>
 </resources>

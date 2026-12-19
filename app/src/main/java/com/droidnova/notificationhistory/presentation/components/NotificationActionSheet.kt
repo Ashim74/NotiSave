@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Image
@@ -37,14 +38,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
@@ -58,11 +64,12 @@ import androidx.compose.ui.unit.sp
 import com.droidnova.notificationhistory.R
 import com.droidnova.notificationhistory.data.model.NotificationModel
 import com.droidnova.notificationhistory.presentation.ui.theme.Dimens
+import com.droidnova.notificationhistory.service.NotificationReminders
 
 /**
  * A compact sheet for one notification: a header line (app icon, sender · message, time,
  * close), the actions as a grid of soft tiles four to a row with Reply filled in the accent,
- * and Move to Trash as one wide button at the bottom.
+ * and Remind me and Move to Trash as wide buttons at the bottom.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,6 +96,12 @@ fun NotificationActionSheet(
     onShareImage: (() -> Unit)? = null,
 ) {
     val haptic = rememberSoftHaptic()
+    val context = LocalContext.current
+    var pickingReminder by remember { mutableStateOf(false) }
+    if (pickingReminder && notification != null) {
+        ReminderSheet(notificationId = notification.id, onDismiss = onDismiss)
+        return
+    }
     val tiles = buildList {
         if (onReply != null) {
             add(SheetTile(Icons.AutoMirrored.Outlined.Reply, stringResource(R.string.hist_action_reply), onReply, primary = true, premiumLocked = replyLocked))
@@ -123,6 +136,8 @@ fun NotificationActionSheet(
     }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        // Taller than half the screen: partly open would cut off the last button.
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
     ) {
         Column(
@@ -147,7 +162,26 @@ fun NotificationActionSheet(
                     repeat(PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
-            TrashButton({ haptic(); onDelete() }, Modifier.appearIn(tiles.size))
+            if (notification != null) {
+                val reminderAt = remember(notification.id) { NotificationReminders.timeOf(context, notification.id) }
+                WideButton(
+                    icon = Icons.Outlined.Alarm,
+                    label = if (reminderAt == null) stringResource(R.string.notif_reminder_action)
+                    else stringResource(R.string.notif_reminder_set_for, formatReminderTime(context, reminderAt)),
+                    container = MaterialTheme.colorScheme.surfaceContainerLow,
+                    content = MaterialTheme.colorScheme.primary,
+                    onClick = { pickingReminder = true },
+                    modifier = Modifier.appearIn(tiles.size)
+                )
+            }
+            WideButton(
+                icon = Icons.Outlined.DeleteOutline,
+                label = stringResource(R.string.move_to_trash),
+                container = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f),
+                content = MaterialTheme.colorScheme.error,
+                onClick = { haptic(); onDelete() },
+                modifier = Modifier.appearIn(tiles.size)
+            )
         }
     }
 }
@@ -254,8 +288,14 @@ private fun GridTile(tile: SheetTile, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun TrashButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
+private fun WideButton(
+    icon: ImageVector,
+    label: String,
+    container: Color,
+    content: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val interaction = remember { MutableInteractionSource() }
     Row(
         modifier = modifier
@@ -263,22 +303,22 @@ private fun TrashButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .height(52.dp)
             .pressScale(interaction, 0.98f)
             .clip(RoundedCornerShape(16.dp))
-            .background(colors.errorContainer.copy(alpha = 0.7f))
+            .background(container)
             .clickable(interactionSource = interaction, indication = ripple(), role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(Icons.Outlined.DeleteOutline, contentDescription = null, tint = colors.error, modifier = Modifier.size(20.dp))
+        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
         Text(
-            text = stringResource(R.string.move_to_trash),
+            text = label,
             modifier = Modifier.weight(1f, fill = false),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
             fontWeight = FontWeight.SemiBold,
-            color = colors.error
+            color = content
         )
     }
 }

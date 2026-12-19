@@ -752,4 +752,14 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="menu_report_problem">Problem melden</string>
     <string name="deleted_search_hint">Gelöschte Nachrichten suchen</string>
     <string name="deleted_no_match">Keine Treffer</string>
+    <!-- "Remind me" on one saved notification -->
+    <string name="notif_reminder_action">Erinnern</string>
+    <string name="notif_reminder_set_for">Erinnerung: %1$s</string>
+    <string name="notif_reminder_hour">In 1 Stunde</string>
+    <string name="notif_reminder_evening">Heute Abend</string>
+    <string name="notif_reminder_tomorrow">Morgen früh</string>
+    <string name="notif_reminder_pick">Datum und Uhrzeit wählen</string>
+    <string name="notif_reminder_remove">Erinnerung entfernen</string>
+    <string name="notif_reminder_past">Wähle eine spätere Zeit</string>
+    <string name="notif_reminder_channel">Nachrichtenerinnerungen</string>
 </resources>

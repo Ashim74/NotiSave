@@ -730,4 +730,14 @@ Cari “Notification History” → Aktifkan akses.
     <string name="menu_report_problem">Laporkan masalah</string>
     <string name="deleted_search_hint">Cari pesan yang dihapus</string>
     <string name="deleted_no_match">Tidak ada yang cocok</string>
+    <!-- "Remind me" on one saved notification -->
+    <string name="notif_reminder_action">Ingatkan saya</string>
+    <string name="notif_reminder_set_for">Pengingat: %1$s</string>
+    <string name="notif_reminder_hour">Dalam 1 jam</string>
+    <string name="notif_reminder_evening">Malam ini</string>
+    <string name="notif_reminder_tomorrow">Besok pagi</string>
+    <string name="notif_reminder_pick">Pilih tanggal &amp; waktu</string>
+    <string name="notif_reminder_remove">Hapus pengingat</string>
+    <string name="notif_reminder_past">Pilih waktu yang lebih lambat</string>
+    <string name="notif_reminder_channel">Pengingat pesan</string>
 </resources>

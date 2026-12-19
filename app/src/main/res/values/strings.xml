@@ -763,4 +763,14 @@ Find “Notification History” → Turn ON access.
     <string name="menu_report_problem">Report a problem</string>
     <string name="deleted_search_hint">Search deleted messages</string>
     <string name="deleted_no_match">Nothing matches</string>
+    <!-- "Remind me" on one saved notification -->
+    <string name="notif_reminder_action">Remind me</string>
+    <string name="notif_reminder_set_for">Reminder: %1$s</string>
+    <string name="notif_reminder_hour">In 1 hour</string>
+    <string name="notif_reminder_evening">This evening</string>
+    <string name="notif_reminder_tomorrow">Tomorrow morning</string>
+    <string name="notif_reminder_pick">Pick date &amp; time</string>
+    <string name="notif_reminder_remove">Remove reminder</string>
+    <string name="notif_reminder_past">Choose a later time</string>
+    <string name="notif_reminder_channel">Message reminders</string>
 </resources>
