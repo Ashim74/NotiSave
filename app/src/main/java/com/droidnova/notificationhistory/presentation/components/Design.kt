@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,8 +34,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.WorkspacePremium
-import androidx.compose.foundation.layout.offset
-import com.droidnova.notificationhistory.presentation.ui.theme.AccentColors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,7 +41,9 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -60,6 +61,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.droidnova.notificationhistory.R
+import com.droidnova.notificationhistory.presentation.ui.theme.AccentColors
+import kotlinx.coroutines.delay
 
 /*
  * The visual language shared with the developer's other apps (Secret Calculator, Speedometer):
@@ -122,8 +125,18 @@ fun Modifier.floating(distance: Dp = 6.dp, periodMillis: Int = 2200): Modifier =
     graphicsLayer { translationY = offset * distance.toPx() }
 }
 
-/** A soft breathing scale, for "live" indicators like the recording dot. */
-fun Modifier.pulsing(minScale: Float = 0.85f, periodMillis: Int = 1400): Modifier = composed {
+/**
+ * A soft breathing scale, for "live" indicators like the recording dot. With [breaths] it rests at
+ * full size after that many, so a screen left open stops redrawing.
+ */
+fun Modifier.pulsing(minScale: Float = 0.85f, periodMillis: Int = 1400, breaths: Int? = null): Modifier = composed {
+    var resting by remember { mutableStateOf(false) }
+    if (breaths != null) LaunchedEffect(Unit) {
+        // Half a period more, where it is at full size.
+        delay(periodMillis * breaths + periodMillis / 2L)
+        resting = true
+    }
+    if (resting) return@composed Modifier
     val transition = rememberInfiniteTransition(label = "pulse")
     val scale by transition.animateFloat(
         initialValue = minScale,

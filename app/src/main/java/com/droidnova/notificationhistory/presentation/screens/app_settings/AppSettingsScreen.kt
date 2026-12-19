@@ -142,12 +142,7 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
     val isPremium by mainViewModel.isPremium.collectAsState()
     val showPremiumWelcome by mainViewModel.showPremiumWelcome.collectAsState()
     val billingManager = LocalPremiumBillingManager.current
-    val productDetails = billingManager?.productDetails?.collectAsState()?.value
-    val isFetchingPrice = billingManager?.isFetchingProductDetails?.collectAsState()?.value ?: false
-    val isPurchaseInProgress = billingManager?.isPurchaseInProgress?.collectAsState()?.value ?: false
-    val priceLabel = productDetails?.oneTimePurchaseOfferDetailsList
-        ?.firstOrNull()
-        ?.formattedPrice
+    val subscribed = billingManager?.subscribed?.collectAsState()?.value ?: false
     val batteryOptimization = rememberBatteryOptimizationState()
     val oemStep = remember { oemReliabilityStep(context) }
     var dailyReminder by remember { mutableStateOf(DailyReminder.isEnabled(context)) }
@@ -508,7 +503,9 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                         SettingRow(
                             icon = Icons.Default.Star,
                             accent = AccentColors.Amber,
-                            title = stringResource(R.string.settings_premium_active)
+                            title = stringResource(R.string.settings_premium_active),
+                            value = if (subscribed) stringResource(R.string.paywall_manage_subscription) else null,
+                            onClick = if (subscribed) ({ IntentUtil.openManageSubscription(context) }) else null
                         )
                     }
                     // UMP mandates a privacy-options entry point while consent is revocable (EEA/UK/US states).
@@ -553,14 +550,7 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
     }
 
     if (showPurchaseSheet && !isPremium) {
-        PremiumPurchaseBottomSheet(
-            priceLabel = priceLabel,
-            isLoading = isFetchingPrice || isPurchaseInProgress,
-            onPurchaseClick = {
-                if (activity != null) billingManager?.launchPurchaseFlow(activity)
-            },
-            onDismiss = { showPurchaseSheet = false }
-        )
+        PremiumPurchaseBottomSheet(onDismiss = { showPurchaseSheet = false })
     }
     if (showPremiumWelcome) {
         PremiumWelcomeDialog(

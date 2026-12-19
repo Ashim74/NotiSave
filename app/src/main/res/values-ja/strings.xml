@@ -17,7 +17,6 @@
     <string name="premium_sheet_benefit_fingerprint">指紋でロック解除</string>
     <string name="premium_sheet_button_with_price">%1$s でロック解除</string>
     <string name="premium_sheet_button_loading">価格を読み込んでいます…</string>
-    <string name="premium_sheet_secure_note">再インストールしても、同じ Google アカウントで Premium が復元されます。</string>
     <string name="premium_welcome_title">Premium を利用できるようになりました</string>
     <string name="premium_welcome_message">ご支援ありがとうございます。Premium の特典を適用するには、アプリを再起動してください。</string>
     <string name="premium_welcome_connect_label">フォローする</string>
@@ -736,4 +735,48 @@
     <string name="notif_reminder_past">これより後の時刻を選んでください</string>
     <string name="notif_reminder_channel">メッセージのリマインダー</string>
     <string name="home_butterfly_welcome">ようこそ！</string>
+    <string name="history_petals_milestone">%d 件の通知を保存しました</string>
+    <string name="paywall_title">%1$s プレミアム</string>
+    <string name="paywall_all_features">%1$d個の特典をすべて見る</string>
+    <string name="paywall_fewer_features">閉じる</string>
+    <string name="paywall_plan_lifetime">買い切り</string>
+    <string name="paywall_plan_lifetime_detail">一度の支払いでずっと使える</string>
+    <string name="paywall_unit_once">1回のみ</string>
+    <string name="paywall_cta_lifetime">買い切りで手に入れる</string>
+    <string name="paywall_charge_lifetime">1回の支払いのみ。サブスクなし、解約不要。</string>
+    <string name="paywall_price_unavailable">Google Play に接続できませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="paywall_retry">再試行</string>
+    <string name="paywall_restore">購入を復元</string>
+    <string name="paywall_back">戻る</string>
+    <string name="paywall_msg_nothing_found">以前の購入は見つかりませんでした。</string>
+    <string name="paywall_deleted_desc">読む前に消されたメッセージも確認</string>
+    <string name="paywall_edited_desc">変更される前の文章</string>
+    <string name="paywall_media_desc">削除されたあとも残ります</string>
+    <string name="paywall_forever_desc">古いメッセージも消えません</string>
+    <string name="paywall_no_ads_desc">履歴をじゃまするものはなし</string>
+    <string name="paywall_choose_plan">プランを選択</string>
+    <string name="paywall_plan_yearly">年間</string>
+    <string name="paywall_plan_monthly">月間</string>
+    <string name="paywall_plan_popular">いちばん人気</string>
+    <string name="paywall_plan_save">%d%%お得</string>
+    <string name="paywall_plan_yearly_detail">年に1回の請求</string>
+    <string name="paywall_plan_monthly_detail">毎月の請求</string>
+    <string name="paywall_price_per_year">%s/年</string>
+    <string name="paywall_price_per_month">%s/月</string>
+    <string name="paywall_unit_year">年額</string>
+    <string name="paywall_unit_month">月額</string>
+    <string name="paywall_price_free">無料</string>
+    <string name="paywall_cta_subscribe">登録する</string>
+    <string name="paywall_charge_subscription">%s。解約するまで自動更新されます。</string>
+    <string name="paywall_footer">同じ Google アカウントのすべての端末で使えます。サブスクは自動更新され、Google Play でいつでも解約できます。</string>
+    <string name="paywall_manage_subscription">サブスクを管理</string>
+    <plurals name="paywall_plan_trial_detail">
+        <item quantity="other">%1$d日間無料、その後 %2$s</item>
+    </plurals>
+    <plurals name="paywall_cta_trial">
+        <item quantity="other">%d日間無料で試す</item>
+    </plurals>
+    <plurals name="paywall_charge_trial">
+        <item quantity="other">本日のお支払いはありません。解約しない場合、%1$d日後に %2$s。</item>
+    </plurals>
 </resources>

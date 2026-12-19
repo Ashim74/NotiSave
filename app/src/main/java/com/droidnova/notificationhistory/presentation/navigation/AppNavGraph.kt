@@ -96,6 +96,8 @@ import com.droidnova.notificationhistory.presentation.screens.alerts.KeywordAler
 import com.droidnova.notificationhistory.presentation.screens.alerts.KeywordMatchesScreen
 import com.droidnova.notificationhistory.presentation.screens.alerts.KeywordRuleScreen
 import com.droidnova.notificationhistory.presentation.components.NotificationDetailsDialog
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.droidnova.notificationhistory.presentation.components.PetalFall
 import com.droidnova.notificationhistory.presentation.screens.deleted.DeletedMessagesScreen
 import com.droidnova.notificationhistory.presentation.screens.media.SavedMediaScreen
 import com.droidnova.notificationhistory.presentation.screens.hidden.HiddenAppsScreen
@@ -273,11 +275,20 @@ private fun MainShell(mainViewModel: MainViewModel, launchAction: LaunchAction) 
                         }
                     )
                 ) { entry ->
-                    HistoryScreen(
-                        mainViewmodel = mainViewModel,
-                        navController = navController,
-                        initialPackageFilter = entry.arguments?.getString(Screens.History.PACKAGE_ARG)
-                    )
+                    val homeViewModel: HomeViewModel = viewModel()
+                    val today by homeViewModel.todaySummary.collectAsState()
+                    LifecycleResumeEffect(Unit) {
+                        homeViewModel.refresh()
+                        onPauseOrDispose { }
+                    }
+                    Box {
+                        HistoryScreen(
+                            mainViewmodel = mainViewModel,
+                            navController = navController,
+                            initialPackageFilter = entry.arguments?.getString(Screens.History.PACKAGE_ARG)
+                        )
+                        PetalFall(savedToday = today.total)
+                    }
                 }
                 composable(Screens.Insights.route) {
                     val insightsViewModel: InsightsViewModel = viewModel()

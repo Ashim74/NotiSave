@@ -300,7 +300,7 @@ private fun CaptureStatusCard(
                     Box(
                         Modifier
                             .size(52.dp)
-                            .pulsing(minScale = 0.78f)
+                            .pulsing(minScale = 0.78f, breaths = 5)
                             .clip(CircleShape)
                             .background(accent.copy(alpha = 0.18f))
                     )

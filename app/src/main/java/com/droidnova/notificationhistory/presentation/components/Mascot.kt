@@ -2,6 +2,7 @@ package com.droidnova.notificationhistory.presentation.components
 
 import android.os.Build
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -14,8 +15,13 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -29,6 +35,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 
 /**
  * Bello, the app's little bell: it swings gently, blinks now and then, and has a few sparkles
@@ -41,55 +48,24 @@ fun BellMascot(
     /** Raises a hand and waves for a moment every few seconds (Home greeting). */
     waving: Boolean = false,
     /** The soft circle behind and the sparkles; off for small sizes like the top bar. */
-    decorated: Boolean = true
+    decorated: Boolean = true,
+    /** Milliseconds until it stands still, for screens that stay open; null keeps it moving. */
+    restsAfter: Long? = null
 ) {
     val body = MaterialTheme.colorScheme.primary
     val halo = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
     val sparkle = Color(0xFFF5B400)
-    val transition = rememberInfiniteTransition(label = "mascot")
-    val swing by transition.animateFloat(
-        initialValue = -7f, targetValue = 7f,
-        animationSpec = infiniteRepeatable(tween(1300, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "swing"
-    )
-    // Eyes open (1) most of the time, a quick close (0.1) once every 3.2 s.
-    val eyeOpen by transition.animateFloat(
-        initialValue = 1f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            keyframes {
-                durationMillis = 3200
-                1f at 2900
-                0.1f at 3000
-                1f at 3100
-            }
-        ),
-        label = "blink"
-    )
-    val twinkle by transition.animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Reverse),
-        label = "twinkle"
-    )
-    val breathe by transition.animateFloat(
-        initialValue = 0.92f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "halo"
-    )
-    // Hand angle: a quick wave (four swings) in the first 1.3 s of every 4 s, then rest.
-    val wave by transition.animateFloat(
-        initialValue = 0f, targetValue = 0f,
-        animationSpec = infiniteRepeatable(
-            keyframes {
-                durationMillis = 4000
-                -35f at 200
-                25f at 450
-                -35f at 700
-                25f at 950
-                0f at 1300
-            }
-        ),
-        label = "wave"
-    )
+    var resting by remember { mutableStateOf(false) }
+    if (restsAfter != null) LaunchedEffect(Unit) {
+        delay(restsAfter)
+        resting = true
+    }
+    val pose = if (resting) restingPose() else livelyPose()
+    val swing by pose.swing
+    val eyeOpen by pose.eyeOpen
+    val twinkle by pose.twinkle
+    val breathe by pose.breathe
+    val wave by pose.wave
 
     Canvas(modifier.size(size)) {
         val w = this.size.width
@@ -148,6 +124,77 @@ fun BellMascot(
             )
         }
     }
+}
+
+/** When to rest [BellMascot] in the top bar: three full swings, with the hand down and the eyes open. */
+const val MASCOT_REST_MS = 7_800L
+private const val MAX_SWING = 7f
+
+private class MascotPose(
+    val swing: State<Float>,
+    val eyeOpen: State<Float>,
+    val twinkle: State<Float>,
+    val breathe: State<Float>,
+    val wave: State<Float>
+)
+
+@Composable
+private fun livelyPose(): MascotPose {
+    val transition = rememberInfiniteTransition(label = "mascot")
+    val swing = transition.animateFloat(
+        initialValue = -MAX_SWING, targetValue = MAX_SWING,
+        animationSpec = infiniteRepeatable(tween(1300, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "swing"
+    )
+    // Eyes open (1) most of the time, a quick close (0.1) once every 3.2 s.
+    val eyeOpen = transition.animateFloat(
+        initialValue = 1f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            keyframes {
+                durationMillis = 3200
+                1f at 2900
+                0.1f at 3000
+                1f at 3100
+            }
+        ),
+        label = "blink"
+    )
+    val twinkle = transition.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Reverse),
+        label = "twinkle"
+    )
+    val breathe = transition.animateFloat(
+        initialValue = 0.92f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "halo"
+    )
+    // Hand angle: a quick wave (four swings) in the first 1.3 s of every 4 s, then rest.
+    val wave = transition.animateFloat(
+        initialValue = 0f, targetValue = 0f,
+        animationSpec = infiniteRepeatable(
+            keyframes {
+                durationMillis = 4000
+                -35f at 200
+                25f at 450
+                -35f at 700
+                25f at 950
+                0f at 1300
+            }
+        ),
+        label = "wave"
+    )
+    return MascotPose(swing, eyeOpen, twinkle, breathe, wave)
+}
+
+/** Swings back upright once and then stays still, so nothing is redrawn. */
+@Composable
+private fun restingPose(): MascotPose {
+    val swing = remember { Animatable(-MAX_SWING) }
+    LaunchedEffect(Unit) { swing.animateTo(0f, tween(900, easing = FastOutSlowInEasing)) }
+    val still = remember { mutableFloatStateOf(1f) }
+    val handDown = remember { mutableFloatStateOf(0f) }
+    return MascotPose(swing.asState(), still, still, still, handDown)
 }
 
 /** A four-point twinkle star. */

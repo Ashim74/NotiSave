@@ -1398,8 +1398,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             userPrefs.setPremium(isPremium)
         }
-        val shouldShowWelcome = isPremium && !lastPremiumStatus && hasRemoveAdsClick
-        _showPremiumWelcome.value = shouldShowWelcome
+        // A purchase is reported twice (granted, then acknowledged): the second must not hide the welcome.
+        if (isPremium && !lastPremiumStatus && hasRemoveAdsClick) _showPremiumWelcome.value = true
         if (isPremium) {
             hasRemoveAdsClick = false
         }

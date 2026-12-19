@@ -17,7 +17,6 @@
     <string name="premium_sheet_benefit_fingerprint">Entsperren per Fingerabdruck</string>
     <string name="premium_sheet_button_with_price">Freischalten für %1$s</string>
     <string name="premium_sheet_button_loading">Preis wird geladen…</string>
-    <string name="premium_sheet_secure_note">Jederzeit neu installieren – Premium wird mit demselben Google-Konto wiederhergestellt.</string>
     <string name="premium_welcome_title">Premium freigeschaltet</string>
     <string name="premium_welcome_message">Danke für deine Unterstützung! Starte die App neu, um deine Premium-Vorteile zu aktivieren.</string>
     <string name="premium_welcome_connect_label">Bleib in Kontakt</string>
@@ -763,4 +762,51 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="notif_reminder_past">Wähle eine spätere Zeit</string>
     <string name="notif_reminder_channel">Nachrichtenerinnerungen</string>
     <string name="home_butterfly_welcome">Willkommen!</string>
+    <string name="history_petals_milestone">%d Benachrichtigungen gesichert</string>
+    <string name="paywall_title">%1$s Premium</string>
+    <string name="paywall_all_features">Alle %1$d Vorteile ansehen</string>
+    <string name="paywall_fewer_features">Weniger anzeigen</string>
+    <string name="paywall_plan_lifetime">Lebenslang</string>
+    <string name="paywall_plan_lifetime_detail">Einmal zahlen, für immer behalten</string>
+    <string name="paywall_unit_once">einmalig</string>
+    <string name="paywall_cta_lifetime">Lebenslangen Zugang holen</string>
+    <string name="paywall_charge_lifetime">Eine Zahlung. Kein Abo, nichts zu kündigen.</string>
+    <string name="paywall_price_unavailable">Google Play ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="paywall_retry">Erneut versuchen</string>
+    <string name="paywall_restore">Käufe wiederherstellen</string>
+    <string name="paywall_back">Zurück</string>
+    <string name="paywall_msg_nothing_found">Kein früherer Kauf gefunden.</string>
+    <string name="paywall_deleted_desc">Sieh, was vor dem Lesen gelöscht wurde</string>
+    <string name="paywall_edited_desc">Der Text, wie er vorher war</string>
+    <string name="paywall_media_desc">Bleiben auch nach dem Löschen</string>
+    <string name="paywall_forever_desc">Alte Nachrichten werden nie gelöscht</string>
+    <string name="paywall_no_ads_desc">Nichts zwischen dir und deinem Verlauf</string>
+    <string name="paywall_choose_plan">Wähle deinen Plan</string>
+    <string name="paywall_plan_yearly">Jährlich</string>
+    <string name="paywall_plan_monthly">Monatlich</string>
+    <string name="paywall_plan_popular">Am beliebtesten</string>
+    <string name="paywall_plan_save">Du sparst %d %%</string>
+    <string name="paywall_plan_yearly_detail">Einmal im Jahr abgerechnet</string>
+    <string name="paywall_plan_monthly_detail">Jeden Monat abgerechnet</string>
+    <string name="paywall_price_per_year">%s/Jahr</string>
+    <string name="paywall_price_per_month">%s/Monat</string>
+    <string name="paywall_unit_year">pro Jahr</string>
+    <string name="paywall_unit_month">pro Monat</string>
+    <string name="paywall_price_free">GRATIS</string>
+    <string name="paywall_cta_subscribe">Abonnieren</string>
+    <string name="paywall_charge_subscription">%s. Verlängert sich automatisch, bis du kündigst.</string>
+    <string name="paywall_footer">Gilt auf allen Geräten mit demselben Google-Konto. Abos verlängern sich automatisch; kündige jederzeit in Google Play.</string>
+    <string name="paywall_manage_subscription">Abo verwalten</string>
+    <plurals name="paywall_plan_trial_detail">
+        <item quantity="one">%1$d Tag gratis, dann %2$s</item>
+        <item quantity="other">%1$d Tage gratis, dann %2$s</item>
+    </plurals>
+    <plurals name="paywall_cta_trial">
+        <item quantity="one">%d Tag gratis testen</item>
+        <item quantity="other">%d Tage gratis testen</item>
+    </plurals>
+    <plurals name="paywall_charge_trial">
+        <item quantity="one">Heute nichts zu zahlen. %2$s nach %1$d Tag, wenn du nicht kündigst.</item>
+        <item quantity="other">Heute nichts zu zahlen. %2$s nach %1$d Tagen, wenn du nicht kündigst.</item>
+    </plurals>
 </resources>

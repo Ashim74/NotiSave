@@ -17,7 +17,6 @@
     <string name="premium_sheet_benefit_fingerprint">Розблокування відбитком пальця</string>
     <string name="premium_sheet_button_with_price">Розблокувати за %1$s</string>
     <string name="premium_sheet_button_loading">Завантаження ціни…</string>
-    <string name="premium_sheet_secure_note">Перевстановлюйте будь-коли — Premium відновиться з тим самим обліковим записом Google.</string>
     <string name="premium_welcome_title">Premium розблоковано</string>
     <string name="premium_welcome_message">Дякуємо за підтримку! Перезапустіть застосунок, щоб активувати переваги Premium.</string>
     <string name="premium_welcome_connect_label">Залишаймося на зв\'язку</string>
@@ -802,4 +801,57 @@
     <string name="notif_reminder_past">Виберіть пізніший час</string>
     <string name="notif_reminder_channel">Нагадування про повідомлення</string>
     <string name="home_butterfly_welcome">Ласкаво просимо!</string>
+    <string name="history_petals_milestone">Збережено %d сповіщень</string>
+    <string name="paywall_title">%1$s Premium</string>
+    <string name="paywall_all_features">Усі можливості (%1$d)</string>
+    <string name="paywall_fewer_features">Згорнути</string>
+    <string name="paywall_plan_lifetime">Назавжди</string>
+    <string name="paywall_plan_lifetime_detail">Платите один раз — назавжди ваше</string>
+    <string name="paywall_unit_once">один раз</string>
+    <string name="paywall_cta_lifetime">Отримати назавжди</string>
+    <string name="paywall_charge_lifetime">Один платіж. Без підписки, нічого скасовувати.</string>
+    <string name="paywall_price_unavailable">Не вдалося підключитися до Google Play. Перевірте з\'єднання й спробуйте знову.</string>
+    <string name="paywall_retry">Повторити</string>
+    <string name="paywall_restore">Відновити покупки</string>
+    <string name="paywall_back">Назад</string>
+    <string name="paywall_msg_nothing_found">Попередніх покупок не знайдено.</string>
+    <string name="paywall_deleted_desc">Що видалили до того, як ви прочитали</string>
+    <string name="paywall_edited_desc">Текст до зміни</string>
+    <string name="paywall_media_desc">Залишаються навіть після видалення</string>
+    <string name="paywall_forever_desc">Старі повідомлення не стираються</string>
+    <string name="paywall_no_ads_desc">Ніщо не заважає вашій історії</string>
+    <string name="paywall_choose_plan">Виберіть план</string>
+    <string name="paywall_plan_yearly">На рік</string>
+    <string name="paywall_plan_monthly">На місяць</string>
+    <string name="paywall_plan_popular">Найпопулярніший</string>
+    <string name="paywall_plan_save">Економія %d%%</string>
+    <string name="paywall_plan_yearly_detail">Оплата раз на рік</string>
+    <string name="paywall_plan_monthly_detail">Оплата щомісяця</string>
+    <string name="paywall_price_per_year">%s/рік</string>
+    <string name="paywall_price_per_month">%s/міс.</string>
+    <string name="paywall_unit_year">на рік</string>
+    <string name="paywall_unit_month">на місяць</string>
+    <string name="paywall_price_free">БЕЗКОШТОВНО</string>
+    <string name="paywall_cta_subscribe">Підписатися</string>
+    <string name="paywall_charge_subscription">%s. Поновлюється автоматично, доки ви не скасуєте.</string>
+    <string name="paywall_footer">Працює на всіх пристроях із тим самим обліковим записом Google. Підписки поновлюються автоматично; скасувати можна будь-коли в Google Play.</string>
+    <string name="paywall_manage_subscription">Керувати підпискою</string>
+    <plurals name="paywall_plan_trial_detail">
+        <item quantity="one">%1$d день безкоштовно, потім %2$s</item>
+        <item quantity="few">%1$d дні безкоштовно, потім %2$s</item>
+        <item quantity="many">%1$d днів безкоштовно, потім %2$s</item>
+        <item quantity="other">%1$d дня безкоштовно, потім %2$s</item>
+    </plurals>
+    <plurals name="paywall_cta_trial">
+        <item quantity="one">%d день безкоштовно</item>
+        <item quantity="few">%d дні безкоштовно</item>
+        <item quantity="many">%d днів безкоштовно</item>
+        <item quantity="other">%d дня безкоштовно</item>
+    </plurals>
+    <plurals name="paywall_charge_trial">
+        <item quantity="one">Сьогодні платити не потрібно. %2$s через %1$d день, якщо не скасуєте.</item>
+        <item quantity="few">Сьогодні платити не потрібно. %2$s через %1$d дні, якщо не скасуєте.</item>
+        <item quantity="many">Сьогодні платити не потрібно. %2$s через %1$d днів, якщо не скасуєте.</item>
+        <item quantity="other">Сьогодні платити не потрібно. %2$s через %1$d дня, якщо не скасуєте.</item>
+    </plurals>
 </resources>

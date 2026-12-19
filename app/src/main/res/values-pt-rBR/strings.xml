@@ -17,7 +17,6 @@
     <string name="premium_sheet_benefit_fingerprint">Desbloqueio por digital</string>
     <string name="premium_sheet_button_with_price">Desbloquear por %1$s</string>
     <string name="premium_sheet_button_loading">Carregando preço…</string>
-    <string name="premium_sheet_secure_note">Reinstale quando quiser: o Premium será restaurado com a mesma Conta do Google.</string>
     <string name="premium_welcome_title">Premium desbloqueado</string>
     <string name="premium_welcome_message">Obrigado por apoiar o app! Reinicie o app para ativar seus benefícios Premium.</string>
     <string name="premium_welcome_connect_label">Fale com a gente</string>
@@ -781,4 +780,51 @@
     <string name="notif_reminder_past">Escolha um horário futuro</string>
     <string name="notif_reminder_channel">Lembretes de mensagens</string>
     <string name="home_butterfly_welcome">Boas-vindas!</string>
+    <string name="history_petals_milestone">%d notificações guardadas</string>
+    <string name="paywall_title">%1$s Premium</string>
+    <string name="paywall_all_features">Ver os %1$d recursos</string>
+    <string name="paywall_fewer_features">Ver menos</string>
+    <string name="paywall_plan_lifetime">Vitalício</string>
+    <string name="paywall_plan_lifetime_detail">Pague uma vez e é seu para sempre</string>
+    <string name="paywall_unit_once">pagamento único</string>
+    <string name="paywall_cta_lifetime">Ter acesso vitalício</string>
+    <string name="paywall_charge_lifetime">Um só pagamento. Sem assinatura, nada para cancelar.</string>
+    <string name="paywall_price_unavailable">Não foi possível acessar o Google Play. Verifique sua conexão e tente de novo.</string>
+    <string name="paywall_retry">Tentar de novo</string>
+    <string name="paywall_restore">Restaurar compras</string>
+    <string name="paywall_back">Voltar</string>
+    <string name="paywall_msg_nothing_found">Nenhuma compra anterior foi encontrada.</string>
+    <string name="paywall_deleted_desc">Veja o que apagaram antes de você ler</string>
+    <string name="paywall_edited_desc">O texto como era antes</string>
+    <string name="paywall_media_desc">Ficam salvos mesmo se apagados</string>
+    <string name="paywall_forever_desc">Mensagens antigas nunca são apagadas</string>
+    <string name="paywall_no_ads_desc">Nada entre você e seu histórico</string>
+    <string name="paywall_choose_plan">Escolha seu plano</string>
+    <string name="paywall_plan_yearly">Anual</string>
+    <string name="paywall_plan_monthly">Mensal</string>
+    <string name="paywall_plan_popular">Mais popular</string>
+    <string name="paywall_plan_save">Economize %d%%</string>
+    <string name="paywall_plan_yearly_detail">Cobrado uma vez por ano</string>
+    <string name="paywall_plan_monthly_detail">Cobrado todo mês</string>
+    <string name="paywall_price_per_year">%s/ano</string>
+    <string name="paywall_price_per_month">%s/mês</string>
+    <string name="paywall_unit_year">por ano</string>
+    <string name="paywall_unit_month">por mês</string>
+    <string name="paywall_price_free">GRÁTIS</string>
+    <string name="paywall_cta_subscribe">Assinar</string>
+    <string name="paywall_charge_subscription">%s. Renova automaticamente até você cancelar.</string>
+    <string name="paywall_footer">Funciona em todos os aparelhos com a mesma conta Google. As assinaturas renovam automaticamente; cancele quando quiser no Google Play.</string>
+    <string name="paywall_manage_subscription">Gerenciar assinatura</string>
+    <plurals name="paywall_plan_trial_detail">
+        <item quantity="one">%1$d dia grátis, depois %2$s</item>
+        <item quantity="other">%1$d dias grátis, depois %2$s</item>
+    </plurals>
+    <plurals name="paywall_cta_trial">
+        <item quantity="one">Teste grátis por %d dia</item>
+        <item quantity="other">Teste grátis por %d dias</item>
+    </plurals>
+    <plurals name="paywall_charge_trial">
+        <item quantity="one">Nada a pagar hoje. %2$s após %1$d dia, se você não cancelar.</item>
+        <item quantity="other">Nada a pagar hoje. %2$s após %1$d dias, se você não cancelar.</item>
+    </plurals>
 </resources>

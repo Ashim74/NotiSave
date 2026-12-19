@@ -2,6 +2,8 @@ package com.droidnova.notificationhistory.billing
 
 import android.app.Activity
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import androidx.annotation.StringRes
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
@@ -25,7 +27,6 @@ import kotlinx.coroutines.flow.asStateFlow
 
 class PremiumBillingManager(
     context: Context,
-    private val productId: String = DEFAULT_PRODUCT_ID,
     private val onPremiumStatusChanged: (Boolean) -> Unit,
     private val onError: (String) -> Unit = {},
 ) : PurchasesUpdatedListener {
@@ -51,8 +52,15 @@ class PremiumBillingManager(
     private val _connectionState = MutableStateFlow(ConnectionState.DISCONNECTED)
     val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
 
-    private val _productDetails = MutableStateFlow<ProductDetails?>(null)
-    val productDetails: StateFlow<ProductDetails?> = _productDetails.asStateFlow()
+    private val _plans = MutableStateFlow<PremiumPlans?>(null)
+
+    /** The plans as Play prices them for this user; null until Play has answered. */
+    val plans: StateFlow<PremiumPlans?> = _plans.asStateFlow()
+
+    private val _subscribed = MutableStateFlow(false)
+
+    /** Premium comes from an active subscription: Settings offers to manage it in Google Play. */
+    val subscribed: StateFlow<Boolean> = _subscribed.asStateFlow()
 
     private val _isFetchingProductDetails = MutableStateFlow(false)
     val isFetchingProductDetails: StateFlow<Boolean> = _isFetchingProductDetails.asStateFlow()
@@ -99,39 +107,71 @@ class PremiumBillingManager(
         })
     }
 
+    /** Asks Play for every plan; one query per type, as Play doesn't mix them in one call. */
     fun queryProductDetails() {
         startConnection {
             _isFetchingProductDetails.value = true
-            val params = QueryProductDetailsParams.newBuilder()
-                .setProductList(
-                    listOf(
-                        QueryProductDetailsParams.Product.newBuilder()
-                            .setProductId(productId)
-                            .setProductType(BillingClient.ProductType.INAPP)
-                            .build()
+            queryDetails(BillingProducts.LIFETIME, BillingClient.ProductType.INAPP) { oneTimeOk, oneTime ->
+                queryDetails(BillingProducts.PRO_SUBSCRIPTION, BillingClient.ProductType.SUBS) { subscriptionsOk, subscription ->
+                    val found = PremiumPlans(
+                        yearly = subscription?.plan(BillingProducts.BASE_PLAN_YEARLY, PlanPeriod.Year),
+                        monthly = subscription?.plan(BillingProducts.BASE_PLAN_MONTHLY, PlanPeriod.Month),
+                        lifetime = oneTime?.lifetimePlan()
                     )
-                )
-                .build()
-
-            billingClient.queryProductDetailsAsync(params) { billingResult, queryResult ->
-                _isFetchingProductDetails.value = false
-                if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                    _productDetails.value = queryResult.productDetailsList
-                        .firstOrNull { it.productId == productId }
-                    if (_productDetails.value == null) {
-                        emitError(R.string.billing_error_product_unavailable)
+                    // A failed refresh keeps the prices already on screen.
+                    if (found.all.isNotEmpty() && (_plans.value == null || (oneTimeOk && subscriptionsOk))) {
+                        _plans.value = found
                     }
-                } else {
-                    emitError(R.string.billing_error_load_details)
+                    _isFetchingProductDetails.value = false
+                    if (_plans.value == null) {
+                        emitError(
+                            if (oneTimeOk && subscriptionsOk) R.string.billing_error_product_unavailable
+                            else R.string.billing_error_load_details
+                        )
+                    }
                 }
             }
         }
     }
 
-    fun launchPurchaseFlow(activity: Activity) {
+    private fun queryDetails(productId: String, type: String, onResult: (ok: Boolean, details: ProductDetails?) -> Unit) {
+        val product = QueryProductDetailsParams.Product.newBuilder()
+            .setProductId(productId)
+            .setProductType(type)
+            .build()
+        val params = QueryProductDetailsParams.newBuilder().setProductList(listOf(product)).build()
+        billingClient.queryProductDetailsAsync(params) { billingResult, queryResult ->
+            val ok = billingResult.responseCode == BillingClient.BillingResponseCode.OK
+            onResult(ok, if (ok) queryResult.productDetailsList.firstOrNull { it.productId == productId } else null)
+        }
+    }
+
+    private fun ProductDetails.lifetimePlan(): PremiumPlan? {
+        val offer = oneTimePurchaseOfferDetailsList?.firstOrNull() ?: return null
+        return PremiumPlan(
+            PlanPeriod.Lifetime, offer.formattedPrice, offer.priceAmountMicros, offer.priceCurrencyCode,
+            trialDays = null, details = this, offerToken = offer.offerToken
+        )
+    }
+
+    /** The offer bought for [basePlanId]: its free trial when Play lists one for this user, else the plain base plan. */
+    private fun ProductDetails.plan(basePlanId: String, period: PlanPeriod): PremiumPlan? {
+        val offers = subscriptionOfferDetails?.filter { it.basePlanId == basePlanId }.orEmpty()
+        val trial = offers.firstOrNull { it.pricingPhases.pricingPhaseList.firstOrNull()?.priceAmountMicros == 0L }
+        val offer = trial ?: offers.firstOrNull { it.offerId == null } ?: offers.firstOrNull() ?: return null
+        val phases = offer.pricingPhases.pricingPhaseList
+        val recurring = phases.lastOrNull() ?: return null
+        return PremiumPlan(
+            period, recurring.formattedPrice, recurring.priceAmountMicros, recurring.priceCurrencyCode,
+            trialDays = if (trial != null) BillingPeriods.days(phases.first().billingPeriod) else null,
+            details = this, offerToken = offer.offerToken
+        )
+    }
+
+    fun launchPurchaseFlow(activity: Activity, period: PlanPeriod) {
         startConnection {
-            val details = _productDetails.value
-            if (details == null) {
+            val plan = _plans.value?.all?.firstOrNull { it.period == period }
+            if (plan == null) {
                 emitError(R.string.billing_error_product_not_ready)
                 queryProductDetails()
                 return@startConnection
@@ -141,13 +181,8 @@ class PremiumBillingManager(
                 .setProductDetailsParamsList(
                     listOf(
                         BillingFlowParams.ProductDetailsParams.newBuilder()
-                            .setProductDetails(details)
-                            .apply {
-                                details.oneTimePurchaseOfferDetailsList
-                                    ?.firstOrNull()
-                                    ?.offerToken
-                                    ?.let(::setOfferToken)
-                            }
+                            .setProductDetails(plan.details)
+                            .apply { plan.offerToken?.let(::setOfferToken) }
                             .build()
                     )
                 )
@@ -157,32 +192,55 @@ class PremiumBillingManager(
             val billingResult = billingClient.launchBillingFlow(activity, params)
             if (billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
                 _isPurchaseInProgress.value = false
-                emitError(R.string.billing_error_start_purchase)
-            }
-        }
-    }
-
-    fun queryActivePurchases() {
-        startConnection {
-            val params = QueryPurchasesParams.newBuilder()
-                .setProductType(BillingClient.ProductType.INAPP)
-                .build()
-
-            billingClient.queryPurchasesAsync(params) { billingResult, purchasesList ->
-                if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                    val purchase =
-                        purchasesList.firstOrNull { it.products.contains(productId) }
-                    if (purchase != null && purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
-                        handlePurchase(purchase)
-                    } else {
-                        onPremiumStatusChanged(false)
-                    }
+                if (billingResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+                    queryActivePurchases()
                 } else {
-                    emitError(R.string.billing_error_verify_unavailable)
+                    emitError(R.string.billing_error_start_purchase)
                 }
             }
         }
     }
+
+    /**
+     * Brings Premium in line with what Play says this account owns: Lifetime or a subscription.
+     * [onNothingFound] is for "Restore purchases": Play answered, and this account has none.
+     */
+    fun queryActivePurchases(onNothingFound: (() -> Unit)? = null) {
+        startConnection {
+            queryOwned(BillingClient.ProductType.INAPP) { oneTimeOk, oneTime ->
+                queryOwned(BillingClient.ProductType.SUBS) { subscriptionsOk, subscriptions ->
+                    val owned = oneTime + subscriptions
+                    val premium = PremiumResolver.resolve(
+                        oneTimeOk,
+                        subscriptionsOk,
+                        owned.map { OwnedPurchase(it.products, it.purchaseState == Purchase.PurchaseState.PURCHASED) }
+                    )
+                    if (subscriptionsOk) {
+                        _subscribed.value = subscriptions.any { it.isPaidSubscription }
+                    }
+                    when (premium) {
+                        true -> owned.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }.forEach(::handlePurchase)
+                        false -> {
+                            onPremiumStatusChanged(false)
+                            onNothingFound?.let { Handler(Looper.getMainLooper()).post(it) }
+                        }
+                        null -> emitError(R.string.billing_error_verify_unavailable)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun queryOwned(type: String, onResult: (ok: Boolean, purchases: List<Purchase>) -> Unit) {
+        val params = QueryPurchasesParams.newBuilder().setProductType(type).build()
+        billingClient.queryPurchasesAsync(params) { billingResult, purchases ->
+            val ok = billingResult.responseCode == BillingClient.BillingResponseCode.OK
+            onResult(ok, if (ok) purchases else emptyList())
+        }
+    }
+
+    private val Purchase.isPaidSubscription: Boolean
+        get() = purchaseState == Purchase.PurchaseState.PURCHASED && BillingProducts.PRO_SUBSCRIPTION in products
 
     override fun onPurchasesUpdated(billingResult: BillingResult, purchases: List<Purchase>?) {
         _isPurchaseInProgress.value = false
@@ -213,7 +271,7 @@ class PremiumBillingManager(
     }
 
     private fun handlePurchase(purchase: Purchase) {
-        if (!purchase.products.contains(productId)) return
+        if (purchase.products.none(BillingProducts.PREMIUM_PRODUCTS::contains)) return
         when (purchase.purchaseState) {
             Purchase.PurchaseState.PURCHASED -> {
                 if (!isSignatureValid(purchase.originalJson, purchase.signature)) {
@@ -221,6 +279,7 @@ class PremiumBillingManager(
                     return
                 }
 
+                if (purchase.isPaidSubscription) _subscribed.value = true
                 if (!purchase.isAcknowledged) {
                     // Grant the verified purchase now; querying purchases on a later app start will
                     // retry acknowledgement if this request is interrupted.
@@ -262,9 +321,5 @@ class PremiumBillingManager(
         val message = appContext.getString(messageRes, *formatArgs)
         _errors.tryEmit(message)
         onError(message)
-    }
-
-    companion object {
-        const val DEFAULT_PRODUCT_ID = "one_time_remove_ads"
     }
 }

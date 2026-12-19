@@ -17,7 +17,6 @@
     <string name="premium_sheet_benefit_fingerprint">Déverrouillage par empreinte</string>
     <string name="premium_sheet_button_with_price">Débloquer pour %1$s</string>
     <string name="premium_sheet_button_loading">Chargement du prix…</string>
-    <string name="premium_sheet_secure_note">Réinstallez quand vous voulez — Premium sera restauré avec le même compte Google.</string>
     <string name="premium_welcome_title">Premium débloqué</string>
     <string name="premium_welcome_message">Merci de soutenir l\'application ! Redémarrez l\'application pour activer vos avantages Premium.</string>
     <string name="premium_welcome_connect_label">Restons en contact</string>
@@ -785,4 +784,51 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="notif_reminder_past">Choisissez une heure à venir</string>
     <string name="notif_reminder_channel">Rappels de messages</string>
     <string name="home_butterfly_welcome">Bienvenue !</string>
+    <string name="history_petals_milestone">%d notifications gardées</string>
+    <string name="paywall_title">%1$s Premium</string>
+    <string name="paywall_all_features">Voir les %1$d avantages</string>
+    <string name="paywall_fewer_features">Voir moins</string>
+    <string name="paywall_plan_lifetime">À vie</string>
+    <string name="paywall_plan_lifetime_detail">Payez une fois, gardez-le pour toujours</string>
+    <string name="paywall_unit_once">une seule fois</string>
+    <string name="paywall_cta_lifetime">Obtenir l\'accès à vie</string>
+    <string name="paywall_charge_lifetime">Un seul paiement. Pas d\'abonnement, rien à résilier.</string>
+    <string name="paywall_price_unavailable">Impossible de joindre Google Play. Vérifiez votre connexion et réessayez.</string>
+    <string name="paywall_retry">Réessayer</string>
+    <string name="paywall_restore">Restaurer les achats</string>
+    <string name="paywall_back">Retour</string>
+    <string name="paywall_msg_nothing_found">Aucun achat précédent trouvé.</string>
+    <string name="paywall_deleted_desc">Voyez ce qui a été supprimé avant lecture</string>
+    <string name="paywall_edited_desc">Le texte tel qu’il était avant</string>
+    <string name="paywall_media_desc">Gardés même après leur suppression</string>
+    <string name="paywall_forever_desc">Les anciens messages restent toujours</string>
+    <string name="paywall_no_ads_desc">Rien entre vous et votre historique</string>
+    <string name="paywall_choose_plan">Choisissez votre formule</string>
+    <string name="paywall_plan_yearly">Annuel</string>
+    <string name="paywall_plan_monthly">Mensuel</string>
+    <string name="paywall_plan_popular">Le plus choisi</string>
+    <string name="paywall_plan_save">Vous économisez %d %%</string>
+    <string name="paywall_plan_yearly_detail">Facturé une fois par an</string>
+    <string name="paywall_plan_monthly_detail">Facturé chaque mois</string>
+    <string name="paywall_price_per_year">%s/an</string>
+    <string name="paywall_price_per_month">%s/mois</string>
+    <string name="paywall_unit_year">par an</string>
+    <string name="paywall_unit_month">par mois</string>
+    <string name="paywall_price_free">GRATUIT</string>
+    <string name="paywall_cta_subscribe">S\'abonner</string>
+    <string name="paywall_charge_subscription">%s. Se renouvelle automatiquement jusqu\'à résiliation.</string>
+    <string name="paywall_footer">Fonctionne sur tous les appareils connectés au même compte Google. Les abonnements se renouvellent automatiquement ; résiliez à tout moment dans Google Play.</string>
+    <string name="paywall_manage_subscription">Gérer l\'abonnement</string>
+    <plurals name="paywall_plan_trial_detail">
+        <item quantity="one">%1$d jour gratuit, puis %2$s</item>
+        <item quantity="other">%1$d jours gratuits, puis %2$s</item>
+    </plurals>
+    <plurals name="paywall_cta_trial">
+        <item quantity="one">Essai gratuit de %d jour</item>
+        <item quantity="other">Essai gratuit de %d jours</item>
+    </plurals>
+    <plurals name="paywall_charge_trial">
+        <item quantity="one">Rien à payer aujourd\'hui. %2$s après %1$d jour sauf résiliation.</item>
+        <item quantity="other">Rien à payer aujourd\'hui. %2$s après %1$d jours sauf résiliation.</item>
+    </plurals>
 </resources>

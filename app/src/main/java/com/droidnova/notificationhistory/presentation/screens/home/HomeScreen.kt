@@ -1,16 +1,15 @@
 package com.droidnova.notificationhistory.presentation.screens.home
 
-import android.app.Activity
+import android.text.format.Formatter
 import android.widget.Toast
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.WorkspacePremium
-import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.unit.dp
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -24,14 +23,15 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -40,28 +40,27 @@ import com.droidnova.notificationhistory.MainViewModel
 import com.droidnova.notificationhistory.R
 import com.droidnova.notificationhistory.billing.LocalPremiumBillingManager
 import com.droidnova.notificationhistory.presentation.components.BellMascot
-import com.droidnova.notificationhistory.presentation.components.MediaStorageDialog
-import android.text.format.Formatter
-import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
 import com.droidnova.notificationhistory.presentation.components.ButterflyPerches
 import com.droidnova.notificationhistory.presentation.components.HeaderButton
 import com.droidnova.notificationhistory.presentation.components.HomeButterfly
-import com.droidnova.notificationhistory.presentation.components.PetalFall
-import com.droidnova.notificationhistory.presentation.components.oemReliabilityStep
-import com.droidnova.notificationhistory.presentation.components.shouldShowOemStep
+import com.droidnova.notificationhistory.presentation.components.MASCOT_REST_MS
+import com.droidnova.notificationhistory.presentation.components.MediaStorageDialog
+import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
 import com.droidnova.notificationhistory.presentation.components.oemAutostartAllowed
-import com.droidnova.notificationhistory.presentation.screens.reliability.reliabilitySetupPending
+import com.droidnova.notificationhistory.presentation.components.oemReliabilityStep
 import com.droidnova.notificationhistory.presentation.components.rememberBatteryOptimizationState
+import com.droidnova.notificationhistory.presentation.components.shouldShowOemStep
 import com.droidnova.notificationhistory.presentation.dialogs.PremiumPurchaseBottomSheet
 import com.droidnova.notificationhistory.presentation.dialogs.PremiumWelcomeDialog
 import com.droidnova.notificationhistory.presentation.navigation.Screens
 import com.droidnova.notificationhistory.presentation.navigation.navigateToTab
+import com.droidnova.notificationhistory.presentation.screens.reliability.reliabilitySetupPending
 import com.droidnova.notificationhistory.service.ListenerReconnector
 import com.droidnova.notificationhistory.service.ListenerWatchdog
 import com.droidnova.notificationhistory.utils.Analytics
 import com.droidnova.notificationhistory.utils.about_utils.IntentUtil
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** How long saving must stay stopped on Home before the Auto-reconnect offer shows. */
 private const val AUTO_RECONNECT_OFFER_DELAY_MS = 8_000L
@@ -76,7 +75,6 @@ fun HomeScreen(
 ) {
     val state by viewmodel.settingState.collectAsState()
     val context = LocalContext.current
-    val activity = context as? Activity
     val billingManager = LocalPremiumBillingManager.current
     val isPremium by viewmodel.isPremium.collectAsState()
     val showPremiumWelcome by viewmodel.showPremiumWelcome.collectAsState()
@@ -86,12 +84,6 @@ fun HomeScreen(
     val hasPermission by viewmodel.hasNotificationAccess.collectAsState()
     val listenerConnected by viewmodel.listenerConnected.collectAsState()
     val todaySummary by homeViewModel.todaySummary.collectAsState()
-    val productDetails = billingManager?.productDetails?.collectAsState()?.value
-    val isFetchingPrice = billingManager?.isFetchingProductDetails?.collectAsState()?.value ?: false
-    val isPurchaseInProgress = billingManager?.isPurchaseInProgress?.collectAsState()?.value ?: false
-    val priceLabel = productDetails?.oneTimePurchaseOfferDetailsList
-        ?.firstOrNull()
-        ?.formattedPrice
     var showPurchaseSheet by remember { mutableStateOf(false) }
     val batteryOptimization = rememberBatteryOptimizationState()
     val oemStep = remember { oemReliabilityStep(context) }
@@ -259,7 +251,6 @@ fun HomeScreen(
             )
         }
         HomeButterfly(perches)
-        PetalFall(savedToday = todaySummary.total)
     }
 
     val savedMediaWarning by viewmodel.savedMediaWarning.collectAsState()
@@ -283,20 +274,7 @@ fun HomeScreen(
     }
 
     if (showPurchaseSheet && !isPremium) {
-        PremiumPurchaseBottomSheet(
-            priceLabel = priceLabel,
-            isLoading = isFetchingPrice || isPurchaseInProgress,
-            onPurchaseClick = {
-                if (activity != null) {
-                    billingManager?.launchPurchaseFlow(activity)
-                } else {
-                    coroutineScope.launch {
-                        snackbarHostState.showSnackbar(context.getString(R.string.purchase_unavailable))
-                    }
-                }
-            },
-            onDismiss = { showPurchaseSheet = false }
-        )
+        PremiumPurchaseBottomSheet(onDismiss = { showPurchaseSheet = false })
     }
 
     if (showPremiumWelcome) {
@@ -324,7 +302,7 @@ private fun HomeTopBar(
     ScreenTopBar(
         // Home greets by time of day instead of showing the app name.
         title = stringResource(greetingFor(remember { java.time.LocalTime.now().hour })),
-        leading = { BellMascot(size = 44.dp, waving = true, decorated = false) },
+        leading = { BellMascot(size = 44.dp, waving = true, decorated = false, restsAfter = MASCOT_REST_MS) },
         actions = {
             // Premium is one tap away, like the star in Secret Calculator's vault header
             if (!isPremium) {

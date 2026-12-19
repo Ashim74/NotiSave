@@ -1,6 +1,5 @@
 package com.droidnova.notificationhistory.presentation.dialogs
 
-import android.app.Activity
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,10 +22,6 @@ fun PremiumUpsell(mainViewModel: MainViewModel, visible: Boolean, onDismiss: () 
     val billingManager = LocalPremiumBillingManager.current
     val isPremium by mainViewModel.isPremium.collectAsState()
     val showPremiumWelcome by mainViewModel.showPremiumWelcome.collectAsState()
-    val productDetails = billingManager?.productDetails?.collectAsState()?.value
-    val isFetchingPrice = billingManager?.isFetchingProductDetails?.collectAsState()?.value ?: false
-    val isPurchaseInProgress = billingManager?.isPurchaseInProgress?.collectAsState()?.value ?: false
-    val priceLabel = productDetails?.oneTimePurchaseOfferDetailsList?.firstOrNull()?.formattedPrice
 
     LaunchedEffect(visible) {
         if (!visible) return@LaunchedEffect
@@ -44,12 +39,7 @@ fun PremiumUpsell(mainViewModel: MainViewModel, visible: Boolean, onDismiss: () 
     LaunchedEffect(isPremium) { if (isPremium && visible) onDismiss() }
 
     if (visible && !isPremium && billingManager != null) {
-        PremiumPurchaseBottomSheet(
-            priceLabel = priceLabel,
-            isLoading = isFetchingPrice || isPurchaseInProgress,
-            onPurchaseClick = { (context as? Activity)?.let(billingManager::launchPurchaseFlow) },
-            onDismiss = onDismiss
-        )
+        PremiumPurchaseBottomSheet(onDismiss)
     }
     if (showPremiumWelcome) {
         PremiumWelcomeDialog(

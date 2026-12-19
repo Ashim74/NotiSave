@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.composed
@@ -396,11 +397,8 @@ private fun LivingButterfly(perches: ButterflyPerches, modifier: Modifier) {
             )
         }
         if (greeting.value > 0f) {
-            Text(
+            GardenLabel(
                 text = stringResource(R.string.home_butterfly_welcome),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
                 modifier = Modifier
                     .layout { measurable, constraints ->
                         val label = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
@@ -420,8 +418,6 @@ private fun LivingButterfly(perches: ButterflyPerches, modifier: Modifier) {
                         scaleY = scaleX
                         transformOrigin = TransformOrigin(if (rtl) 0f else 1f, 0.5f)
                     }
-                    .background(Brush.horizontalGradient(listOf(Color(0xFFD9568A), Color(0xFF8457D9))), CircleShape)
-                    .padding(horizontal = 18.dp, vertical = 8.dp)
             )
         }
     }
@@ -479,8 +475,8 @@ private class FallingPetal(random: Random) {
 }
 
 /**
- * Pink petals drift down like snow, once a day, when [savedToday] has reached [PETAL_MILESTONE].
- * Only drawn, so everything beneath can still be tapped.
+ * Pink petals drift down History like snow, once a day, when [savedToday] has reached
+ * [PETAL_MILESTONE], and a label says so. Nothing here takes a touch.
  */
 @Composable
 fun PetalFall(savedToday: Int, modifier: Modifier = Modifier) {
@@ -490,8 +486,14 @@ fun PetalFall(savedToday: Int, modifier: Modifier = Modifier) {
     if (done || savedToday < PETAL_MILESTONE) return
     val petals = remember { List(PETALS) { FallingPetal(Random) } }
     val progress = remember { Animatable(0f) }
+    val label = remember { Animatable(0f) }
     LaunchedEffect(today) {
-        delay(1500)
+        delay(500)
+        launch {
+            label.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessLow))
+            delay(PETALS_LABEL_MS)
+            label.animateTo(0f, tween(400))
+        }
         progress.animateTo(1f, tween(PETALS_MS, easing = LinearEasing))
         GardenDays.mark(context, GardenDays.PETALS, today)
         done = true
@@ -508,6 +510,29 @@ fun PetalFall(savedToday: Int, modifier: Modifier = Modifier) {
             fallingPetal(center, r, petal.turn * t, flutter = cos(t * 5f * PI.toFloat() + petal.phase), petal.color)
         }
     }
+    if (label.value > 0f) {
+        Box(modifier.fillMaxSize(), contentAlignment = BiasAlignment(0f, 0.55f)) {
+            GardenLabel(stringResource(R.string.history_petals_milestone, PETAL_MILESTONE), Modifier.graphicsLayer {
+                alpha = label.value.coerceIn(0f, 1f)
+                scaleX = 0.6f + 0.4f * label.value
+                scaleY = scaleX
+            })
+        }
+    }
+}
+
+/** The pink-to-purple label the garden speaks with. */
+@Composable
+private fun GardenLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = Color.White,
+        modifier = modifier
+            .background(Brush.horizontalGradient(listOf(Color(0xFFD9568A), Color(0xFF8457D9))), CircleShape)
+            .padding(horizontal = 18.dp, vertical = 8.dp)
+    )
 }
 
 /** Reports where a finger lands but leaves the touch to what lies beneath, so every card still works. */
@@ -576,6 +601,7 @@ private const val BLOOM_MS = 450
 private const val PETAL_MILESTONE = 100
 private const val PETALS = 36
 private const val PETALS_MS = 9000
+private const val PETALS_LABEL_MS = 5000L
 private const val FLIGHT_MS = 1900
 private const val FLIGHT_BEATS = 8f
 

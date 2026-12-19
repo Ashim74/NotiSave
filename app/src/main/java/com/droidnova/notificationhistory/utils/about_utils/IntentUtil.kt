@@ -9,6 +9,7 @@ import android.os.Build
 import android.widget.Toast
 import androidx.core.net.toUri
 import com.droidnova.notificationhistory.R
+import com.droidnova.notificationhistory.billing.BillingProducts
 import java.util.Locale
 
 object IntentUtil {
@@ -113,6 +114,16 @@ object IntentUtil {
             context.startActivity(Intent(Intent.ACTION_VIEW, webUri).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             })
+        }
+    }
+
+    /** Google Play's page for the Premium subscription, where it is cancelled or changed. */
+    fun openManageSubscription(context: Context) {
+        val uri = "https://play.google.com/store/account/subscriptions?sku=${BillingProducts.PRO_SUBSCRIPTION}&package=${context.packageName}".toUri()
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+        } catch (e: Exception) {
+            Toast.makeText(context, context.getString(R.string.something_went_wrong), Toast.LENGTH_SHORT).show()
         }
     }
 

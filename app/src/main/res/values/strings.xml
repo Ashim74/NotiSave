@@ -17,7 +17,6 @@
     <string name="premium_sheet_benefit_fingerprint">Fingerprint unlock</string>
     <string name="premium_sheet_button_with_price">Unlock for %1$s</string>
     <string name="premium_sheet_button_loading">Loading price…</string>
-    <string name="premium_sheet_secure_note">Reinstall anytime — Premium will restore with the same Google account.</string>
     <string name="premium_welcome_title">Premium unlocked</string>
     <string name="premium_welcome_message">Thanks for supporting the app! Please restart the app to apply your premium perks.</string>
     <string name="premium_welcome_connect_label">Connect with us</string>
@@ -774,4 +773,51 @@ Find “Notification History” → Turn ON access.
     <string name="notif_reminder_past">Choose a later time</string>
     <string name="notif_reminder_channel">Message reminders</string>
     <string name="home_butterfly_welcome">Welcome!</string>
+    <string name="history_petals_milestone">%d notifications saved</string>
+    <string name="paywall_title">%1$s Premium</string>
+    <string name="paywall_all_features">See all %1$d features</string>
+    <string name="paywall_fewer_features">Show less</string>
+    <string name="paywall_plan_lifetime">Lifetime</string>
+    <string name="paywall_plan_lifetime_detail">Pay once, keep it forever</string>
+    <string name="paywall_unit_once">one time</string>
+    <string name="paywall_cta_lifetime">Get lifetime access</string>
+    <string name="paywall_charge_lifetime">One payment. No subscription, nothing to cancel.</string>
+    <string name="paywall_price_unavailable">Couldn\'t reach Google Play. Check your connection and try again.</string>
+    <string name="paywall_retry">Try again</string>
+    <string name="paywall_restore">Restore purchases</string>
+    <string name="paywall_back">Back</string>
+    <string name="paywall_msg_nothing_found">No earlier purchase was found.</string>
+    <string name="paywall_deleted_desc">See what was removed before you read it</string>
+    <string name="paywall_edited_desc">The text as it was before the change</string>
+    <string name="paywall_media_desc">Kept even after they are deleted</string>
+    <string name="paywall_forever_desc">Old messages are never cleared</string>
+    <string name="paywall_no_ads_desc">Nothing between you and your history</string>
+    <string name="paywall_choose_plan">Choose your plan</string>
+    <string name="paywall_plan_yearly">Yearly</string>
+    <string name="paywall_plan_monthly">Monthly</string>
+    <string name="paywall_plan_popular">Most popular</string>
+    <string name="paywall_plan_save">You save %d%%</string>
+    <string name="paywall_plan_yearly_detail">Billed once a year</string>
+    <string name="paywall_plan_monthly_detail">Billed every month</string>
+    <string name="paywall_price_per_year">%s/year</string>
+    <string name="paywall_price_per_month">%s/month</string>
+    <string name="paywall_unit_year">per year</string>
+    <string name="paywall_unit_month">per month</string>
+    <string name="paywall_price_free">FREE</string>
+    <string name="paywall_cta_subscribe">Subscribe</string>
+    <string name="paywall_charge_subscription">%s. Renews automatically until you cancel.</string>
+    <string name="paywall_footer">Works on every device signed in to the same Google account. Subscriptions renew automatically; cancel anytime in Google Play.</string>
+    <string name="paywall_manage_subscription">Manage subscription</string>
+    <plurals name="paywall_plan_trial_detail">
+        <item quantity="one">%1$d day free, then %2$s</item>
+        <item quantity="other">%1$d days free, then %2$s</item>
+    </plurals>
+    <plurals name="paywall_cta_trial">
+        <item quantity="one">Try free for %d day</item>
+        <item quantity="other">Try free for %d days</item>
+    </plurals>
+    <plurals name="paywall_charge_trial">
+        <item quantity="one">Nothing to pay today. %2$s after %1$d day unless you cancel.</item>
+        <item quantity="other">Nothing to pay today. %2$s after %1$d days unless you cancel.</item>
+    </plurals>
 </resources>
