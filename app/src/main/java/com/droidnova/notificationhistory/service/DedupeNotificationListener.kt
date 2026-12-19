@@ -540,6 +540,8 @@ class NotificationListener : NotificationListenerService() {
                 val gone = standing.filter { it.id in vanished }.joinToString { DeletionLog.quote(it.message) }
                 "Thread ${DeletionLog.quote(row.title)} re-posted: " +
                     "${previouslyShown?.size ?: "?"} → ${messages.size} messages; " +
+                    "shown ${messages.map { "${it.text.take(12)}@${it.timestamp}" }}; " +
+                    "saved ${standing.map { "${it.message.take(12)}@${it.messageTime}" }}; " +
                     if (vanished.isEmpty()) "nothing flagged (scrolled out or unknown)" else "vanished → DELETED: $gone"
             }
         }

@@ -165,4 +165,20 @@ class VanishedMessagesTest {
         // A sender takes seconds to delete for everyone.
         assertEquals(false, SoloMessages.tooSoonToBeDeleted(arrivedAt = 1_000, now = 4_000))
     }
+
+    @Test
+    fun `a message whose own time moved is not deleted`() {
+        // Telegram: "T8" saved from its push, shown a second earlier once "T9" arrives.
+        val rows = listOf(saved(1, "T8", 880_000))
+        val before = listOf(msg("T8", 880_000))
+        val after = listOf(msg("T8", 879_000), msg("T9", 885_000))
+        assertEquals(emptyList<Long>(), findVanishedMessageIds(rows, after, previouslyShown = before))
+    }
+
+    @Test
+    fun `the same text sent much later does not hide a deletion`() {
+        val rows = listOf(saved(1, "a", 100_000), saved(2, "ok", 200_000))
+        val after = listOf(msg("a", 100_000), msg("ok", 900_000))
+        assertEquals(listOf(2L), findVanishedMessageIds(rows, after))
+    }
 }

@@ -14,6 +14,11 @@ package com.droidnova.notificationhistory.service
  * Messages sent in the same second share a time, so they are told apart by content; an edit
  * keeps the count at that time and is never taken for a deletion.
  *
+ * Nor is a message whose own time moved: a Telegram message was flagged when the next one came
+ * (2026-12-19), likely because its push and the synced message carry slightly different times. A
+ * posted message matching no saved row by time, with a missing row's text within [RETIMED_MS],
+ * is taken to be that row.
+ *
  * @param saved still-standing saved rows of this thread as (id, messageTime, contentFingerprint)
  * @param posted the messages of the re-posted thread
  * @param previouslyShown the messages of this thread's previous post, if still known
@@ -31,6 +36,8 @@ internal fun findVanishedMessageIds(
     }
     val oldestShown = posted.minOf { it.timestamp }
     val postedByTime = posted.groupBy { it.timestamp }
+    val savedIdentities = saved.map { it.messageTime to it.contentFingerprint }.toSet()
+    val retimed = posted.map { it.identity() }.filterNot { it in savedIdentities }.toMutableList()
     return saved
         .filter { it.messageTime >= oldestShown }
         .groupBy { it.messageTime }
@@ -42,9 +49,19 @@ internal fun findVanishedMessageIds(
             // Rows whose text is still shown stay; the rest (an edit leaves none) went.
             rows.filterNot { shownFingerprints.remove(it.contentFingerprint) }
                 .take(missing)
+                .filterNot { row ->
+                    val moved = retimed.firstOrNull { (at, fingerprint) -> row.isRetimed(at, fingerprint) }
+                    moved != null && retimed.remove(moved)
+                }
                 .map { it.id }
         }
 }
+
+/** How far a message's own time may move between two posts of its thread. */
+private const val RETIMED_MS = 60_000L
+
+private fun SavedThreadMessage.isRetimed(time: Long, fingerprint: String): Boolean =
+    contentFingerprint == fingerprint && kotlin.math.abs(messageTime - time) <= RETIMED_MS
 
 /**
  * The saved rows of messages [previous] showed and [posted] no longer does, or null when
