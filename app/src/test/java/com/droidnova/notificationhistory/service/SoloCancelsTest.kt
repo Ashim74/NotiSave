@@ -30,16 +30,8 @@ class SoloCancelsTest {
     }
 
     @Test
-    fun `chat first then summary within milliseconds is a deletion`() {
-        val cancels = SoloCancels()
-        assertEquals(Verdict.Wait, cancels.onThreadRemoved(pkg, key, message, at = 10_000, reason = REASON_APP_CANCEL))
-        val decided = cancels.onSummaryRemoved(pkg, at = 10_029, reason = REASON_APP_CANCEL)
-        assertEquals(SoloCancels.Decided(key, message, Verdict.Deleted), decided)
-    }
-
-    @Test
     fun `chat read then summary a few hundred milliseconds later is not a deletion`() {
-        listOf(163L, 256L, 416L).forEach { gap ->
+        listOf(50L, 85L, 163L, 256L, 416L).forEach { gap ->
             val cancels = SoloCancels()
             assertEquals(Verdict.Wait, cancels.onThreadRemoved(pkg, key, message, at = 10_000, reason = REASON_APP_CANCEL))
             assertEquals(Verdict.NotDeleted, cancels.onSummaryRemoved(pkg, at = 10_000 + gap, reason = REASON_APP_CANCEL)?.verdict)
@@ -82,5 +74,38 @@ class SoloCancelsTest {
         cancels.onThreadRemoved(pkg, key, message, at = 10_000, reason = REASON_APP_CANCEL)
         cancels.onSummaryRemoved(pkg, at = 10_300, reason = REASON_APP_CANCEL)
         assertNull(cancels.expire(pkg, message))
+    }
+
+    @Test
+    fun `marked as read, with the summary right behind the chat, is not a deletion`() {
+        val cancels = SoloCancels()
+        cancels.onThreadRemoved(pkg, key, message, at = 10_000, reason = REASON_APP_CANCEL)
+        val decided = cancels.onSummaryRemoved(pkg, at = 10_022, reason = REASON_APP_CANCEL)
+        assertEquals(Verdict.NotDeleted, decided?.verdict)
+    }
+
+    @Test
+    fun `summary first is a deletion`() {
+        val cancels = SoloCancels()
+        cancels.onSummaryRemoved(pkg, at = 10_000, reason = REASON_APP_CANCEL)
+        assertEquals(Verdict.Deleted, cancels.onThreadRemoved(pkg, key, message, at = 10_007, reason = REASON_GROUP_SUMMARY_CANCELED))
+    }
+
+    @Test
+    fun `summary saying deleted for the chat decides it in either order`() {
+        val before = SoloCancels()
+        assertNull(before.onSummarySaysDeleted(pkg, "Mantsha", at = 10_000))
+        assertEquals(Verdict.Deleted, before.onThreadRemoved(pkg, key, message, at = 10_007, reason = REASON_APP_CANCEL, title = "Mantsha"))
+
+        val after = SoloCancels()
+        after.onThreadRemoved(pkg, key, message, at = 10_000, reason = REASON_APP_CANCEL, title = "Mantsha")
+        assertEquals(Verdict.Deleted, after.onSummarySaysDeleted(pkg, "Mantsha", at = 10_200)?.verdict)
+    }
+
+    @Test
+    fun `summary saying deleted for another chat decides nothing`() {
+        val cancels = SoloCancels()
+        cancels.onSummarySaysDeleted(pkg, "Mami", at = 10_000)
+        assertEquals(Verdict.Wait, cancels.onThreadRemoved(pkg, key, message, at = 10_007, reason = REASON_APP_CANCEL, title = "Mantsha"))
     }
 }

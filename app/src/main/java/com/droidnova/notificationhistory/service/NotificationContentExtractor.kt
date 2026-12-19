@@ -37,12 +37,14 @@ internal object NotificationContentExtractor {
 
     /**
      * The individual chat messages of a MessagingStyle notification, oldest first. Messages
-     * the user sent (null sender) are dropped, unless the app leaves every sender null.
+     * the user sent (their own name, or a null sender) are dropped, unless the app leaves every
+     * sender null.
      */
     fun extractMessages(notification: Notification): List<ExtractedMessage> = runCatching {
         val messages = readMessagingStyleMessages(notification.extras)
         val hasAnySender = messages.any { it.sender != null }
         messages.mapNotNull { message ->
+            if (message.isOwn) return@mapNotNull null
             val sender = message.sender
             if (hasAnySender && sender == null) return@mapNotNull null
             val text = sanitizeNotificationText(message.text)
@@ -56,12 +58,13 @@ internal object NotificationContentExtractor {
     }.getOrDefault(emptyList())
 
     /**
-     * True when the thread shows a message of the user's own (no sender among named ones), as
+     * True when the thread shows a message of the user's own (their name, or no sender), as
      * WhatsApp re-posts it after a reply typed in the notification. [extractMessages] drops it.
      */
     fun hasOwnMessage(notification: Notification): Boolean = runCatching {
         val messages = readMessagingStyleMessages(notification.extras)
-        messages.any { it.sender != null } && messages.any { it.sender == null }
+        messages.any { it.isOwn } ||
+            (messages.any { it.sender != null } && messages.any { it.sender == null })
     }.getOrDefault(false)
 
     /**
@@ -73,7 +76,7 @@ internal object NotificationContentExtractor {
         val messages = readMessagingStyleMessages(notification.extras)
         val hasAnySender = messages.any { it.sender != null }
         messages.mapNotNull { message ->
-            if (hasAnySender && message.sender == null) return@mapNotNull null
+            if (message.isOwn || (hasAnySender && message.sender == null)) return@mapNotNull null
             val uri = message.dataUri ?: return@mapNotNull null
             val kind = MediaKind.fromMimeType(message.dataMimeType) ?: return@mapNotNull null
             ExtractedMedia(

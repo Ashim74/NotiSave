@@ -9,7 +9,7 @@ import android.os.Bundle
 /** One chat message from a MessagingStyle notification. */
 internal data class StyleMessage(
     val text: CharSequence?,
-    /** Null for messages the user sent (apps leave the sender empty for "me"). */
+    /** Null for messages the user sent, in apps that leave the sender empty for "me". */
     val sender: CharSequence?,
     val timestamp: Long,
     /**
@@ -17,7 +17,12 @@ internal data class StyleMessage(
      * a content URI the listener may read only until the notification is next updated.
      */
     val dataUri: Uri? = null,
-    val dataMimeType: String? = null
+    val dataMimeType: String? = null,
+    /**
+     * Sent by the user: the sender is the name the notification gives the user themselves.
+     * WhatsApp names them "You" on a reply typed in the notification (seen 2026-12-19).
+     */
+    val isOwn: Boolean = false
 )
 
 /**
@@ -32,7 +37,10 @@ internal data class StyleMessage(
 internal fun readMessagingStyleMessages(extras: Bundle?): List<StyleMessage> = runCatching {
     val bundles = extras?.getParcelableArray(Notification.EXTRA_MESSAGES)
         ?: return@runCatching emptyList()
-    bundles.mapNotNull { (it as? Bundle)?.toStyleMessage() }
+    val ownName = ownName(extras)
+    bundles.mapNotNull { (it as? Bundle)?.toStyleMessage() }.map { message ->
+        if (ownName != null && message.sender?.toString() == ownName) message.copy(isOwn = true) else message
+    }
 }.getOrDefault(emptyList())
 
 private fun Bundle.toStyleMessage(): StyleMessage? = runCatching {
@@ -46,6 +54,10 @@ private fun Bundle.toStyleMessage(): StyleMessage? = runCatching {
         dataMimeType = getString(KEY_DATA_MIME_TYPE)
     )
 }.getOrNull()
+
+/** What the notification calls the user ("You"), or null when it does not say. */
+private fun ownName(extras: Bundle): String? =
+    extras.getCharSequence(Notification.EXTRA_SELF_DISPLAY_NAME)?.toString()?.takeIf { it.isNotBlank() }
 
 private fun Bundle.dataUri(): Uri? = runCatching {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

@@ -208,8 +208,19 @@ internal class ShownThreads(private val maxSize: Int = 256) {
  * removes the group summary relative to the chat's own notification (seen on a Vivo, Android
  * 16): a deletion takes both down together (summary -13 to +29 ms from the chat), a read or a
  * tap takes the chat first and the summary 160-420 ms later. A summary the user swiped is
- * never a deletion. When the summary stays (other chats still showing) there is no signal, and
- * the caller falls back to a best guess after [waitMs].
+ * never a deletion.
+ *
+ * The gap is only as good as the moment the callbacks run: on a busy or sleeping phone both
+ * removals can arrive together, and a read then looks like a deletion (a 153 ms gap reached the
+ * app as 85 ms on a Vivo, 2026-12-19). The order survives such a delay: a read always takes the
+ * chat first. "Mark as read" on the notification does too, with the summary 10-27 ms behind (4 of
+ * 4 on the Vivo, 2026-12-19), which is what users saw as wrong deletions. So only "summary first"
+ * is a deletion. About a third of deletions also take the chat first; nothing tells those from
+ * "Mark as read", and a missed deletion is the lesser harm.
+ *
+ * When other chats keep the summary up, WhatsApp may update it to "This message was deleted"
+ * under the chat's name just before it cancels the chat ([onSummarySaysDeleted]). Without that
+ * there is no signal, and the message is left unmarked after [waitMs].
  *
  * Times are elapsedRealtime milliseconds; reasons are NotificationListenerService.REASON_*.
  */
@@ -220,17 +231,34 @@ internal class SoloCancels(
     enum class Verdict { Deleted, NotDeleted, Wait }
 
     private data class Removal(val at: Long, val reason: Int)
-    private data class Pending(val key: String, val message: ExtractedMessage, val at: Long)
+    private data class Pending(val key: String, val title: String?, val message: ExtractedMessage, val at: Long)
+    private data class Notice(val title: String, val at: Long)
 
     /** A lone message decided when its summary went; [key] is its chat notification. */
     data class Decided(val key: String, val message: ExtractedMessage, val verdict: Verdict)
 
     private val summaries = HashMap<String, Removal>()
     private val pending = HashMap<String, Pending>()
+    private val notices = HashMap<String, Notice>()
 
-    /** The chat notification of [packageName] showing only [message] was removed. */
-    fun onThreadRemoved(packageName: String, key: String, message: ExtractedMessage, at: Long, reason: Int): Verdict =
+    /**
+     * The chat notification of [packageName] titled [title] and showing only [message] was
+     * removed.
+     */
+    fun onThreadRemoved(
+        packageName: String,
+        key: String,
+        message: ExtractedMessage,
+        at: Long,
+        reason: Int,
+        title: String? = null
+    ): Verdict =
         synchronized(this) {
+            val notice = notices[packageName]?.takeIf { it.title == title && at - it.at in 0..NOTICE_MS }
+            if (notice != null && reason == REASON_APP_CANCEL) {
+                notices.remove(packageName)
+                return Verdict.Deleted
+            }
             val summary = summaries[packageName]?.takeIf { at - it.at in 0..waitMs }
             when (reason) {
                 // Taken down with its summary: the summary's own reason decides (a swipe is not).
@@ -244,7 +272,7 @@ internal class SoloCancels(
                     if (summary != null && summary.reason == REASON_APP_CANCEL && at - summary.at <= togetherMs) {
                         Verdict.Deleted
                     } else {
-                        pending[packageName] = Pending(key, message, at)
+                        pending[packageName] = Pending(key, title, message, at)
                         Verdict.Wait
                     }
                 else -> Verdict.NotDeleted
@@ -253,17 +281,31 @@ internal class SoloCancels(
 
     /**
      * The group summary of [packageName] was removed. Returns the waiting lone message with its
-     * verdict (Deleted or NotDeleted), or null when none waits.
+     * verdict, or null when none waits. The chat went first, so it was read (see the class note).
      */
     fun onSummaryRemoved(packageName: String, at: Long, reason: Int): Decided? =
         synchronized(this) {
             summaries[packageName] = Removal(at, reason)
             val waiting = pending.remove(packageName) ?: return null
-            val together = reason == REASON_APP_CANCEL && at - waiting.at in 0..togetherMs
-            Decided(waiting.key, waiting.message, if (together) Verdict.Deleted else Verdict.NotDeleted)
+            Decided(waiting.key, waiting.message, Verdict.NotDeleted)
         }
 
-    /** [message] if it still waits (its summary never went): the caller's best guess. */
+    /**
+     * The summary of [packageName] now reads "This message was deleted" for the chat [title].
+     * Returns that chat's waiting lone message as deleted, or null when none waits (yet).
+     */
+    fun onSummarySaysDeleted(packageName: String, title: String, at: Long): Decided? =
+        synchronized(this) {
+            val waiting = pending[packageName]?.takeIf { it.title == title && at - it.at in 0..NOTICE_MS }
+            if (waiting == null) {
+                notices[packageName] = Notice(title, at)
+                return null
+            }
+            pending.remove(packageName)
+            Decided(waiting.key, waiting.message, Verdict.Deleted)
+        }
+
+    /** [message] if it still waits (its summary never went): no signal came for it. */
     fun expire(packageName: String, message: ExtractedMessage): ExtractedMessage? = synchronized(this) {
         val waiting = pending[packageName]?.takeIf { it.message == message } ?: return null
         pending.remove(packageName)
@@ -277,6 +319,8 @@ internal class SoloCancels(
          * reads, since a read taken for a deletion is the worse mistake.
          */
         const val TOGETHER_MS = 60L
+        /** How close a summary saying "deleted" and its chat's removal are (7 ms on a Vivo). */
+        const val NOTICE_MS = 300L
         /** How long a lone message waits for its summary before falling back to a guess. */
         const val SUMMARY_WAIT_MS = 1_500L
         // NotificationListenerService.REASON_*, kept here so this stays a plain, testable class.

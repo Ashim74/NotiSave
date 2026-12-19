@@ -252,6 +252,10 @@ class NotificationListener : NotificationListenerService() {
         val content = NotificationContentExtractor.extract(sbn.notification)
         if (shouldSkip(sbn.notification, content)) return
 
+        if (packageName in SoloMessages.PACKAGES && isGroupSummary(sbn.notification)) {
+            noteSummarySaysDeleted(packageName, sbn.notification)
+        }
+
         // The system key is stable for updates; the fallback is not package-only.
         val notificationKey = sbn.key ?: "$packageName:${sbn.id}:${sbn.tag.orEmpty()}"
         val postTime = sbn.postTime
@@ -739,7 +743,8 @@ class NotificationListener : NotificationListenerService() {
         val solo = key?.let { soloMessages.take(it, now) }
         val packageName = sbn.packageName
         val whatsApp = packageName in SoloMessages.PACKAGES
-        val title = { DeletionLog.quote(sbn.notification.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()) }
+        val threadTitle = sbn.notification.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()
+        val title = { DeletionLog.quote(threadTitle) }
 
         if (whatsApp && isGroupSummary(sbn.notification)) {
             // A lone message waiting for its summary is decided by how close the two went.
@@ -772,10 +777,10 @@ class NotificationListener : NotificationListenerService() {
             }
             // A lone message: WhatsApp's own cancel looks the same for a deletion and a read;
             // when its summary goes tells them apart.
-            whatsApp -> when (soloCancels.onThreadRemoved(packageName, key, solo!!.message, now, reason)) {
+            whatsApp -> when (soloCancels.onThreadRemoved(packageName, key, solo!!.message, now, reason, threadTitle)) {
                 SoloCancels.Verdict.Deleted -> {
                     recoverLoneSurvivor(key, solo.message, guess = false)
-                    "lone message ${DeletionLog.quote(solo.message.text)}: summary went with it → DELETED"
+                    "lone message ${DeletionLog.quote(solo.message.text)}: summary went first or says deleted → DELETED"
                 }
                 SoloCancels.Verdict.NotDeleted ->
                     "lone message ${DeletionLog.quote(solo.message.text)}: summary swiped or went separately → not deleted"
@@ -851,17 +856,28 @@ class NotificationListener : NotificationListenerService() {
         dropped.forEach { SavedMedia.delete(applicationContext, it.mediaPath) }
     }
 
+    /** See [SoloCancels.onSummarySaysDeleted]. */
+    private fun noteSummarySaysDeleted(packageName: String, summary: Notification) {
+        val extras = summary.extras ?: return
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: return
+        val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
+        if (!isDeletedPlaceholder(text)) return
+        DeletionLog.log(applicationContext) { "Summary says deleted for ${DeletionLog.quote(title)}" }
+        soloCancels.onSummarySaysDeleted(packageName, title, SystemClock.elapsedRealtime())
+            ?.let { onLoneMessageDecided(it, "says deleted,") }
+    }
+
     /**
-     * A lone message waiting for its summary, decided when the summary was [how]. A summary that
-     * stays and is only updated (other chats showing) tells nothing: measured 183-320 ms after a
-     * deletion and 355 ms after a read, so updates are deliberately not used.
+     * A lone message waiting for its summary, decided when the summary was [how]. When a summary
+     * that stays is updated, only its text tells anything, not its timing: measured 183-320 ms
+     * after a deletion and 355 ms after a read.
      */
     private fun onLoneMessageDecided(decided: SoloCancels.Decided, how: String) {
         val deleted = decided.verdict == SoloCancels.Verdict.Deleted
         if (deleted) recoverLoneSurvivor(decided.key, decided.message, guess = false)
         DeletionLog.log(applicationContext) {
             "Lone message ${DeletionLog.quote(decided.message.text)}: summary $how " +
-                (if (deleted) "with it → DELETED" else "later → not deleted (read)")
+                (if (deleted) "with it → DELETED" else "after the chat → not deleted (read or marked as read)")
         }
     }
 
