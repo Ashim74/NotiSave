@@ -634,6 +634,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         viewModelScope.launch {
+            // Icons and card colors are ready before History opens, so its cards never change color.
+            launch { _appSummaries.collectLatest { apps -> apps.forEach { AppInfoCache.accent(application, it.packageName) } } }
             combine(dao.observeLatestNotificationsByApp(), userPrefs.effectiveHiddenApps) { entities, hidden ->
                 entities.filterNot { it.packageName in hidden }
             }.collectLatest { entities ->
