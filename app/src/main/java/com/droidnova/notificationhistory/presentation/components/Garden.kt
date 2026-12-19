@@ -556,7 +556,8 @@ private fun FallingPetals(text: String?, modifier: Modifier, startAfter: Long, o
         }
     }
     if (text != null && label.value > 0f) {
-        Box(modifier.fillMaxSize(), contentAlignment = BiasAlignment(0f, 0.55f)) {
+        // In the upper part: an expanded banner ad covers the lower half for free accounts.
+        Box(modifier.fillMaxSize(), contentAlignment = BiasAlignment(0f, -0.35f)) {
             GardenLabel(text, Modifier.graphicsLayer {
                 alpha = label.value.coerceIn(0f, 1f)
                 scaleX = 0.6f + 0.4f * label.value
