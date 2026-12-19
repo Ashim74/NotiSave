@@ -788,4 +788,8 @@ Cari “Notification History” → Aktifkan akses.
         <item quantity="one">Tidak ada yang dibayar hari ini. %2$s setelah %1$d hari kecuali kamu membatalkan.</item>
         <item quantity="other">Tidak ada yang dibayar hari ini. %2$s setelah %1$d hari kecuali kamu membatalkan.</item>
     </plurals>
+    <string name="app_update_title">Pembaruan baru tersedia</string>
+    <string name="app_update_message">Perbarui sekarang untuk fitur dan perbaikan terbaru.</string>
+    <string name="app_update_button">Perbarui aplikasi</string>
+    <string name="app_update_later">Nanti</string>
 </resources>

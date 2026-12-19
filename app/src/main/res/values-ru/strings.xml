@@ -860,4 +860,8 @@
         <item quantity="many">Сегодня платить не нужно. %2$s через %1$d дней, если не отмените.</item>
         <item quantity="other">Сегодня платить не нужно. %2$s через %1$d дня, если не отмените.</item>
     </plurals>
+    <string name="app_update_title">Доступно новое обновление</string>
+    <string name="app_update_message">Обновите сейчас, чтобы получить новые функции и исправления.</string>
+    <string name="app_update_button">Обновить приложение</string>
+    <string name="app_update_later">Позже</string>
 </resources>

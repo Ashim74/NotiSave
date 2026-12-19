@@ -114,6 +114,7 @@ dependencies {
 
     implementation(libs.play.services.ads)
     implementation(libs.play.review.ktx)
+    implementation(libs.play.app.update)
     implementation(libs.user.messaging.platform)
     implementation(libs.billing.ktx)
     implementation(platform(libs.firebase.bom))

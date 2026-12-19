@@ -828,4 +828,8 @@
         <item quantity="one">Hoy no pagas nada. %2$s después de %1$d día si no cancelas.</item>
         <item quantity="other">Hoy no pagas nada. %2$s después de %1$d días si no cancelas.</item>
     </plurals>
+    <string name="app_update_title">Nueva actualización disponible</string>
+    <string name="app_update_message">Actualiza ahora para tener las últimas funciones y correcciones.</string>
+    <string name="app_update_button">Actualizar app</string>
+    <string name="app_update_later">Más tarde</string>
 </resources>

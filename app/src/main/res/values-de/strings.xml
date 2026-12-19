@@ -810,4 +810,8 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
         <item quantity="one">Heute nichts zu zahlen. %2$s nach %1$d Tag, wenn du nicht kündigst.</item>
         <item quantity="other">Heute nichts zu zahlen. %2$s nach %1$d Tagen, wenn du nicht kündigst.</item>
     </plurals>
+    <string name="app_update_title">Neues Update verfügbar</string>
+    <string name="app_update_message">Jetzt aktualisieren für die neuesten Funktionen und Fehlerbehebungen.</string>
+    <string name="app_update_button">App aktualisieren</string>
+    <string name="app_update_later">Später</string>
 </resources>

@@ -855,4 +855,8 @@
         <item quantity="many">Сьогодні платити не потрібно. %2$s через %1$d днів, якщо не скасуєте.</item>
         <item quantity="other">Сьогодні платити не потрібно. %2$s через %1$d дня, якщо не скасуєте.</item>
     </plurals>
+    <string name="app_update_title">Доступне нове оновлення</string>
+    <string name="app_update_message">Оновіть зараз, щоб отримати нові функції та виправлення.</string>
+    <string name="app_update_button">Оновити застосунок</string>
+    <string name="app_update_later">Пізніше</string>
 </resources>

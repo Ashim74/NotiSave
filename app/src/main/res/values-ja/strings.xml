@@ -780,4 +780,8 @@
     <plurals name="paywall_charge_trial">
         <item quantity="other">本日のお支払いはありません。解約しない場合、%1$d日後に %2$s。</item>
     </plurals>
+    <string name="app_update_title">新しいアップデートがあります</string>
+    <string name="app_update_message">今すぐ更新して、最新の機能と修正をご利用ください。</string>
+    <string name="app_update_button">アプリを更新</string>
+    <string name="app_update_later">後で</string>
 </resources>

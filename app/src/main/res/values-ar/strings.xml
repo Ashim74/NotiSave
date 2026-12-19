@@ -837,4 +837,8 @@
         <item quantity="many">لا شيء للدفع اليوم. %2$s بعد %1$d يومًا ما لم تلغِ.</item>
         <item quantity="other">لا شيء للدفع اليوم. %2$s بعد %1$d يوم ما لم تلغِ.</item>
     </plurals>
+    <string name="app_update_title">يتوفر تحديث جديد</string>
+    <string name="app_update_message">حدّث الآن للحصول على أحدث الميزات والإصلاحات.</string>
+    <string name="app_update_button">تحديث التطبيق</string>
+    <string name="app_update_later">لاحقًا</string>
 </resources>

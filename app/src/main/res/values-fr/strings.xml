@@ -832,4 +832,8 @@ Trouvez « Notification History » → Activez l\'accès.
         <item quantity="one">Rien à payer aujourd\'hui. %2$s après %1$d jour sauf résiliation.</item>
         <item quantity="other">Rien à payer aujourd\'hui. %2$s après %1$d jours sauf résiliation.</item>
     </plurals>
+    <string name="app_update_title">Nouvelle mise à jour disponible</string>
+    <string name="app_update_message">Mettez à jour pour profiter des dernières fonctionnalités et corrections.</string>
+    <string name="app_update_button">Mettre à jour</string>
+    <string name="app_update_later">Plus tard</string>
 </resources>

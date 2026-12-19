@@ -42,6 +42,7 @@ import com.droidnova.notificationhistory.billing.LocalPremiumBillingManager
 import com.droidnova.notificationhistory.presentation.components.BellMascot
 import com.droidnova.notificationhistory.presentation.components.ButterflyPerches
 import com.droidnova.notificationhistory.presentation.components.HeaderButton
+import com.droidnova.notificationhistory.presentation.components.AppUpdateOffer
 import com.droidnova.notificationhistory.presentation.components.HomeButterfly
 import com.droidnova.notificationhistory.presentation.components.HomePetalFall
 import com.droidnova.notificationhistory.presentation.components.MASCOT_REST_MS
@@ -252,6 +253,7 @@ fun HomeScreen(
             )
         }
         HomePetalFall()
+        AppUpdateOffer()
         HomeButterfly(perches)
     }
 

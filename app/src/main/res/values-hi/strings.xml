@@ -737,4 +737,8 @@
         <item quantity="one">आज कुछ नहीं देना। रद्द न करने पर %1$d दिन बाद %2$s।</item>
         <item quantity="other">आज कुछ नहीं देना। रद्द न करने पर %1$d दिन बाद %2$s।</item>
     </plurals>
+    <string name="app_update_title">नया अपडेट आ गया है</string>
+    <string name="app_update_message">नए फ़ीचर और सुधार पाने के लिए अभी अपडेट करें।</string>
+    <string name="app_update_button">ऐप अपडेट करें</string>
+    <string name="app_update_later">बाद में</string>
 </resources>

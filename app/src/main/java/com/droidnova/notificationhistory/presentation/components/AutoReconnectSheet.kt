@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -60,7 +61,7 @@ fun AutoReconnectSheet(onTurnOn: () -> Unit, onLater: () -> Unit) {
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            HaloBadge()
+            HaloBadge(Icons.Outlined.Autorenew)
             Spacer(Modifier.height(16.dp))
             Text(
                 text = stringResource(R.string.auto_reconnect_sheet_title),
@@ -109,7 +110,7 @@ fun AutoReconnectSheet(onTurnOn: () -> Unit, onLater: () -> Unit) {
 
 /** The accent badge on a soft halo. */
 @Composable
-private fun HaloBadge() {
+internal fun HaloBadge(icon: ImageVector) {
     val accent = MaterialTheme.colorScheme.primary
     Box(Modifier.size(88.dp), contentAlignment = Alignment.Center) {
         Box(
@@ -124,7 +125,7 @@ private fun HaloBadge() {
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                Icons.Outlined.Autorenew,
+                icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(32.dp)

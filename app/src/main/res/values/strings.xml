@@ -821,4 +821,8 @@ Find “Notification History” → Turn ON access.
         <item quantity="one">Nothing to pay today. %2$s after %1$d day unless you cancel.</item>
         <item quantity="other">Nothing to pay today. %2$s after %1$d days unless you cancel.</item>
     </plurals>
+    <string name="app_update_title">New update available</string>
+    <string name="app_update_message">Update now for the latest features and fixes.</string>
+    <string name="app_update_button">Update app</string>
+    <string name="app_update_later">Later</string>
 </resources>

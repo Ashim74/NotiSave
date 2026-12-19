@@ -784,4 +784,8 @@
     <plurals name="paywall_charge_trial">
         <item quantity="other">오늘은 결제되지 않아요. 해지하지 않으면 %1$d일 후 %2$s.</item>
     </plurals>
+    <string name="app_update_title">새 업데이트가 있습니다</string>
+    <string name="app_update_message">지금 업데이트하여 최신 기능과 수정 사항을 받아 보세요.</string>
+    <string name="app_update_button">앱 업데이트</string>
+    <string name="app_update_later">나중에</string>
 </resources>
