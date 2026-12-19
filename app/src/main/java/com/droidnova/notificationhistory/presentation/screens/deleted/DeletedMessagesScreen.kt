@@ -162,7 +162,8 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
                     EmptyState(
                         title = stringResource(R.string.deleted_empty_title),
                         icon = Icons.Outlined.DeleteForever,
-                        modifier = Modifier.padding(top = 32.dp)
+                        modifier = Modifier.padding(top = 32.dp),
+                        garden = true
                     )
                 }
                 visible.isNullOrEmpty() -> item(key = "no-match") {

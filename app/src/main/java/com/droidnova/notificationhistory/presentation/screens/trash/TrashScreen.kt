@@ -110,7 +110,8 @@ fun TrashScreen(mainViewModel: MainViewModel, navController: NavController) {
                     description = stringResource(
                         R.string.trash_empty_description,
                         SettingState.TRASH_RETENTION_DAYS
-                    )
+                    ),
+                    garden = true
                 )
                 // Grouped by the day each item was deleted, newest first, like History.
                 else -> LazyColumn(

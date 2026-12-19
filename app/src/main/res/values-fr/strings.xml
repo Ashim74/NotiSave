@@ -784,4 +784,5 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="notif_reminder_remove">Supprimer le rappel</string>
     <string name="notif_reminder_past">Choisissez une heure à venir</string>
     <string name="notif_reminder_channel">Rappels de messages</string>
+    <string name="home_butterfly_welcome">Bienvenue !</string>
 </resources>

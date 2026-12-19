@@ -806,4 +806,5 @@
     <string name="notif_reminder_remove">Удалить напоминание</string>
     <string name="notif_reminder_past">Выберите более позднее время</string>
     <string name="notif_reminder_channel">Напоминания о сообщениях</string>
+    <string name="home_butterfly_welcome">Добро пожаловать!</string>
 </resources>

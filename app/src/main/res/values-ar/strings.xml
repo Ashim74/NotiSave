@@ -777,4 +777,5 @@
     <string name="notif_reminder_remove">إزالة التذكير</string>
     <string name="notif_reminder_past">اختر وقتًا لاحقًا</string>
     <string name="notif_reminder_channel">تذكيرات الرسائل</string>
+    <string name="home_butterfly_welcome">أهلًا بك!</string>
 </resources>

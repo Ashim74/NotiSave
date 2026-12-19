@@ -58,6 +58,8 @@ import com.droidnova.notificationhistory.data_shared.SettingState
 import com.droidnova.notificationhistory.presentation.components.AnimatedText
 import com.droidnova.notificationhistory.presentation.components.AppCard
 import com.droidnova.notificationhistory.presentation.components.AppCardDefaults
+import com.droidnova.notificationhistory.presentation.components.BUTTERFLY_REST
+import com.droidnova.notificationhistory.presentation.components.ButterflyPerches
 import com.droidnova.notificationhistory.presentation.components.CrownBadge
 import com.droidnova.notificationhistory.presentation.components.IconBadge
 import com.droidnova.notificationhistory.presentation.components.ListRow
@@ -67,6 +69,7 @@ import androidx.compose.material.icons.outlined.PermMedia
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.ui.res.pluralStringResource
 import com.droidnova.notificationhistory.presentation.components.appearIn
+import com.droidnova.notificationhistory.presentation.components.butterflyPerch
 import com.droidnova.notificationhistory.presentation.components.fitToWidth
 import com.droidnova.notificationhistory.presentation.components.pulsing
 import com.droidnova.notificationhistory.presentation.ui.theme.AccentColors
@@ -106,7 +109,9 @@ internal fun HomeDashboard(
     onSavedMedia: () -> Unit = {},
     /** Keyword alerts (free); the row below saved photos. */
     keywordCount: Int = 0,
-    onKeywordAlerts: () -> Unit = {}
+    onKeywordAlerts: () -> Unit = {},
+    /** Filled with the places the Home butterfly may sit. */
+    perches: ButterflyPerches = remember { ButterflyPerches() }
 ) {
     val side = Modifier.padding(horizontal = Dimens.ScreenHorizontal)
     val noAppsSelected = state.userToggleTracking && state.selectedAppsCount == 0
@@ -125,7 +130,7 @@ internal fun HomeDashboard(
         }
         item(key = "status") {
             CaptureStatusCard(
-                modifier = side.appearIn(0),
+                modifier = side.butterflyPerch(perches, BUTTERFLY_REST, 0.82f).appearIn(0),
                 trackingEnabled = state.userToggleTracking,
                 hasPermission = hasPermission,
                 listenerConnected = listenerConnected,
@@ -161,7 +166,7 @@ internal fun HomeDashboard(
 
         item(key = "shortcuts") {
             ShortcutTiles(
-                modifier = side.padding(top = 12.dp),
+                modifier = side.padding(top = 12.dp).butterflyPerch(perches, "tiles", 0.94f),
                 todayCount = todaySummary.total,
                 selectedApps = state.selectedAppsCount,
                 onToday = onInsights,
@@ -170,7 +175,7 @@ internal fun HomeDashboard(
         }
         item(key = "deleted") {
             ListRow(
-                modifier = side.padding(top = 8.dp).appearIn(8),
+                modifier = side.padding(top = 8.dp).butterflyPerch(perches, "deleted", 0.88f).appearIn(8),
                 title = stringResource(R.string.deleted_title),
                 value = if (deletedCount > 0) {
                     pluralStringResource(R.plurals.home_deleted_count, deletedCount, deletedCount)
@@ -184,7 +189,7 @@ internal fun HomeDashboard(
         }
         item(key = "saved-media") {
             ListRow(
-                modifier = side.padding(top = 8.dp).appearIn(9),
+                modifier = side.padding(top = 8.dp).butterflyPerch(perches, "media", 0.90f).appearIn(9),
                 title = stringResource(R.string.saved_media_title),
                 value = if (savedMediaCount > 0) {
                     pluralStringResource(R.plurals.home_saved_media_count, savedMediaCount, savedMediaCount)
@@ -210,7 +215,7 @@ internal fun HomeDashboard(
         }
         item(key = "keyword-alerts") {
             ListRow(
-                modifier = side.padding(top = 8.dp).appearIn(10),
+                modifier = side.padding(top = 8.dp).butterflyPerch(perches, "keywords", 0.72f).appearIn(10),
                 title = stringResource(R.string.settings_keyword_alerts),
                 value = if (keywordCount > 0) {
                     pluralStringResource(R.plurals.home_keyword_alerts_count, keywordCount, keywordCount)

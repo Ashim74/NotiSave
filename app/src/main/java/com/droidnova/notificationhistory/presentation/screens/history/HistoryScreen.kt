@@ -596,7 +596,8 @@ fun HistoryScreenContent(
                                 title = stringResource(R.string.history_empty_archived),
                                 description = stringResource(R.string.history_empty_archived_hint),
                                 modifier = Modifier.fillParentMaxSize(),
-                                icon = Icons.Outlined.StarOutline
+                                icon = Icons.Outlined.StarOutline,
+                                garden = true
                             )
                             hasActiveFilters -> EmptyState(
                                 title = stringResource(R.string.history_empty_filters),
@@ -608,7 +609,8 @@ fun HistoryScreenContent(
                                 title = stringResource(R.string.history_empty),
                                 modifier = Modifier.fillParentMaxSize(),
                                 actionLabel = stringResource(R.string.home_manage_apps),
-                                onAction = onManageApps
+                                onAction = onManageApps,
+                                garden = true
                             )
                         }
                     }
@@ -1192,7 +1194,8 @@ fun AppHistoryContent(
                             modifier = Modifier.fillParentMaxSize(),
                             icon = ImageVector.vectorResource(R.drawable.ic_apps),
                             actionLabel = stringResource(R.string.home_manage_apps),
-                            onAction = onManageApps
+                            onAction = onManageApps,
+                            garden = true
                         )
                     }
                 }

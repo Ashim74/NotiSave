@@ -62,6 +62,7 @@ fun ReminderSheet(notificationId: Long, onDismiss: () -> Unit) {
         }
         haptic()
         NotificationReminders.set(context, notificationId, at)
+        GardenEffects.bloomFlowerOnce(context)
         Toast.makeText(
             context, context.getString(R.string.notif_reminder_set_for, formatReminderTime(context, at)), Toast.LENGTH_SHORT
         ).show()

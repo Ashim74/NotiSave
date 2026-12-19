@@ -689,4 +689,5 @@
     <string name="notif_reminder_remove">रिमाइंडर हटाएं</string>
     <string name="notif_reminder_past">बाद का समय चुनें</string>
     <string name="notif_reminder_channel">संदेश रिमाइंडर</string>
+    <string name="home_butterfly_welcome">स्वागत है!</string>
 </resources>

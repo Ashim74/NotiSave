@@ -740,4 +740,5 @@ Cari “Notification History” → Aktifkan akses.
     <string name="notif_reminder_remove">Hapus pengingat</string>
     <string name="notif_reminder_past">Pilih waktu yang lebih lambat</string>
     <string name="notif_reminder_channel">Pengingat pesan</string>
+    <string name="home_butterfly_welcome">Selamat datang!</string>
 </resources>

@@ -124,7 +124,11 @@ fun NotificationActionSheet(
                 SheetTile(
                     if (isArchived) Icons.Filled.Star else Icons.Outlined.StarOutline,
                     stringResource(R.string.history_filter_archived),
-                    { haptic(); onToggleArchive() },
+                    {
+                        haptic()
+                        if (!isArchived) GardenEffects.flyButterfly()
+                        onToggleArchive()
+                    },
                     iconTint = if (isArchived) Color(0xFFB7862C) else null
                 )
             )

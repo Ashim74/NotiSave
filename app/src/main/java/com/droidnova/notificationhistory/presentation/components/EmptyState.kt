@@ -17,7 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /**
- * Centered empty/zero-data state: Bello the bell mascot ([icon] is no longer drawn), a one-line title, an optional
+ * Centered empty/zero-data state: Bello the bell mascot or a butterfly ([icon] is no longer drawn), a one-line title, an optional
  * short explanation and one action. Every list in the app uses this so empties look the same.
  */
 @Composable
@@ -27,7 +27,9 @@ fun EmptyState(
     description: String? = null,
     icon: ImageVector = Icons.Outlined.Notifications,
     actionLabel: String? = null,
-    onAction: (() -> Unit)? = null
+    onAction: (() -> Unit)? = null,
+    /** A butterfly on a flower instead of Bello, for lists that are simply empty. */
+    garden: Boolean = false
 ) {
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Column(
@@ -36,8 +38,7 @@ fun EmptyState(
                 .appearIn(0),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Bello the bell, swinging and blinking, for every empty list.
-            BellMascot(size = 112.dp)
+            if (garden) ButterflyOnFlower() else BellMascot(size = 112.dp)
             Text(
                 text = title,
                 modifier = Modifier.padding(top = 14.dp),

@@ -801,4 +801,5 @@
     <string name="notif_reminder_remove">Видалити нагадування</string>
     <string name="notif_reminder_past">Виберіть пізніший час</string>
     <string name="notif_reminder_channel">Нагадування про повідомлення</string>
+    <string name="home_butterfly_welcome">Ласкаво просимо!</string>
 </resources>

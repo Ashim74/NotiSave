@@ -762,4 +762,5 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="notif_reminder_remove">Erinnerung entfernen</string>
     <string name="notif_reminder_past">Wähle eine spätere Zeit</string>
     <string name="notif_reminder_channel">Nachrichtenerinnerungen</string>
+    <string name="home_butterfly_welcome">Willkommen!</string>
 </resources>

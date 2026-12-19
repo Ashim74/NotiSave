@@ -43,7 +43,10 @@ import com.droidnova.notificationhistory.presentation.components.BellMascot
 import com.droidnova.notificationhistory.presentation.components.MediaStorageDialog
 import android.text.format.Formatter
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
+import com.droidnova.notificationhistory.presentation.components.ButterflyPerches
 import com.droidnova.notificationhistory.presentation.components.HeaderButton
+import com.droidnova.notificationhistory.presentation.components.HomeButterfly
+import com.droidnova.notificationhistory.presentation.components.PetalFall
 import com.droidnova.notificationhistory.presentation.components.oemReliabilityStep
 import com.droidnova.notificationhistory.presentation.components.shouldShowOemStep
 import com.droidnova.notificationhistory.presentation.components.oemAutostartAllowed
@@ -196,61 +199,67 @@ fun HomeScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            HomeTopBar(
-                isPremium = isPremium,
-                onAbout = { navController.navigate(Screens.AboutScreen.route) },
-                onRemoveAds = ::openPurchaseSheet
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { padding ->
-        HomeDashboard(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-            state = state,
-            hasPermission = hasPermission,
-            listenerConnected = listenerConnected,
-            todaySummary = todaySummary,
-            showBatteryWarning = !batteryOptimization.isIgnored,
-            oemStepText = oemStep?.textRes?.takeIf {
-                shouldShowOemStep(
-                    hasStep = true,
-                    dismissed = oemGuidanceDismissed,
-                    captureExpected = state.userToggleTracking && hasPermission,
-                    listenerConnected = listenerConnected
+    val perches = remember { ButterflyPerches() }
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                HomeTopBar(
+                    isPremium = isPremium,
+                    onAbout = { navController.navigate(Screens.AboutScreen.route) },
+                    onRemoveAds = ::openPurchaseSheet
                 )
             },
-            deletedCount = deletedMessages?.size ?: 0,
-            isPremium = isPremium,
-            onDeletedMessages = { navController.navigate(Screens.DeletedMessages.route) },
-            onTrackingChanged = { enabled ->
-                when {
-                    !enabled -> viewmodel.setToggleTracking(false)
-                    !hasPermission -> navController.navigate(Screens.ReliabilitySetup.route)
-                    else -> viewmodel.onEnableClick()
-                }
-            },
-            onPermissionAction = { navController.navigate(Screens.ReliabilitySetup.route) },
-            onReconnect = {
-                val action = ListenerReconnector.ensureConnected(context, userInitiated = true)
-                ListenerWatchdog.followUp(context, action)
-            },
-            onSeeAllHistory = { navController.navigateToTab(Screens.History.route) },
-            onManageApps = { navController.navigate(Screens.ManageNotifications.route) },
-            onInsights = { navController.navigateToTab(Screens.Insights.route) },
-            onOpenSetup = { navController.navigate(Screens.ReliabilitySetup.route) },
-            showAutoReconnectOffer = offerAutoReconnect,
-            savedMediaCount = savedMedia?.size ?: 0,
-            // Free accounts get the Premium sheet straight away; the gallery would be empty.
-            onSavedMedia = {
-                if (isPremium) navController.navigate(Screens.SavedMedia.route) else openPurchaseSheet()
-            },
-            keywordCount = keywordAlerts.size,
-            onKeywordAlerts = { navController.navigate(Screens.KeywordAlerts.route) }
-        )
+            snackbarHost = { SnackbarHost(snackbarHostState) }
+        ) { padding ->
+            HomeDashboard(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                state = state,
+                hasPermission = hasPermission,
+                listenerConnected = listenerConnected,
+                todaySummary = todaySummary,
+                showBatteryWarning = !batteryOptimization.isIgnored,
+                oemStepText = oemStep?.textRes?.takeIf {
+                    shouldShowOemStep(
+                        hasStep = true,
+                        dismissed = oemGuidanceDismissed,
+                        captureExpected = state.userToggleTracking && hasPermission,
+                        listenerConnected = listenerConnected
+                    )
+                },
+                deletedCount = deletedMessages?.size ?: 0,
+                isPremium = isPremium,
+                onDeletedMessages = { navController.navigate(Screens.DeletedMessages.route) },
+                onTrackingChanged = { enabled ->
+                    when {
+                        !enabled -> viewmodel.setToggleTracking(false)
+                        !hasPermission -> navController.navigate(Screens.ReliabilitySetup.route)
+                        else -> viewmodel.onEnableClick()
+                    }
+                },
+                onPermissionAction = { navController.navigate(Screens.ReliabilitySetup.route) },
+                onReconnect = {
+                    val action = ListenerReconnector.ensureConnected(context, userInitiated = true)
+                    ListenerWatchdog.followUp(context, action)
+                },
+                onSeeAllHistory = { navController.navigateToTab(Screens.History.route) },
+                onManageApps = { navController.navigate(Screens.ManageNotifications.route) },
+                onInsights = { navController.navigateToTab(Screens.Insights.route) },
+                onOpenSetup = { navController.navigate(Screens.ReliabilitySetup.route) },
+                showAutoReconnectOffer = offerAutoReconnect,
+                savedMediaCount = savedMedia?.size ?: 0,
+                // Free accounts get the Premium sheet straight away; the gallery would be empty.
+                onSavedMedia = {
+                    if (isPremium) navController.navigate(Screens.SavedMedia.route) else openPurchaseSheet()
+                },
+                keywordCount = keywordAlerts.size,
+                onKeywordAlerts = { navController.navigate(Screens.KeywordAlerts.route) },
+                perches = perches
+            )
+        }
+        HomeButterfly(perches)
+        PetalFall(savedToday = todaySummary.total)
     }
 
     val savedMediaWarning by viewmodel.savedMediaWarning.collectAsState()

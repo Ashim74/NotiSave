@@ -32,6 +32,7 @@ import com.droidnova.notificationhistory.core.lock.LocalBiometricGate
 import com.droidnova.notificationhistory.presentation.screens.lock.AppLockGate
 import com.droidnova.notificationhistory.presentation.screens.lock.LockScreen
 import com.droidnova.notificationhistory.data.datastore.UserPreferences
+import com.droidnova.notificationhistory.presentation.components.GardenEffectsOverlay
 import com.droidnova.notificationhistory.presentation.navigation.AppNavGraph
 import com.droidnova.notificationhistory.presentation.navigation.LaunchAction
 import com.droidnova.notificationhistory.presentation.screens.splash.SplashIntro
@@ -113,7 +114,12 @@ class MainActivity : FragmentActivity() {
                             AppLockGate(
                                 gate = gate,
                                 lockContent = { LockScreen() },
-                                appContent = { AppNavGraph(launchAction = launchAction) }
+                                appContent = {
+                                    Box(Modifier.fillMaxSize()) {
+                                        AppNavGraph(launchAction = launchAction)
+                                        GardenEffectsOverlay()
+                                    }
+                                }
                             )
                         }
                         if (showIntro) {

@@ -735,4 +735,5 @@
     <string name="notif_reminder_remove">リマインダーを削除</string>
     <string name="notif_reminder_past">これより後の時刻を選んでください</string>
     <string name="notif_reminder_channel">メッセージのリマインダー</string>
+    <string name="home_butterfly_welcome">ようこそ！</string>
 </resources>

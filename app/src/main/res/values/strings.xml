@@ -773,4 +773,5 @@ Find “Notification History” → Turn ON access.
     <string name="notif_reminder_remove">Remove reminder</string>
     <string name="notif_reminder_past">Choose a later time</string>
     <string name="notif_reminder_channel">Message reminders</string>
+    <string name="home_butterfly_welcome">Welcome!</string>
 </resources>
