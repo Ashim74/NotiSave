@@ -740,6 +740,7 @@ Cari “Notification History” → Aktifkan akses.
     <string name="notif_reminder_past">Pilih waktu yang lebih lambat</string>
     <string name="notif_reminder_channel">Pengingat pesan</string>
     <string name="home_butterfly_welcome">Selamat datang!</string>
+    <string name="home_app_updated">Aplikasi diperbarui ✨</string>
     <string name="history_petals_milestone">%d notifikasi tersimpan</string>
     <string name="paywall_title">%1$s Premium</string>
     <string name="paywall_all_features">Lihat semua %1$d fitur</string>

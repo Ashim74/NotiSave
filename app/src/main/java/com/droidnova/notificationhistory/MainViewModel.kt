@@ -12,6 +12,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.droidnova.notificationhistory.core.apps.AppInfoCache
 import com.droidnova.notificationhistory.presentation.components.ButterflyWelcome
+import com.droidnova.notificationhistory.presentation.components.HomePetals
 import com.droidnova.notificationhistory.core.permission.NotificationAccessChecker
 import com.droidnova.notificationhistory.data.backup.BackupFormatException
 import com.droidnova.notificationhistory.data.backup.BackupManager
@@ -152,6 +153,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun completeOnboarding() {
         ButterflyWelcome.setPending(getApplication(), true)
+        HomePetals.set(getApplication(), HomePetals.Reason.Welcome)
         viewModelScope.launch { userPrefs.setOnboardingComplete() }
     }
 

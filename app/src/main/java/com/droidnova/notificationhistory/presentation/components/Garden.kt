@@ -484,19 +484,64 @@ fun PetalFall(savedToday: Int, modifier: Modifier = Modifier) {
     val today = rememberToday()
     var done by remember(today) { mutableStateOf(GardenDays.isMarked(context, GardenDays.PETALS, today)) }
     if (done || savedToday < PETAL_MILESTONE) return
+    key(today) {
+        FallingPetals(stringResource(R.string.history_petals_milestone, PETAL_MILESTONE), modifier, startAfter = 500L) {
+            GardenDays.mark(context, GardenDays.PETALS, today)
+            done = true
+        }
+    }
+}
+
+/**
+ * The same petals once on Home: for someone new, along with the butterfly's welcome, and for someone
+ * who updated the app, with a label that says so. See [HomePetals].
+ */
+@Composable
+fun HomePetalFall(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var pending by remember { mutableStateOf(HomePetals.pending(context)) }
+    val label = when (pending) {
+        HomePetals.Reason.None -> return
+        HomePetals.Reason.Welcome -> null
+        HomePetals.Reason.Updated -> stringResource(R.string.home_app_updated)
+    }
+    // Waits for the launch intro to clear.
+    FallingPetals(label, modifier, startAfter = 1500L) {
+        HomePetals.set(context, HomePetals.Reason.None)
+        pending = HomePetals.Reason.None
+    }
+}
+
+/** Which petal fall Home still owes. It is kept until the petals have fallen to the end. */
+object HomePetals {
+    enum class Reason { Welcome, Updated, None }
+
+    // Nothing stored means the app was set up before this version: an update. Another release is
+    // celebrated by giving this key a new name, see [set] in the first-run steps.
+    private const val KEY = "home_petals"
+
+    private fun prefs(context: Context) = context.getSharedPreferences("garden", Context.MODE_PRIVATE)
+
+    fun pending(context: Context): Reason =
+        prefs(context).getString(KEY, null)?.let { saved -> Reason.entries.firstOrNull { it.name == saved } } ?: Reason.Updated
+
+    fun set(context: Context, reason: Reason) = prefs(context).edit().putString(KEY, reason.name).apply()
+}
+
+@Composable
+private fun FallingPetals(text: String?, modifier: Modifier, startAfter: Long, onDone: () -> Unit) {
     val petals = remember { List(PETALS) { FallingPetal(Random) } }
     val progress = remember { Animatable(0f) }
     val label = remember { Animatable(0f) }
-    LaunchedEffect(today) {
-        delay(500)
+    LaunchedEffect(Unit) {
+        delay(startAfter)
         launch {
             label.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessLow))
             delay(PETALS_LABEL_MS)
             label.animateTo(0f, tween(400))
         }
         progress.animateTo(1f, tween(PETALS_MS, easing = LinearEasing))
-        GardenDays.mark(context, GardenDays.PETALS, today)
-        done = true
+        onDone()
     }
     Canvas(modifier.fillMaxSize()) {
         petals.forEach { petal ->
@@ -510,9 +555,9 @@ fun PetalFall(savedToday: Int, modifier: Modifier = Modifier) {
             fallingPetal(center, r, petal.turn * t, flutter = cos(t * 5f * PI.toFloat() + petal.phase), petal.color)
         }
     }
-    if (label.value > 0f) {
+    if (text != null && label.value > 0f) {
         Box(modifier.fillMaxSize(), contentAlignment = BiasAlignment(0f, 0.55f)) {
-            GardenLabel(stringResource(R.string.history_petals_milestone, PETAL_MILESTONE), Modifier.graphicsLayer {
+            GardenLabel(text, Modifier.graphicsLayer {
                 alpha = label.value.coerceIn(0f, 1f)
                 scaleX = 0.6f + 0.4f * label.value
                 scaleY = scaleX

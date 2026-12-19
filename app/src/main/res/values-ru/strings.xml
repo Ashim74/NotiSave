@@ -806,6 +806,7 @@
     <string name="notif_reminder_past">Выберите более позднее время</string>
     <string name="notif_reminder_channel">Напоминания о сообщениях</string>
     <string name="home_butterfly_welcome">Добро пожаловать!</string>
+    <string name="home_app_updated">Приложение обновлено ✨</string>
     <string name="history_petals_milestone">Сохранено %d уведомлений</string>
     <string name="paywall_title">%1$s Premium</string>
     <string name="paywall_all_features">Все возможности (%1$d)</string>

@@ -777,6 +777,7 @@
     <string name="notif_reminder_past">اختر وقتًا لاحقًا</string>
     <string name="notif_reminder_channel">تذكيرات الرسائل</string>
     <string name="home_butterfly_welcome">أهلًا بك!</string>
+    <string name="home_app_updated">تم تحديث التطبيق ✨</string>
     <string name="history_petals_milestone">تم حفظ %d إشعار</string>
     <string name="paywall_title">%1$s Premium</string>
     <string name="paywall_all_features">عرض كل الميزات (%1$d)</string>

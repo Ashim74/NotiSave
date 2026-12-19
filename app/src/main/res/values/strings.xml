@@ -773,6 +773,7 @@ Find “Notification History” → Turn ON access.
     <string name="notif_reminder_past">Choose a later time</string>
     <string name="notif_reminder_channel">Message reminders</string>
     <string name="home_butterfly_welcome">Welcome!</string>
+    <string name="home_app_updated">App updated ✨</string>
     <string name="history_petals_milestone">%d notifications saved</string>
     <string name="paywall_title">%1$s Premium</string>
     <string name="paywall_all_features">See all %1$d features</string>

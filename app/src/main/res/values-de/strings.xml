@@ -762,6 +762,7 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="notif_reminder_past">Wähle eine spätere Zeit</string>
     <string name="notif_reminder_channel">Nachrichtenerinnerungen</string>
     <string name="home_butterfly_welcome">Willkommen!</string>
+    <string name="home_app_updated">App aktualisiert ✨</string>
     <string name="history_petals_milestone">%d Benachrichtigungen gesichert</string>
     <string name="paywall_title">%1$s Premium</string>
     <string name="paywall_all_features">Alle %1$d Vorteile ansehen</string>

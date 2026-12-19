@@ -735,6 +735,7 @@
     <string name="notif_reminder_past">これより後の時刻を選んでください</string>
     <string name="notif_reminder_channel">メッセージのリマインダー</string>
     <string name="home_butterfly_welcome">ようこそ！</string>
+    <string name="home_app_updated">アプリを更新しました ✨</string>
     <string name="history_petals_milestone">%d 件の通知を保存しました</string>
     <string name="paywall_title">%1$s プレミアム</string>
     <string name="paywall_all_features">%1$d個の特典をすべて見る</string>

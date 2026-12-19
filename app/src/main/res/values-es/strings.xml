@@ -780,6 +780,7 @@
     <string name="notif_reminder_past">Elige una hora posterior</string>
     <string name="notif_reminder_channel">Recordatorios de mensajes</string>
     <string name="home_butterfly_welcome">¡Te damos la bienvenida!</string>
+    <string name="home_app_updated">App actualizada ✨</string>
     <string name="history_petals_milestone">%d notificaciones guardadas</string>
     <string name="paywall_title">%1$s Premium</string>
     <string name="paywall_all_features">Ver las %1$d ventajas</string>

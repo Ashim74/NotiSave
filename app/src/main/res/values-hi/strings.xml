@@ -689,6 +689,7 @@
     <string name="notif_reminder_past">बाद का समय चुनें</string>
     <string name="notif_reminder_channel">संदेश रिमाइंडर</string>
     <string name="home_butterfly_welcome">स्वागत है!</string>
+    <string name="home_app_updated">ऐप अपडेट हो गया ✨</string>
     <string name="history_petals_milestone">%d सूचनाएँ सुरक्षित</string>
     <string name="paywall_title">%1$s प्रीमियम</string>
     <string name="paywall_all_features">सभी %1$d फ़ीचर देखें</string>

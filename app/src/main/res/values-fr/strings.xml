@@ -784,6 +784,7 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="notif_reminder_past">Choisissez une heure à venir</string>
     <string name="notif_reminder_channel">Rappels de messages</string>
     <string name="home_butterfly_welcome">Bienvenue !</string>
+    <string name="home_app_updated">Application mise à jour ✨</string>
     <string name="history_petals_milestone">%d notifications gardées</string>
     <string name="paywall_title">%1$s Premium</string>
     <string name="paywall_all_features">Voir les %1$d avantages</string>

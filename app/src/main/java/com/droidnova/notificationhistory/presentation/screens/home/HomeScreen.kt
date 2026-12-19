@@ -43,6 +43,7 @@ import com.droidnova.notificationhistory.presentation.components.BellMascot
 import com.droidnova.notificationhistory.presentation.components.ButterflyPerches
 import com.droidnova.notificationhistory.presentation.components.HeaderButton
 import com.droidnova.notificationhistory.presentation.components.HomeButterfly
+import com.droidnova.notificationhistory.presentation.components.HomePetalFall
 import com.droidnova.notificationhistory.presentation.components.MASCOT_REST_MS
 import com.droidnova.notificationhistory.presentation.components.MediaStorageDialog
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
@@ -250,6 +251,7 @@ fun HomeScreen(
                 perches = perches
             )
         }
+        HomePetalFall()
         HomeButterfly(perches)
     }
 
