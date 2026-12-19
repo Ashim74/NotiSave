@@ -517,11 +517,6 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="settings_deleted_alerts">Hinweise bei Löschung</string>
     <string name="settings_keyword_alerts">Stichwort-Hinweise</string>
     <string name="settings_daily_reminder">Tägliche Erinnerung</string>
-    <string name="settings_follow_up">Nachfassen</string>
-    <string name="follow_up_title">Nachfassen</string>
-    <string name="follow_up_missed_call">Verpasster Anruf</string>
-    <string name="follow_up_empty">Alles erledigt</string>
-    <string name="follow_up_clear">Löschen</string>
     <string name="settings_reminder_time">Uhrzeit der Erinnerung</string>
     <string name="reminder_time_save">Speichern</string>
     <string name="daily_reminder_channel_name">Tägliche Erinnerung</string>

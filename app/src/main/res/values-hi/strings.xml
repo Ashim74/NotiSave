@@ -461,11 +461,6 @@
     <string name="settings_deleted_alerts">मिटाए गए मैसेज के अलर्ट</string>
     <string name="settings_keyword_alerts">कीवर्ड अलर्ट</string>
     <string name="settings_daily_reminder">रोज़ का रिमाइंडर</string>
-    <string name="settings_follow_up">बाद में देखें</string>
-    <string name="follow_up_title">बाद में देखें</string>
-    <string name="follow_up_missed_call">मिस्ड कॉल</string>
-    <string name="follow_up_empty">सब हो गया</string>
-    <string name="follow_up_clear">हटाएँ</string>
     <string name="settings_reminder_time">रिमाइंडर का समय</string>
     <string name="reminder_time_save">सेव करें</string>
     <string name="daily_reminder_channel_name">रोज़ का रिमाइंडर</string>

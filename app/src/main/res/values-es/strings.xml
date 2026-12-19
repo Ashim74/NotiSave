@@ -521,11 +521,6 @@
     <string name="settings_deleted_alerts">Alertas de mensajes eliminados</string>
     <string name="settings_keyword_alerts">Alertas de palabras clave</string>
     <string name="settings_daily_reminder">Recordatorio diario</string>
-    <string name="settings_follow_up">Pendientes</string>
-    <string name="follow_up_title">Pendientes</string>
-    <string name="follow_up_missed_call">Llamada perdida</string>
-    <string name="follow_up_empty">Todo al día</string>
-    <string name="follow_up_clear">Borrar</string>
     <string name="settings_reminder_time">Hora del recordatorio</string>
     <string name="reminder_time_save">Guardar</string>
     <string name="daily_reminder_channel_name">Recordatorio diario</string>

@@ -97,7 +97,6 @@ import com.droidnova.notificationhistory.presentation.screens.alerts.KeywordMatc
 import com.droidnova.notificationhistory.presentation.screens.alerts.KeywordRuleScreen
 import com.droidnova.notificationhistory.presentation.components.NotificationDetailsDialog
 import com.droidnova.notificationhistory.presentation.screens.deleted.DeletedMessagesScreen
-import com.droidnova.notificationhistory.presentation.screens.followup.FollowUpScreen
 import com.droidnova.notificationhistory.presentation.screens.media.SavedMediaScreen
 import com.droidnova.notificationhistory.presentation.screens.hidden.HiddenAppsScreen
 import com.droidnova.notificationhistory.presentation.screens.debug.DeletionLogScreen
@@ -222,7 +221,6 @@ private fun MainShell(mainViewModel: MainViewModel, launchAction: LaunchAction) 
                 navController.navigateToTab(Screens.History.route)
             }
             LaunchAction.OpenDeleted -> navController.navigate(Screens.DeletedMessages.route)
-            LaunchAction.OpenFollowUp -> navController.navigate(Screens.FollowUp.route)
             LaunchAction.OpenPremium -> showLaunchPremium = true
             LaunchAction.Reconnect, LaunchAction.None -> Unit
         }
@@ -307,9 +305,6 @@ private fun MainShell(mainViewModel: MainViewModel, launchAction: LaunchAction) 
                 }
                 composable(Screens.DeletedMessages.route) {
                     DeletedMessagesScreen(navController, mainViewModel)
-                }
-                composable(Screens.FollowUp.route) {
-                    FollowUpScreen(navController)
                 }
                 composable(Screens.SavedMedia.route) {
                     SavedMediaScreen(navController, mainViewModel)

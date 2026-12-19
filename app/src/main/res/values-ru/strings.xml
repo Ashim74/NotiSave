@@ -533,11 +533,6 @@
     <string name="settings_deleted_alerts">Оповещения об удалённых сообщениях</string>
     <string name="settings_keyword_alerts">Оповещения по ключевым словам</string>
     <string name="settings_daily_reminder">Ежедневное напоминание</string>
-    <string name="settings_follow_up">Не забыть</string>
-    <string name="follow_up_title">Не забыть</string>
-    <string name="follow_up_missed_call">Пропущенный вызов</string>
-    <string name="follow_up_empty">Всё сделано</string>
-    <string name="follow_up_clear">Очистить</string>
     <string name="settings_reminder_time">Время напоминания</string>
     <string name="reminder_time_save">Сохранить</string>
     <string name="daily_reminder_channel_name">Ежедневное напоминание</string>

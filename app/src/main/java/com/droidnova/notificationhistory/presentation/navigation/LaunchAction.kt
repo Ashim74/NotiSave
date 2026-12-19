@@ -7,7 +7,7 @@ import android.content.Intent
  * Premium alert (deleted message, keyword).
  */
 enum class LaunchAction {
-    None, OpenHistory, OpenInsights, OpenSearch, OpenDeleted, OpenPremium, OpenFollowUp, Reconnect;
+    None, OpenHistory, OpenInsights, OpenSearch, OpenDeleted, OpenPremium, Reconnect;
 
     companion object {
         /** Extra set by res/xml/shortcuts.xml. */
@@ -18,8 +18,6 @@ enum class LaunchAction {
         const val EXTRA_OPEN = "open"
         const val OPEN_DELETED = "deleted"
         const val OPEN_HISTORY = "history"
-        /** Set by the Follow up reminder. */
-        const val OPEN_FOLLOW_UP = "follow_up"
         /** Set by the widget's free-user prompt: opens the Premium sheet. */
         const val OPEN_PREMIUM = "premium"
         /** Set by a keyword alert: the saved message (row id) to open over History. */
@@ -35,7 +33,6 @@ enum class LaunchAction {
             intent.getStringExtra(EXTRA_OPEN) == OPEN_DELETED -> OpenDeleted
             intent.getStringExtra(EXTRA_OPEN) == OPEN_HISTORY -> OpenHistory
             intent.getStringExtra(EXTRA_OPEN) == OPEN_PREMIUM -> OpenPremium
-            intent.getStringExtra(EXTRA_OPEN) == OPEN_FOLLOW_UP -> OpenFollowUp
             else -> when (intent.getStringExtra(EXTRA_SHORTCUT)) {
                 "history" -> OpenHistory
                 "insights" -> OpenInsights

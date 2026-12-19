@@ -529,11 +529,6 @@
     <string name="settings_deleted_alerts">Сповіщення про видалені повідомлення</string>
     <string name="settings_keyword_alerts">Сповіщення за ключовими словами</string>
     <string name="settings_daily_reminder">Щоденне нагадування</string>
-    <string name="settings_follow_up">Не забути</string>
-    <string name="follow_up_title">Не забути</string>
-    <string name="follow_up_missed_call">Пропущений дзвінок</string>
-    <string name="follow_up_empty">Усе зроблено</string>
-    <string name="follow_up_clear">Очистити</string>
     <string name="settings_reminder_time">Час нагадування</string>
     <string name="reminder_time_save">Зберегти</string>
     <string name="daily_reminder_channel_name">Щоденне нагадування</string>
