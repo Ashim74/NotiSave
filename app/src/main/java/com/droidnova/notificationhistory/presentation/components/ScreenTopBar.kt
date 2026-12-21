@@ -55,6 +55,13 @@ fun ScreenTopBar(
                             MaterialTheme.typography.titleLarge
                         },
                         fontWeight = if (onBack == null) FontWeight.ExtraBold else FontWeight.Bold,
+                        // Home's greeting shares the bar with two buttons for free users: on a narrow
+                        // phone it gets smaller instead of being cut off
+                        autoSize = if (onBack == null) {
+                            fitToWidth(MaterialTheme.typography.headlineSmall.fontSize)
+                        } else {
+                            null
+                        },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
