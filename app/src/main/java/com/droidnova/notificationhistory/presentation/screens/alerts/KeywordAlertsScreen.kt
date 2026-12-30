@@ -453,9 +453,9 @@ private fun TimeRow(label: String, minute: Int, onClick: () -> Unit) {
 
 private val shortTime: DateTimeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
 
-private fun formatMinute(minute: Int): String = LocalTime.of(minute / 60, minute % 60).format(shortTime)
+internal fun formatMinute(minute: Int): String = LocalTime.of(minute / 60, minute % 60).format(shortTime)
 
-private fun formatRange(range: TimeOfDayRange): String =
+internal fun formatRange(range: TimeOfDayRange): String =
     "${formatMinute(range.startMinute)} – ${formatMinute(range.endMinute)}"
 
 internal fun formatTime(epochMillis: Long): String =

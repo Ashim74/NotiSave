@@ -88,6 +88,11 @@
             android:name=".service.NotificationReminderReceiver"
             android:exported="false" />
 
+        <!-- A message scheduled for a chat. -->
+        <receiver
+            android:name=".service.ScheduledMessageReceiver"
+            android:exported="false" />
+
         <receiver
             android:name=".widget.RecentNotificationsWidgetReceiver"
             android:exported="true"

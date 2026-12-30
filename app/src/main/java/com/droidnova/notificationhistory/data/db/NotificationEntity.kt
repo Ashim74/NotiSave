@@ -74,5 +74,12 @@ data class NotificationEntity(
      */
     val originalMessage: String? = null,
     /** When the edit was noticed; null for messages never edited. */
-    val editedAt: Long? = null
+    val editedAt: Long? = null,
+    /** Removed from Deleted messages by the user; History, Trash and Photos are not affected. */
+    @ColumnInfo(defaultValue = "0") val deletedHidden: Boolean = false,
+    /**
+     * Gone from Trash as well (always with [isTrashed]), but kept because Deleted messages or
+     * Photos still lists it. Only clearing it there, or history retention, removes the row.
+     */
+    @ColumnInfo(defaultValue = "0") val isPurged: Boolean = false
 )

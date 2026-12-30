@@ -46,6 +46,14 @@ internal object NotificationConversationDetector {
         )
     }
 
+    /** A group chat. Before Android 9 apps can't say so; there only groups carry a chat title. */
+    fun isGroup(notification: Notification): Boolean {
+        val extras = runCatching { notification.extras }.getOrNull()
+        readIsGroupConversation(extras)?.let { return it }
+        return !extras.safeText(Notification.EXTRA_CONVERSATION_TITLE).isNullOrBlank() ||
+            readMessagingStyleMessages(extras).mapNotNull { it.sender?.toString() }.distinct().size > 2
+    }
+
     @Suppress("DEPRECATION")
     private fun readSelfName(extras: Bundle?): CharSequence? {
         if (extras == null) return null

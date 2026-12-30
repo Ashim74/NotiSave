@@ -1,43 +1,46 @@
 package com.droidnova.notificationhistory.data.datastore
 
-import com.droidnova.notificationhistory.service.normalizeKeywordEntry
-import com.droidnova.notificationhistory.service.KeywordRule
-import com.droidnova.notificationhistory.service.RULE_SEPARATOR
-import com.droidnova.notificationhistory.service.buildKeywordRules
-import com.droidnova.notificationhistory.service.replaceRuleValues
-import com.droidnova.notificationhistory.data.model.TimeOfDayRange
-import kotlinx.coroutines.flow.first
 import android.content.Context
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringSetPreferencesKey
-import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
+import com.droidnova.notificationhistory.BuildConfig
+import com.droidnova.notificationhistory.core.review.ReviewState
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.ALLOWED_APPS_KEY
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.BLOCK_PREFIX
-import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.SAVE_MEDIA
-import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.MEDIA_WARN_AT_BYTES
-import com.droidnova.notificationhistory.service.SavedMedia
+import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.DEBUG_PREMIUM
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.FILTERS_PREFIX
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.HIDDEN_APPS
+import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.HISTORY_RETENTION_DAYS
+import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.IS_PREMIUM
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.KEYWORD_ALERTS
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.KEY_USER_WANTS_TRACKING
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.LAUNCH_COUNT
-import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.HISTORY_RETENTION_DAYS
-import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.IS_PREMIUM
-import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.DEBUG_PREMIUM
-import com.droidnova.notificationhistory.BuildConfig
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.LISTENER_CONNECTED
+import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.MEDIA_WARN_AT_BYTES
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.ONBOARDING_COMPLETE
+import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.SAVE_MEDIA
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.SHOW_RATE_US_CARD
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.THEME_COLOR
 import com.droidnova.notificationhistory.data.datastore.DataStoreKeys.THEME_MODE
-import com.droidnova.notificationhistory.core.review.ReviewState
+import com.droidnova.notificationhistory.data.model.TimeOfDayRange
 import com.droidnova.notificationhistory.data_shared.SettingState
 import com.droidnova.notificationhistory.data_shared.ThemeColor
 import com.droidnova.notificationhistory.data_shared.ThemeMode
+import com.droidnova.notificationhistory.service.AutoReplyRepeat
+import com.droidnova.notificationhistory.service.AutoReplySettings
+import com.droidnova.notificationhistory.service.AutoReplyWhen
+import com.droidnova.notificationhistory.service.KeywordRule
+import com.droidnova.notificationhistory.service.RULE_SEPARATOR
+import com.droidnova.notificationhistory.service.SavedMedia
+import com.droidnova.notificationhistory.service.buildKeywordRules
+import com.droidnova.notificationhistory.service.normalizeKeywordEntry
+import com.droidnova.notificationhistory.service.replaceRuleValues
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 
@@ -153,6 +156,69 @@ class UserPreferences(private val context: Context) {
     /** True once the user acknowledged that in-app reply is new and may not work everywhere. */
     val replyNoticeShown: Flow<Boolean> = context.dataStore.data.map { prefs ->
         prefs[DataStoreKeys.REPLY_NOTICE_SHOWN] ?: false
+    }
+
+    /** The user's own quick replies; null until they first edit the ready-made ones. */
+    val quickReplies: Flow<List<String>?> = context.dataStore.data.map { prefs ->
+        prefs[DataStoreKeys.QUICK_REPLIES]?.lines()?.filter { it.isNotBlank() }
+    }
+
+    suspend fun setQuickReplies(replies: List<String>) {
+        context.dataStore.edit { it[DataStoreKeys.QUICK_REPLIES] = replies.joinToString("\n") }
+    }
+
+    val autoReply: Flow<AutoReplySettings> = context.dataStore.data.map { prefs ->
+        AutoReplySettings(
+            enabled = prefs[DataStoreKeys.AUTO_REPLY_ENABLED] ?: false,
+            message = prefs[DataStoreKeys.AUTO_REPLY_MESSAGE].orEmpty(),
+            chosen = prefs[DataStoreKeys.AUTO_REPLY_CHOSEN].orEmpty()
+                .associate { it.substringAfter('\n') to it.substringBefore('\n') },
+            repeat = AutoReplyRepeat.entries.find { it.name == prefs[DataStoreKeys.AUTO_REPLY_REPEAT] }
+                ?: AutoReplyRepeat.AFTER_HOUR,
+            answerWhen = AutoReplyWhen.entries.find { it.name == prefs[DataStoreKeys.AUTO_REPLY_WHEN] }
+                ?: AutoReplyWhen.ALWAYS,
+            hours = prefs[DataStoreKeys.AUTO_REPLY_FROM]?.let { from ->
+                prefs[DataStoreKeys.AUTO_REPLY_TO]?.let { to -> runCatching { TimeOfDayRange(from, to) }.getOrNull() }
+            } ?: AutoReplySettings.DEFAULT_HOURS,
+            onSince = prefs[DataStoreKeys.AUTO_REPLY_ON_SINCE] ?: 0
+        )
+    }.distinctUntilChanged()
+
+    suspend fun setAutoReplyEnabled(enabled: Boolean) {
+        context.dataStore.edit {
+            it[DataStoreKeys.AUTO_REPLY_ENABLED] = enabled
+            if (enabled) it[DataStoreKeys.AUTO_REPLY_ON_SINCE] = System.currentTimeMillis()
+        }
+    }
+
+    suspend fun setAutoReplyMessage(message: String) {
+        context.dataStore.edit { it[DataStoreKeys.AUTO_REPLY_MESSAGE] = message }
+    }
+
+    suspend fun setAutoReplyWhen(answerWhen: AutoReplyWhen) {
+        context.dataStore.edit { it[DataStoreKeys.AUTO_REPLY_WHEN] = answerWhen.name }
+    }
+
+    suspend fun setAutoReplyHours(hours: TimeOfDayRange) {
+        context.dataStore.edit {
+            it[DataStoreKeys.AUTO_REPLY_FROM] = hours.startMinute
+            it[DataStoreKeys.AUTO_REPLY_TO] = hours.endMinute
+        }
+    }
+
+    suspend fun setAutoReplyRepeat(repeat: AutoReplyRepeat) {
+        context.dataStore.edit { it[DataStoreKeys.AUTO_REPLY_REPEAT] = repeat.name }
+    }
+
+    /** Adds the chat to the chosen ones, or takes it out. */
+    suspend fun toggleAutoReplyChosen(conversationKey: String, name: String) {
+        context.dataStore.edit { prefs ->
+            val saved = prefs[DataStoreKeys.AUTO_REPLY_CHOSEN].orEmpty()
+            val others = saved.filterTo(HashSet()) { it.substringAfter('\n') != conversationKey }
+            prefs[DataStoreKeys.AUTO_REPLY_CHOSEN] =
+                if (others.size < saved.size) others
+                else others + "${name.replace('\n', ' ')}\n$conversationKey"
+        }
     }
 
     val keywordTapHintDone: Flow<Boolean> = context.dataStore.data.map { prefs ->

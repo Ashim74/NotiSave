@@ -721,7 +721,7 @@
     <string name="deleted_not_deleted_confirm">إزالة</string>
     <string name="alert_possibly_deleted_title">ربما حذف %1$s رسالة</string>
     <string name="deleted_clear_all_title">حذف الكل؟</string>
-    <string name="deleted_clear_all_text">ستنتقل إلى المهملات.</string>
+    <string name="deleted_clear_all_text">ستُزال من هذه القائمة فقط. يبقى السجل والصور. لا يمكن التراجع عن ذلك.</string>
     <string name="settings_setup_title">الأذونات</string>
     <string name="settings_setup_desc">كل شيء في مكان واحد</string>
     <!-- Message as a picture; deleted mark in chats -->
@@ -730,8 +730,6 @@
     <string name="message_card_footer">تم الحفظ بواسطة %1$s</string>
     <string name="message_card_chooser">مشاركة الرسالة</string>
     <string name="message_card_failed">تعذّر إنشاء الصورة</string>
-    <string name="chat_deleted">محذوفة</string>
-    <string name="chat_possibly_deleted">ربما محذوفة</string>
     <string name="keyword_list_header">كلماتك المفتاحية</string>
     <string name="keyword_apps_choose">اختيار التطبيقات</string>
     <string name="keyword_messages_title">الرسائل</string>
@@ -748,6 +746,9 @@
     <string name="keyword_delete_all_title">حذف كل الرسائل؟</string>
     <string name="keyword_delete_all">حذف الكل</string>
     <string name="premium_sheet_benefit_keywords">تنبيهات كلمات غير محدودة وفلاتر التطبيقات وساعات الهدوء</string>
+    <string name="premium_sheet_benefit_auto_reply">رد تلقائي على المزيد من الأشخاص في الأوقات التي تحددها</string>
+    <string name="premium_sheet_benefit_schedule">جدولة المزيد من الرسائل</string>
+    <string name="premium_sheet_benefit_notes">ملاحظات لاصقة بلا حدود وأوراق مميزة</string>
     <string name="keyword_free_limit">الخطة المجانية: كلمة مفتاحية واحدة. احصل على Premium للمزيد.</string>
     <string name="keyword_premium_needed">Premium: التنبيهات متوقفة</string>
     <string name="keyword_tap_hint">اضغط على كلمة مفتاحية لرؤية رسائلها</string>
@@ -841,4 +842,68 @@
     <string name="app_update_message">حدّث الآن للحصول على أحدث الميزات والإصلاحات.</string>
     <string name="app_update_button">تحديث التطبيق</string>
     <string name="app_update_later">لاحقًا</string>
+    <string name="quick_reply_later">سأرد عليك بعد قليل</string>
+    <string name="quick_reply_edit">تعديل</string>
+    <string name="quick_reply_title">ردود سريعة</string>
+    <string name="quick_reply_sending">جارٍ الإرسال: %1$s</string>
+    <string name="quick_reply_new">رد سريع جديد</string>
+    <string name="quick_reply_remove">إزالة %1$s</string>
+    <string-array name="quick_replies">
+        <item>حسنًا</item>
+        <item>أنا في الطريق</item>
+        <item>سأتصل بك لاحقًا</item>
+        <item>لا أستطيع التحدث الآن</item>
+        <item>شكرًا!</item>
+    </string-array>
+    <string name="photo_send">إرسال صورة</string>
+    <string name="photo_choose_chat">اختر المحادثة ثم أرسل</string>
+    <string name="photo_send_failed">تعذّر إرسال الصورة</string>
+    <string name="auto_reply_title">رد واتساب التلقائي</string>
+    <string name="auto_reply_switch">الرد تلقائيًا</string>
+    <string name="auto_reply_default">أنا مشغول الآن. سأرد عليك قريبًا.</string>
+    <string name="auto_reply_message">الرسالة المُرسلة</string>
+    <string name="auto_reply_saved">تم الحفظ</string>
+    <string name="auto_reply_save_whatsapp">حفظ رسائل واتساب</string>
+    <string name="menu_send_suggestions">أرسل اقتراحاتك</string>
+    <string name="auto_reply_who_title">من يصله الرد</string>
+    <string name="auto_reply_choose">اختر الأشخاص</string>
+    <string name="auto_reply_when_title">وقت الرد</string>
+    <string name="auto_reply_when_always">دائمًا</string>
+    <string name="auto_reply_when_locked">فقط عندما يكون الهاتف مقفلاً</string>
+    <string name="auto_reply_when_set_time">تحديد وقت</string>
+    <string name="auto_reply_repeat_title">الإرسال مرة أخرى إلى الشخص نفسه</string>
+    <string name="auto_reply_note">يُرسل بعد 5 ثوانٍ من رسالته، ولا يُرسل أبدًا إلى المجموعات.</string>
+    <string name="auto_reply_people_empty">يظهر الأشخاص هنا بعد أن يراسلوك على WhatsApp.</string>
+    <string name="auto_reply_repeat_hour">بعد ساعة</string>
+    <string name="auto_reply_repeat_day">بعد يوم</string>
+    <string name="auto_reply_repeat_never">أبدًا</string>
+
+    <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
+    <string name="schedule_message">جدولة رسالة</string>
+    <string name="schedule_hint">اكتب رسالة لجدولتها</string>
+    <string name="schedule_info">تُرسل رسالتك تلقائيًا في الوقت المحدد. إذا قرأت الدردشة قبل ذلك، فسنذكّرك بإرسالها.</string>
+    <string name="schedule_row">مجدولة، %1$s: %2$s</string>
+    <string name="schedule_cancel">إلغاء الرسالة المجدولة</string>
+    <string name="schedule_due_title">حان وقت مراسلة %1$s</string>
+    <string name="schedule_due_tap">اضغط للإرسال</string>
+    <string name="schedule_channel">الرسائل المجدولة</string>
+
+    <!-- Sticky notes made from messages, and the wall that shows them. -->
+    <string name="notes_wall_title">جدار الملاحظات</string>
+    <string name="note_make">إنشاء ملاحظة لاصقة</string>
+    <string name="note_new">ملاحظة جديدة</string>
+    <string name="note_hint">اكتب شيئًا…</string>
+    <string name="note_saved">حُفظت في جدار الملاحظات</string>
+    <string name="note_deleted">حُذفت الملاحظة</string>
+    <string name="note_handwriting">خط اليد</string>
+    <string name="note_paper">ورقة %1$d</string>
+    <string name="notes_empty">لا توجد ملاحظات بعد</string>
+    <string name="notes_empty_desc">افتح رسالة واضغط على إنشاء ملاحظة لاصقة، أو اكتب ملاحظتك.</string>
+    <string name="new_year_wish">سنة جديدة سعيدة</string>
+    <string name="new_year_text">نتمنى لك عامًا رائعًا</string>
+    <string name="new_year_channel">التهاني</string>
+    <string name="note_from_message">من رسالة</string>
+    <string name="note_write_own">كتابة ملاحظة بنفسي</string>
+    <string name="note_pick_hint">اضغط على رسالة ثم «إنشاء ملاحظة لاصقة»</string>
+    <string name="note_tip">احتفظ بهذه الرسالة كملاحظة 👇</string>
 </resources>

@@ -173,7 +173,7 @@ class NotificationDaoTest {
     }
 
     @Test
-    fun pinnedRowsSplitFromListUnpinOnArchiveAndOutliveRetention() = runBlocking {
+    fun pinnedRowsSplitFromListStayPinnedOnArchiveAndOutliveRetention() = runBlocking {
         insert("com.a", "plain", 100)
         insert("com.a", "pinned", 200)
         val pinned = dao.getAllApps().first { it.title == "pinned" }
@@ -194,7 +194,7 @@ class NotificationDaoTest {
         assertEquals(listOf("pinned"), dao.getAllApps().map { it.title })
 
         dao.setArchived(pinned.id, true)
-        assertEquals(false, dao.getAllApps().single().isPinned)
+        assertEquals(true, dao.getAllApps().single().isPinned)
     }
 
     @Test
@@ -336,5 +336,80 @@ class NotificationDaoTest {
         val deleted = dao.observeDeleted().first()
         assertEquals(listOf("secret plan"), deleted.map { it.message })
         assertEquals(900L, deleted.single().deletedAt)
+    }
+
+    @Test
+    fun oneToOneChatsLeaveOutGroupsAndOtherApps() = runBlocking {
+        suspend fun chat(key: String, name: String, at: Long, pkg: String = "com.whatsapp", group: String? = null) =
+            dao.insertApp(
+                NotificationEntity(
+                    packageName = pkg, title = name, message = "Hi", receivedAt = at,
+                    conversationKey = "$pkg|$key", conversationName = name, conversationTitle = group
+                )
+            )
+        chat("s:1", "Rahul", 100)
+        chat("s:1", "Rahul Sharma", 300)
+        chat("s:2", "Mom", 200)
+        chat("s:3", "Family", 400, group = "Family")
+        chat("s:3", "Family", 500) // the user's own reply to the group
+        chat("s:4@g.us", "Office", 600)
+        chat("s:5", "Other", 700, pkg = "org.telegram.messenger")
+
+        assertEquals(listOf("Rahul Sharma", "Mom"), dao.oneToOneChats(listOf("com.whatsapp")).map { it.conversationName })
+    }
+
+    @Test
+    fun historyDeletedMessagesAndPhotosAreClearedSeparately() = runBlocking {
+        val photo = dao.insertApp(
+            NotificationEntity(
+                packageName = "com.whatsapp", title = "Ali", message = "Photo", receivedAt = 500,
+                deletedAt = 600, mediaPath = "p.jpg", mediaType = "image"
+            )
+        )
+        val text = dao.insertApp(
+            NotificationEntity(
+                packageName = "com.whatsapp", title = "Ali", message = "Text", receivedAt = 510, deletedAt = 610
+            )
+        )
+        insert("com.a", "plain", 520)
+        suspend fun deletedIds() = dao.observeDeleted().first().map { it.id }.toSet()
+        suspend fun photoIds() = dao.observeSavedMedia().first().map { it.id }
+
+        // Clearing History, then Trash, leaves the other two lists alone.
+        dao.moveNotificationsToTrash(dao.activeIdsForPackages(listOf("com.whatsapp", "com.a")), trashedAt = 700)
+        assertEquals(setOf(photo, text), deletedIds())
+        assertEquals(3, dao.emptyTrash())
+        assertTrue(dao.observeTrash().first().isEmpty())
+        assertEquals(0, dao.restoreAllNotifications())
+        assertEquals(setOf(photo, text), deletedIds())
+        assertEquals(listOf(photo), photoIds())
+
+        // Clearing Deleted messages keeps the photo; the text was listed nowhere else.
+        dao.hideFromDeleted(listOf(photo, text))
+        assertEquals(1, dao.deletePurgedLeftovers())
+        assertTrue(deletedIds().isEmpty())
+        assertEquals(listOf(photo), photoIds())
+
+        dao.clearMediaForIds(listOf(photo))
+        assertEquals(1, dao.deletePurgedLeftovers())
+        assertEquals(null, dao.findById(photo))
+    }
+
+    @Test
+    fun clearingDeletedMessagesKeepsHistoryAndRetentionRemovesPurgedRows() = runBlocking {
+        val row = NotificationEntity(
+            packageName = "com.whatsapp", title = "Ali", message = "Text", receivedAt = 500, deletedAt = 600
+        )
+        val kept = dao.insertApp(row)
+        dao.hideFromDeleted(listOf(kept))
+        assertEquals(0, dao.deletePurgedLeftovers())
+        assertEquals(listOf(kept), dao.activeIdsForPackages(listOf("com.whatsapp")))
+
+        val purged = dao.insertApp(row.copy(message = "Other"))
+        dao.moveNotificationToTrash(purged, trashedAt = 700)
+        dao.permanentlyDeleteNotification(purged)
+        assertEquals(listOf(purged), dao.observeDeleted().first().map { it.id })
+        assertEquals(2, dao.deleteActiveNotificationsOlderThan(1_000))
+        assertTrue(dao.observeDeleted().first().isEmpty())
     }
 }

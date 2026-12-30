@@ -710,7 +710,7 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="deleted_not_deleted_confirm">Entfernen</string>
     <string name="alert_possibly_deleted_title">%1$s hat möglicherweise eine Nachricht gelöscht</string>
     <string name="deleted_clear_all_title">Alle löschen?</string>
-    <string name="deleted_clear_all_text">Sie landen im Papierkorb.</string>
+    <string name="deleted_clear_all_text">Sie werden nur aus dieser Liste entfernt. Verlauf und Fotos bleiben. Das lässt sich nicht rückgängig machen.</string>
     <string name="settings_setup_title">Berechtigungen</string>
     <string name="settings_setup_desc">Alles an einem Ort</string>
     <!-- Message as a picture; deleted mark in chats -->
@@ -719,8 +719,6 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="message_card_footer">Gespeichert mit %1$s</string>
     <string name="message_card_chooser">Nachricht teilen</string>
     <string name="message_card_failed">Bild konnte nicht erstellt werden</string>
-    <string name="chat_deleted">Gelöscht</string>
-    <string name="chat_possibly_deleted">Vielleicht gelöscht</string>
     <string name="keyword_list_header">Deine Stichwörter</string>
     <string name="keyword_apps_choose">Apps auswählen</string>
     <string name="keyword_messages_title">Nachrichten</string>
@@ -737,6 +735,9 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="keyword_delete_all_title">Alle Nachrichten löschen?</string>
     <string name="keyword_delete_all">Alle löschen</string>
     <string name="premium_sheet_benefit_keywords">Unbegrenzte Stichwort-Hinweise, App-Filter und Ruhezeiten</string>
+    <string name="premium_sheet_benefit_auto_reply">Automatisch mehr Personen antworten, zu deinen Zeiten</string>
+    <string name="premium_sheet_benefit_schedule">Mehr Nachrichten planen</string>
+    <string name="premium_sheet_benefit_notes">Unbegrenzte Haftnotizen und besondere Papiere</string>
     <string name="keyword_free_limit">Gratis: 1 Stichwort. Mehr mit Premium.</string>
     <string name="keyword_premium_needed">Premium: Hinweise pausiert</string>
     <string name="keyword_tap_hint">Tippe auf ein Stichwort, um seine Nachrichten zu sehen</string>
@@ -814,4 +815,68 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="app_update_message">Jetzt aktualisieren für die neuesten Funktionen und Fehlerbehebungen.</string>
     <string name="app_update_button">App aktualisieren</string>
     <string name="app_update_later">Später</string>
+    <string name="quick_reply_later">Ich antworte gleich</string>
+    <string name="quick_reply_edit">Bearbeiten</string>
+    <string name="quick_reply_title">Schnellantworten</string>
+    <string name="quick_reply_sending">Wird gesendet: %1$s</string>
+    <string name="quick_reply_new">Neue Schnellantwort</string>
+    <string name="quick_reply_remove">%1$s entfernen</string>
+    <string-array name="quick_replies">
+        <item>OK</item>
+        <item>Bin unterwegs</item>
+        <item>Ich rufe später an</item>
+        <item>Kann gerade nicht sprechen</item>
+        <item>Danke!</item>
+    </string-array>
+    <string name="photo_send">Foto senden</string>
+    <string name="photo_choose_chat">Chat auswählen und senden</string>
+    <string name="photo_send_failed">Foto konnte nicht gesendet werden</string>
+    <string name="auto_reply_title">WhatsApp-Autoantwort</string>
+    <string name="auto_reply_switch">Automatisch antworten</string>
+    <string name="auto_reply_default">Ich bin gerade beschäftigt. Ich melde mich bald.</string>
+    <string name="auto_reply_message">Nachricht</string>
+    <string name="auto_reply_saved">Gespeichert</string>
+    <string name="auto_reply_save_whatsapp">WhatsApp-Nachrichten speichern</string>
+    <string name="menu_send_suggestions">Vorschläge senden</string>
+    <string name="auto_reply_who_title">Wer sie bekommt</string>
+    <string name="auto_reply_choose">Personen auswählen</string>
+    <string name="auto_reply_when_title">Wann antworten</string>
+    <string name="auto_reply_when_always">Immer</string>
+    <string name="auto_reply_when_locked">Nur bei gesperrtem Handy</string>
+    <string name="auto_reply_when_set_time">Zeit festlegen</string>
+    <string name="auto_reply_repeat_title">Erneut an dieselbe Person senden</string>
+    <string name="auto_reply_note">Geht 5 Sekunden nach der Nachricht raus, nie an Gruppen.</string>
+    <string name="auto_reply_people_empty">Personen erscheinen hier, nachdem sie dir auf WhatsApp geschrieben haben.</string>
+    <string name="auto_reply_repeat_hour">Nach 1 Stunde</string>
+    <string name="auto_reply_repeat_day">Nach 1 Tag</string>
+    <string name="auto_reply_repeat_never">Nie</string>
+
+    <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
+    <string name="schedule_message">Nachricht planen</string>
+    <string name="schedule_hint">Nachricht zum Planen schreiben</string>
+    <string name="schedule_info">Deine Nachricht wird zur gewählten Zeit von selbst gesendet. Liest du den Chat vorher, erinnern wir dich ans Senden.</string>
+    <string name="schedule_row">Geplant, %1$s: %2$s</string>
+    <string name="schedule_cancel">Geplante Nachricht abbrechen</string>
+    <string name="schedule_due_title">Zeit für deine Nachricht an %1$s</string>
+    <string name="schedule_due_tap">Zum Senden tippen</string>
+    <string name="schedule_channel">Geplante Nachrichten</string>
+
+    <!-- Sticky notes made from messages, and the wall that shows them. -->
+    <string name="notes_wall_title">Notizwand</string>
+    <string name="note_make">Haftnotiz erstellen</string>
+    <string name="note_new">Neue Notiz</string>
+    <string name="note_hint">Schreib etwas …</string>
+    <string name="note_saved">An der Notizwand gespeichert</string>
+    <string name="note_deleted">Notiz gelöscht</string>
+    <string name="note_handwriting">Handschrift</string>
+    <string name="note_paper">Papier %1$d</string>
+    <string name="notes_empty">Noch keine Notizen</string>
+    <string name="notes_empty_desc">Öffne eine Nachricht und tippe auf „Haftnotiz erstellen“ oder schreib eine eigene.</string>
+    <string name="new_year_wish">Frohes neues Jahr</string>
+    <string name="new_year_text">Auf ein wunderbares neues Jahr</string>
+    <string name="new_year_channel">Grüße</string>
+    <string name="note_from_message">Aus einer Nachricht</string>
+    <string name="note_write_own">Selbst schreiben</string>
+    <string name="note_pick_hint">Tippe auf eine Nachricht, dann „Haftnotiz erstellen“</string>
+    <string name="note_tip">Diese Nachricht als Notiz aufbewahren 👇</string>
 </resources>

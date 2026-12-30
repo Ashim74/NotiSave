@@ -27,6 +27,19 @@ object DataStoreKeys {
     /** The "Keep capture running" setup opened on its own once; later it's reached from Home. */
     val RELIABILITY_SETUP_SHOWN = booleanPreferencesKey("reliability_setup_shown")
     val REPLY_NOTICE_SHOWN = booleanPreferencesKey("reply_notice_shown")
+    /** The user's own quick replies, one per line; absent = the ready-made ones. */
+    val QUICK_REPLIES = stringPreferencesKey("quick_replies")
+    /** WhatsApp auto reply; off by default. A blank or absent message = the ready-made one. */
+    val AUTO_REPLY_ENABLED = booleanPreferencesKey("auto_reply_enabled")
+    val AUTO_REPLY_MESSAGE = stringPreferencesKey("auto_reply_message")
+    val AUTO_REPLY_ON_SINCE = longPreferencesKey("auto_reply_on_since")
+    val AUTO_REPLY_REPEAT = stringPreferencesKey("auto_reply_repeat")
+    val AUTO_REPLY_WHEN = stringPreferencesKey("auto_reply_when")
+    /** The hours of "Set time", minutes after midnight; absent = the default night. */
+    val AUTO_REPLY_FROM = intPreferencesKey("auto_reply_from")
+    val AUTO_REPLY_TO = intPreferencesKey("auto_reply_until")
+    /** One entry per chosen chat: its name, a line break, its conversationKey. */
+    val AUTO_REPLY_CHOSEN = stringSetPreferencesKey("auto_reply_chosen")
     /** The pointing-finger hint on Your keywords was followed (a keyword was opened). */
     val KEYWORD_TAP_HINT_DONE = booleanPreferencesKey("keyword_tap_hint_done")
     /** Positions (in keyword_suggestions) of ready-made words the user closed with ✕. */

@@ -58,7 +58,12 @@ import com.droidnova.notificationhistory.presentation.components.HistoryLoadingS
 import com.droidnova.notificationhistory.presentation.components.MessageMedia
 import com.droidnova.notificationhistory.presentation.components.NotificationDetailsDialog
 import com.droidnova.notificationhistory.presentation.components.NotificationHistoryCard
+import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.automirrored.outlined.Undo
+import androidx.compose.runtime.LaunchedEffect
+import com.droidnova.notificationhistory.presentation.components.DeleteConfirmationDialog
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
+import com.droidnova.notificationhistory.presentation.components.SelectionTopBar
 import com.droidnova.notificationhistory.presentation.components.appearIn
 import com.droidnova.notificationhistory.presentation.components.groupedShape
 import com.droidnova.notificationhistory.presentation.components.tintedCardColor
@@ -69,6 +74,8 @@ import com.droidnova.notificationhistory.presentation.ui.theme.Dimens
  * Messages their senders deleted, recovered from the notification that showed them. Recovery
  * runs for everyone; without Premium the list shows who and when, but the text stays locked,
  * which is the strongest reason to upgrade. A search box and sender chips narrow the list.
+ * A long press selects messages; deleting them clears this list only, never History or Photos,
+ * and clearing those never empties this one.
  */
 @Composable
 fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewModel) {
@@ -78,6 +85,9 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
     var openedId by rememberSaveable { mutableStateOf<Long?>(null) }
     var notDeletedId by rememberSaveable { mutableStateOf<Long?>(null) }
     var confirmClearAll by rememberSaveable { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
+    var confirmDeleteSelected by remember { mutableStateOf(false) }
+    val isSelecting = selectedIds.isNotEmpty()
     val lockedText = stringResource(R.string.deleted_locked_text)
     var query by rememberSaveable { mutableStateOf("") }
     var sender by rememberSaveable { mutableStateOf<String?>(null) }
@@ -99,9 +109,32 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
         }
     }
 
+    // Only messages on screen can be selected: a new search or sender drops the hidden ones.
+    LaunchedEffect(shownRows) {
+        val shownIds = shownRows.orEmpty().mapTo(HashSet()) { it.id }
+        selectedIds = selectedIds.filterTo(HashSet()) { it in shownIds }
+    }
+    BackHandler(enabled = isSelecting) { selectedIds = emptySet() }
+
     Scaffold(
         topBar = {
-            ScreenTopBar(
+            if (isSelecting) SelectionTopBar(
+                count = selectedIds.size,
+                onCancel = { selectedIds = emptySet() },
+                onSelectAll = { selectedIds = shownRows.orEmpty().mapTo(HashSet()) { it.id } },
+                onDelete = { confirmDeleteSelected = true },
+                extraActions = {
+                    // One message: the user can say its sender never deleted it.
+                    selectedIds.singleOrNull()?.let { id ->
+                        IconButton(onClick = { notDeletedId = id }) {
+                            Icon(
+                                Icons.AutoMirrored.Outlined.Undo,
+                                contentDescription = stringResource(R.string.deleted_not_deleted_title)
+                            )
+                        }
+                    }
+                }
+            ) else ScreenTopBar(
                 title = stringResource(R.string.deleted_title),
                 onBack = { navController.popBackStack() },
                 actions = {
@@ -175,6 +208,10 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
                 else -> itemsIndexed(visible, key = { _, row -> row.id }) { index, row ->
                     // A deleted photo or voice note shows itself, not its "📷 Photo" text.
                     val media = isPremium && row.mediaPath != null
+                    val selected = row.id in selectedIds
+                    val toggle = {
+                        selectedIds = if (selected) selectedIds - row.id else selectedIds + row.id
+                    }
                     val shown = when {
                         !isPremium -> row.copy(text = lockedText)
                         media -> row.copy(text = mediaCaption(row.text))
@@ -193,8 +230,15 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
                                 it.toReadableTime()
                             )
                         },
-                        onClick = { if (isPremium) openedId = row.id else showPremium = true },
-                        onLongClick = { notDeletedId = row.id },
+                        onClick = {
+                            when {
+                                isSelecting -> toggle()
+                                isPremium -> openedId = row.id
+                                else -> showPremium = true
+                            }
+                        },
+                        onLongClick = toggle,
+                        selected = selected,
                         shape = groupedShape(index, visible.size),
                         spacing = GroupRowGap
                     )
@@ -209,7 +253,20 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
     }
     PremiumUpsell(mainViewModel, visible = showPremium, onDismiss = { showPremium = false })
 
-    // Clears this list only (to Trash, restorable), without emptying History.
+    if (confirmDeleteSelected && isSelecting) {
+        DeleteConfirmationDialog(
+            message = stringResource(R.string.deleted_clear_all_text),
+            confirmLabel = stringResource(R.string.delete),
+            onConfirm = {
+                mainViewModel.removeFromDeletedMessages(selectedIds)
+                selectedIds = emptySet()
+                confirmDeleteSelected = false
+            },
+            onDismiss = { confirmDeleteSelected = false }
+        )
+    }
+
+    // Clears this list only; History, Trash and Photos keep theirs.
     if (confirmClearAll) {
         AlertDialog(
             onDismissRequest = { confirmClearAll = false },
@@ -217,7 +274,7 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
             text = { Text(stringResource(R.string.deleted_clear_all_text)) },
             confirmButton = {
                 TextButton(onClick = {
-                    deleted?.map { it.id }?.toSet()?.let(mainViewModel::moveNotificationsToTrash)
+                    deleted?.map { it.id }?.toSet()?.let(mainViewModel::removeFromDeletedMessages)
                     confirmClearAll = false
                 }) { Text(stringResource(R.string.delete)) }
             },
@@ -227,7 +284,7 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
         )
     }
 
-    // Long-press: the user says this one was never deleted (often a chat they only read).
+    // The user says this one was never deleted (often a chat they only read).
     notDeletedId?.let { id ->
         AlertDialog(
             onDismissRequest = { notDeletedId = null },
@@ -237,6 +294,7 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
                 TextButton(onClick = {
                     mainViewModel.markNotDeleted(id)
                     notDeletedId = null
+                    selectedIds = emptySet()
                 }) { Text(stringResource(R.string.deleted_not_deleted_confirm)) }
             },
             dismissButton = {

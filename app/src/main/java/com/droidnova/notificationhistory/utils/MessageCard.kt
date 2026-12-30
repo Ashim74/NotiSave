@@ -41,11 +41,15 @@ object MessageCard {
     private const val DELETED_FG = 0xFFC62828.toInt()
 
     /** Draws [notification] and opens the share sheet with the picture. */
-    fun share(context: Context, notification: NotificationModel) {
+    fun share(context: Context, notification: NotificationModel) =
+        sharePicture(context, "message.png") { render(context, notification) }
+
+    /** Opens the share sheet with the picture [draw] makes. */
+    internal fun sharePicture(context: Context, fileName: String, draw: () -> Bitmap) {
         val uri = runCatching {
-            val bitmap = render(context, notification)
+            val bitmap = draw()
             val dir = File(context.cacheDir, "shared").apply { mkdirs() }
-            val file = File(dir, "message.png")
+            val file = File(dir, fileName)
             file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
             bitmap.recycle()
             FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)

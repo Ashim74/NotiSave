@@ -637,7 +637,7 @@
     <string name="deleted_not_deleted_confirm">हटाएं</string>
     <string name="alert_possibly_deleted_title">%1$s ने शायद एक मैसेज मिटाया</string>
     <string name="deleted_clear_all_title">सब मिटाएं?</string>
-    <string name="deleted_clear_all_text">ये ट्रैश में चले जाएंगे।</string>
+    <string name="deleted_clear_all_text">ये सिर्फ़ इस सूची से हटेंगे। हिस्ट्री और फ़ोटो बने रहेंगे। इसे वापस नहीं लाया जा सकता।</string>
     <string name="settings_setup_title">अनुमतियां</string>
     <string name="settings_setup_desc">सब कुछ एक जगह</string>
     <!-- Message as a picture; deleted mark in chats -->
@@ -646,8 +646,6 @@
     <string name="message_card_footer">%1$s से सेव किया गया</string>
     <string name="message_card_chooser">मैसेज शेयर करें</string>
     <string name="message_card_failed">इमेज नहीं बन सकी</string>
-    <string name="chat_deleted">डिलीट किया गया</string>
-    <string name="chat_possibly_deleted">शायद डिलीट किया गया</string>
     <string name="keyword_list_header">आपके कीवर्ड</string>
     <string name="keyword_apps_choose">ऐप्स चुनें</string>
     <string name="keyword_messages_title">मैसेज</string>
@@ -664,6 +662,9 @@
     <string name="keyword_delete_all_title">सभी मैसेज डिलीट करें?</string>
     <string name="keyword_delete_all">सभी डिलीट करें</string>
     <string name="premium_sheet_benefit_keywords">अनलिमिटेड कीवर्ड अलर्ट, ऐप फ़िल्टर और शांत समय</string>
+    <string name="premium_sheet_benefit_auto_reply">ज़्यादा लोगों को ऑटो रिप्लाई, आपके चुने समय पर</string>
+    <string name="premium_sheet_benefit_schedule">ज़्यादा मैसेज शेड्यूल करें</string>
+    <string name="premium_sheet_benefit_notes">अनलिमिटेड स्टिकी नोट्स और ख़ास पेपर</string>
     <string name="keyword_free_limit">फ़्री प्लान: 1 कीवर्ड। ज़्यादा के लिए Premium लें।</string>
     <string name="keyword_premium_needed">Premium: अलर्ट रुके हैं</string>
     <string name="keyword_tap_hint">मैसेज देखने के लिए किसी कीवर्ड पर टैप करें</string>
@@ -741,4 +742,68 @@
     <string name="app_update_message">नए फ़ीचर और सुधार पाने के लिए अभी अपडेट करें।</string>
     <string name="app_update_button">ऐप अपडेट करें</string>
     <string name="app_update_later">बाद में</string>
+    <string name="quick_reply_later">थोड़ी देर में बात करते हैं</string>
+    <string name="quick_reply_edit">बदलें</string>
+    <string name="quick_reply_title">झटपट जवाब</string>
+    <string name="quick_reply_sending">भेजा जा रहा है: %1$s</string>
+    <string name="quick_reply_new">नया झटपट जवाब</string>
+    <string name="quick_reply_remove">%1$s हटाएँ</string>
+    <string-array name="quick_replies">
+        <item>ठीक है</item>
+        <item>रास्ते में हूँ</item>
+        <item>बाद में कॉल करते हैं</item>
+        <item>अभी बात नहीं हो पाएगी</item>
+        <item>धन्यवाद!</item>
+    </string-array>
+    <string name="photo_send">फ़ोटो भेजें</string>
+    <string name="photo_choose_chat">चैट चुनें, फिर भेजें</string>
+    <string name="photo_send_failed">फ़ोटो नहीं भेजी जा सकी</string>
+    <string name="auto_reply_title">WhatsApp ऑटो रिप्लाई</string>
+    <string name="auto_reply_switch">अपने आप जवाब दें</string>
+    <string name="auto_reply_default">अभी व्यस्त हूँ, थोड़ी देर में जवाब दूँगा/दूँगी।</string>
+    <string name="auto_reply_message">भेजा जाने वाला मैसेज</string>
+    <string name="auto_reply_saved">सेव हो गया</string>
+    <string name="auto_reply_save_whatsapp">WhatsApp के मैसेज सेव करें</string>
+    <string name="menu_send_suggestions">अपने सुझाव भेजें</string>
+    <string name="auto_reply_who_title">किसे जाए</string>
+    <string name="auto_reply_choose">लोग चुनें</string>
+    <string name="auto_reply_when_title">रिप्लाई कब जाए</string>
+    <string name="auto_reply_when_always">हमेशा</string>
+    <string name="auto_reply_when_locked">सिर्फ़ जब फ़ोन लॉक हो</string>
+    <string name="auto_reply_when_set_time">समय चुनें</string>
+    <string name="auto_reply_repeat_title">उसी व्यक्ति को दोबारा भेजें</string>
+    <string name="auto_reply_note">मैसेज आने के 5 सेकंड बाद जाता है, ग्रुप में कभी नहीं।</string>
+    <string name="auto_reply_people_empty">जो लोग आपको WhatsApp पर मैसेज करेंगे, वे यहाँ दिखेंगे।</string>
+    <string name="auto_reply_repeat_hour">1 घंटे बाद</string>
+    <string name="auto_reply_repeat_day">1 दिन बाद</string>
+    <string name="auto_reply_repeat_never">कभी नहीं</string>
+
+    <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
+    <string name="schedule_message">मैसेज शेड्यूल करें</string>
+    <string name="schedule_hint">शेड्यूल करने के लिए मैसेज लिखें</string>
+    <string name="schedule_info">आपका मैसेज तय समय पर अपने आप चला जाएगा। अगर उससे पहले आपने चैट खोलकर पढ़ ली, तो हम आपको भेजने की याद दिलाएंगे।</string>
+    <string name="schedule_row">शेड्यूल, %1$s: %2$s</string>
+    <string name="schedule_cancel">शेड्यूल मैसेज रद्द करें</string>
+    <string name="schedule_due_title">%1$s को मैसेज भेजने का समय</string>
+    <string name="schedule_due_tap">भेजने के लिए टैप करें</string>
+    <string name="schedule_channel">शेड्यूल मैसेज</string>
+
+    <!-- Sticky notes made from messages, and the wall that shows them. -->
+    <string name="notes_wall_title">नोट्स वॉल</string>
+    <string name="note_make">स्टिकी नोट बनाएं</string>
+    <string name="note_new">नया नोट</string>
+    <string name="note_hint">कुछ लिखें…</string>
+    <string name="note_saved">नोट्स वॉल में सेव हुआ</string>
+    <string name="note_deleted">नोट हटाया गया</string>
+    <string name="note_handwriting">हाथ की लिखावट</string>
+    <string name="note_paper">काग़ज़ %1$d</string>
+    <string name="notes_empty">अभी कोई नोट नहीं</string>
+    <string name="notes_empty_desc">कोई मैसेज खोलें और स्टिकी नोट बनाएं पर टैप करें, या अपना नोट लिखें।</string>
+    <string name="new_year_wish">नया साल मुबारक</string>
+    <string name="new_year_text">आपका नया साल खुशियों से भरा हो</string>
+    <string name="new_year_channel">शुभकामनाएँ</string>
+    <string name="note_from_message">मैसेज से बनाएँ</string>
+    <string name="note_write_own">खुद लिखें</string>
+    <string name="note_pick_hint">किसी मैसेज पर टैप करें, फिर “स्टिकी नोट बनाएं”</string>
+    <string name="note_tip">इस मैसेज को नोट बनाकर संभाल लें 👇</string>
 </resources>

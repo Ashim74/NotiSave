@@ -9,6 +9,7 @@ import com.droidnova.notificationhistory.R
 import com.droidnova.notificationhistory.core.apps.AppInfoCache
 import com.droidnova.notificationhistory.data.datastore.UserPreferences
 import com.droidnova.notificationhistory.data.db.AppDatabase
+import com.droidnova.notificationhistory.data.db.NoteEntity
 import com.droidnova.notificationhistory.data.db.NotificationEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -22,11 +23,12 @@ import java.util.Locale
  * Premium data portability: a spreadsheet export (CSV) and a full backup (JSON) that restores on
  * any phone. Rows stream in chunks, so a large history never has to fit in memory at once.
  * A backup carries the saved notifications plus the choices that shape capture (selected apps,
- * title filters, block words, keyword alerts, hidden apps); restoring merges, never replaces.
+ * title filters, block words, keyword alerts, hidden apps) and the sticky notes; restoring merges, never replaces.
  */
 class BackupManager(private val context: Context) {
 
     private val dao = AppDatabase.getInstance(context).notificationDao()
+    private val noteDao = AppDatabase.getInstance(context).noteDao()
     private val prefs = UserPreferences(context)
 
     /** Writes every active notification as CSV to [uri]; returns how many rows were written. */
@@ -71,6 +73,17 @@ class BackupManager(private val context: Context) {
             json.name(KEY_HIDDEN_APPS).stringArray(prefs.hiddenApps.first())
             json.name(KEY_TITLE_FILTERS).stringSetMap(prefs.allTitleFilters.first())
             json.name(KEY_BLOCK_WORDS).stringSetMap(prefs.allBlockWords.first())
+            json.name(KEY_NOTES).beginArray()
+            noteDao.getAll().forEach { note ->
+                json.beginObject()
+                json.name("text").value(note.text)
+                json.name("author").value(note.author)
+                json.name("style").value(note.style)
+                json.name("handwriting").value(note.handwriting)
+                json.name("createdAt").value(note.createdAt)
+                json.endObject()
+            }
+            json.endArray()
             json.name(KEY_NOTIFICATIONS).beginArray()
             forEachActiveRow { row ->
                 json.beginObject()
@@ -85,6 +98,7 @@ class BackupManager(private val context: Context) {
                 json.name("conversationName").value(row.conversationName)
                 row.deletedAt?.let { json.name("deletedAt").value(it) }
                 if (row.deletedGuess) json.name("deletedGuess").value(true)
+                if (row.deletedHidden) json.name("deletedHidden").value(true)
                 if (row.isArchived) json.name("isArchived").value(true)
                 if (row.isPinned) json.name("isPinned").value(true)
                 json.endObject()
@@ -120,6 +134,7 @@ class BackupManager(private val context: Context) {
                     KEY_BLOCK_WORDS -> json.readStringSetMap().forEach { (pkg, words) ->
                         words.forEach { prefs.addBlockWord(pkg, it) }
                     }
+                    KEY_NOTES -> readNotes(json)
                     KEY_NOTIFICATIONS -> {
                         if (!sawFormat) throw BackupFormatException()
                         added = readNotifications(json)
@@ -145,7 +160,9 @@ class BackupManager(private val context: Context) {
         json.beginArray()
         while (json.hasNext()) {
             val row = json.readNotification() ?: continue
-            if (!dao.hasExactRow(row.packageName, row.receivedAt, row.title, row.message)) {
+            if (dao.unpurgeExactRow(row.packageName, row.receivedAt, row.title, row.message) > 0) {
+                added++
+            } else if (!dao.hasExactRow(row.packageName, row.receivedAt, row.title, row.message)) {
                 batch += row
                 if (batch.size >= CHUNK) flush()
             }
@@ -153,6 +170,29 @@ class BackupManager(private val context: Context) {
         json.endArray()
         flush()
         return added
+    }
+
+    /** Adds the sticky notes that are not on this phone's wall yet. */
+    private suspend fun readNotes(json: JsonReader) {
+        val known = noteDao.getAll().mapTo(HashSet()) { it.createdAt to it.text }
+        json.beginArray()
+        while (json.hasNext()) {
+            var note = NoteEntity(text = "", author = "", style = "", handwriting = false, createdAt = 0)
+            json.beginObject()
+            while (json.hasNext()) {
+                when (json.nextName()) {
+                    "text" -> note = note.copy(text = json.nextString())
+                    "author" -> note = note.copy(author = json.nextString())
+                    "style" -> note = note.copy(style = json.nextString())
+                    "handwriting" -> note = note.copy(handwriting = json.nextBoolean())
+                    "createdAt" -> note = note.copy(createdAt = json.nextLong())
+                    else -> json.skipValue()
+                }
+            }
+            json.endObject()
+            if (note.text.isNotBlank() && known.add(note.createdAt to note.text)) noteDao.save(note)
+        }
+        json.endArray()
     }
 
     /** Truncating mode first (so a shorter file never keeps old bytes); not every provider has it. */
@@ -183,6 +223,7 @@ class BackupManager(private val context: Context) {
         var conversationName: String? = null
         var deletedAt: Long? = null
         var deletedGuess = false
+        var deletedHidden = false
         var isArchived = false
         var isPinned = false
         beginObject()
@@ -204,6 +245,7 @@ class BackupManager(private val context: Context) {
                 "conversationName" -> conversationName = nextString()
                 "deletedAt" -> deletedAt = nextLong()
                 "deletedGuess" -> deletedGuess = nextBoolean()
+                "deletedHidden" -> deletedHidden = nextBoolean()
                 "isArchived" -> isArchived = nextBoolean()
                 "isPinned" -> isPinned = nextBoolean()
                 else -> skipValue()
@@ -223,7 +265,8 @@ class BackupManager(private val context: Context) {
             deletedAt = deletedAt,
             deletedGuess = deletedAt != null && deletedGuess,
             isArchived = isArchived,
-            isPinned = isPinned
+            isPinned = isPinned,
+            deletedHidden = deletedHidden
         )
     }
 
@@ -271,6 +314,7 @@ class BackupManager(private val context: Context) {
         const val KEY_HIDDEN_APPS = "hiddenApps"
         const val KEY_TITLE_FILTERS = "titleFilters"
         const val KEY_BLOCK_WORDS = "blockWords"
+        const val KEY_NOTES = "notes"
         const val KEY_NOTIFICATIONS = "notifications"
     }
 }

@@ -12,6 +12,14 @@ data class ConversationSummaryRow(
     val messageCount: Int
 )
 
+/** Someone who wrote one-to-one, for choosing who gets the auto reply. */
+data class ChatPersonRow(
+    val packageName: String,
+    val conversationKey: String,
+    val conversationName: String,
+    val latestReceivedAt: Long
+)
+
 /** A row's saved photo / voice note, to patch lists already on screen. */
 data class MediaRow(
     val id: Long,

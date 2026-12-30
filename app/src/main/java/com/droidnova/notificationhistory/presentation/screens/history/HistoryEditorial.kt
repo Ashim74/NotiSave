@@ -402,27 +402,43 @@ private fun AppIconBadge(packageName: String, appName: String, selected: Boolean
 
 /** One app on History's Apps tab: its logo and name on a white card in the app's colors. */
 @Composable
-internal fun EditorialAppCard(packageName: String, appName: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun EditorialAppCard(
+    packageName: String,
+    appName: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val colors = MaterialTheme.colorScheme
+    val container by animateColorAsState(
+        if (selected) colors.primaryContainer.copy(alpha = 0.7f) else colors.surfaceContainerLowest,
+        label = "editorialAppCard"
+    )
     val interaction = remember { MutableInteractionSource() }
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .pressScale(interaction, 0.98f)
             .clip(EditorialCardShape)
-            .combinedClickable(interactionSource = interaction, indication = ripple(), onClick = onClick),
+            .combinedClickable(
+                interactionSource = interaction,
+                indication = ripple(),
+                onClick = onClick,
+                onLongClick = onLongClick
+            ),
         shape = EditorialCardShape,
-        color = colors.surfaceContainerLowest,
+        color = container,
         border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.6f))
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .appColorWash(packageName, enabled = true)
+                .appColorWash(packageName, enabled = !selected)
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppIconBadge(packageName = packageName, appName = appName, selected = false)
+            AppIconBadge(packageName = packageName, appName = appName, selected = selected)
             Spacer(Modifier.width(12.dp))
             Text(
                 text = appName,

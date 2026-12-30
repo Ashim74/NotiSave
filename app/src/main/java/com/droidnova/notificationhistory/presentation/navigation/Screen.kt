@@ -28,6 +28,8 @@ sealed class Screens(val route: String) {
       fun createRoute(entry: String) = "keyword_rule/${Uri.encode(entry)}"
    }
    data object HiddenApps : Screens("HiddenApps")
+   data object AutoReply : Screens("AutoReply")
+   data object NotesWall : Screens("NotesWall")
    data object ReliabilitySetup : Screens("ReliabilitySetup")
    /** Debug builds only. */
    data object DeletionLog : Screens("DeletionLog")

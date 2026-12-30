@@ -24,8 +24,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.draw.clip
 import com.droidnova.notificationhistory.presentation.components.EmptyState
+import com.droidnova.notificationhistory.presentation.screens.conversations.isReplyUnlocked
 import com.droidnova.notificationhistory.presentation.screens.conversations.rememberOpenChatToReply
 import com.droidnova.notificationhistory.presentation.components.HeaderButton
+import com.droidnova.notificationhistory.presentation.components.SelectionTopBar
+import androidx.activity.compose.BackHandler
+import androidx.compose.ui.res.pluralStringResource
 import com.droidnova.notificationhistory.presentation.components.HistoryAppIcon
 import com.droidnova.notificationhistory.presentation.components.tintedCardColor
 import com.droidnova.notificationhistory.presentation.ui.theme.Dimens
@@ -156,9 +160,27 @@ fun AppHistoryScreen(
             }
     }
 
+    // Long-press selection on this app's notifications, as on History's All list.
+    var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
+    var showBulkDeleteConfirm by remember { mutableStateOf(false) }
+    val isSelecting = selectedIds.isNotEmpty()
+    val toggleSelection = { id: Long ->
+        selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
+    }
+    LaunchedEffect(notifications) {
+        val loadedIds = notifications.mapTo(HashSet()) { it.id }
+        selectedIds = selectedIds.filterTo(HashSet()) { it in loadedIds }
+    }
+    BackHandler(enabled = isSelecting) { selectedIds = emptySet() }
+
     Scaffold(
         topBar = {
-            AnimatedContent(
+            if (isSelecting) SelectionTopBar(
+                count = selectedIds.size,
+                onCancel = { selectedIds = emptySet() },
+                onSelectAll = { selectedIds = notifications.mapTo(HashSet()) { it.id } },
+                onDelete = { showBulkDeleteConfirm = true }
+            ) else AnimatedContent(
                 targetState = isSearchActive,
                 transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
                 label = "appHistoryTopBar"
@@ -284,7 +306,10 @@ fun AppHistoryScreen(
                 PillTabs(
                     tabs = AppTab.entries.map { it.tab },
                     selectedIndex = tab.ordinal,
-                    onSelected = { tab = AppTab.entries[it] }
+                    onSelected = {
+                        tab = AppTab.entries[it]
+                        selectedIds = emptySet()
+                    }
                 )
             }
             if (hasChats && tab == AppTab.Chats) {
@@ -341,7 +366,11 @@ fun AppHistoryScreen(
                                 modifier = Modifier.animateItem(),
                                 notification = item,
                                 searchQuery = searchQuery,
-                                onClick = { selectedNotification = item },
+                                onClick = {
+                                    if (isSelecting) toggleSelection(item.id) else selectedNotification = item
+                                },
+                                onLongClick = { toggleSelection(item.id) },
+                                selected = item.id in selectedIds,
                                 shape = shape,
                                 spacing = GroupRowGap
                             )
@@ -374,6 +403,22 @@ fun AppHistoryScreen(
             notification = notification,
             onDismiss = { showDetailsDialog = null },
             mainViewModel = mainViewModel
+        )
+    }
+
+    if (showBulkDeleteConfirm && isSelecting) {
+        DeleteConfirmationDialog(
+            message = pluralStringResource(
+                R.plurals.delete_selected_confirmation_message,
+                selectedIds.size,
+                selectedIds.size
+            ),
+            onConfirm = {
+                mainViewModel.moveNotificationsToTrash(selectedIds)
+                selectedIds = emptySet()
+                showBulkDeleteConfirm = false
+            },
+            onDismiss = { showBulkDeleteConfirm = false }
         )
     }
 
@@ -418,6 +463,10 @@ fun AppHistoryScreen(
                 MessageCard.share(context, notification)
                 selectedNotification = null
             },
+            onMakeNote = if (notification.text.isBlank()) null else ({
+                mainViewModel.startNote(notification.text, notification.title)
+                selectedNotification = null
+            }),
             onDelete = {
                 showDeleteConfirmDialog = notification
                 selectedNotification = null
@@ -434,7 +483,7 @@ fun AppHistoryScreen(
                     openChatToReply(key)
                 }
             },
-            replyLocked = !isPremium
+            replyLocked = !isReplyUnlocked(isPremium)
         )
     }
 }

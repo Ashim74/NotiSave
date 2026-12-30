@@ -42,6 +42,7 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.AutoDelete
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.BrightnessAuto
@@ -105,6 +106,7 @@ import com.droidnova.notificationhistory.presentation.components.ListRow
 import com.droidnova.notificationhistory.presentation.components.ProBadge
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
 import com.droidnova.notificationhistory.presentation.components.SectionHeader
+import com.droidnova.notificationhistory.presentation.components.glassShine
 import com.droidnova.notificationhistory.presentation.components.appearIn
 import com.droidnova.notificationhistory.presentation.components.pulsing
 import com.droidnova.notificationhistory.presentation.components.oemReliabilityStep
@@ -158,6 +160,7 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
     val debugPremium by mainViewModel.debugPremium.collectAsState()
     val keywordAlerts by mainViewModel.keywordAlerts.collectAsState()
     val hiddenApps by mainViewModel.hiddenApps.collectAsState()
+    val autoReply by mainViewModel.autoReply.collectAsState()
 
     // Backup, restore and export go through the system file picker, so no storage permission.
     fun report(@PluralsRes done: Int): (Result<Int>) -> Unit = { result ->
@@ -230,6 +233,59 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                     modifier = Modifier.appearIn(0),
                     onClick = { navController.navigate(Screens.ReliabilitySetup.route) }
                 )
+            }
+
+            item(key = "alerts") {
+                SettingsGroup(stringResource(R.string.settings_alerts_section), Modifier.appearIn(0)) {
+                    SettingRow(
+                        icon = Icons.AutoMirrored.Outlined.Reply,
+                        accent = AccentColors.Green,
+                        title = stringResource(R.string.auto_reply_title),
+                        shiny = true,
+                        value = stringResource(
+                            if (autoReply?.enabled == true) R.string.settings_value_on else R.string.settings_value_off
+                        ),
+                        onClick = { navController.navigate(Screens.AutoReply.route) }
+                    )
+                    SettingRow(
+                        icon = Icons.Outlined.DeleteForever,
+                        accent = AccentColors.Purple,
+                        title = stringResource(R.string.deleted_title),
+                        shiny = true,
+                        onClick = { navController.navigate(Screens.DeletedMessages.route) }
+                    )
+                    SettingRow(
+                        icon = Icons.Outlined.Sell,
+                        accent = AccentColors.Amber,
+                        title = stringResource(R.string.settings_keyword_alerts),
+                        shiny = true,
+                        value = if (keywordAlerts.isNotEmpty()) keywordAlerts.size.toString() else null,
+                        onClick = { navController.navigate(Screens.KeywordAlerts.route) }
+                    )
+                    // Free and on by default: one nudge a day, at the user's time, on days the
+                    // app wasn't opened.
+                    SettingRow(
+                        icon = Icons.Outlined.Alarm,
+                        accent = AccentColors.Blue,
+                        title = stringResource(R.string.settings_daily_reminder),
+                        trailing = { Switch(checked = dailyReminder, onCheckedChange = null) },
+                        onClick = {
+                            dailyReminder = !dailyReminder
+                            DailyReminder.setEnabled(context, dailyReminder)
+                        }
+                    )
+                    if (dailyReminder) {
+                        SettingRow(
+                            icon = Icons.Outlined.Schedule,
+                            accent = AccentColors.Blue,
+                            title = stringResource(R.string.settings_reminder_time),
+                            value = reminderTime.format(
+                                DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+                            ),
+                            onClick = { showReminderTimePicker = true }
+                        )
+                    }
+                }
             }
 
             // Debug builds only: test Premium features, or the free state, without a purchase.
@@ -456,47 +512,6 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                 }
             }
 
-            item(key = "alerts") {
-                SettingsGroup(stringResource(R.string.settings_alerts_section), Modifier.appearIn(5)) {
-                    SettingRow(
-                        icon = Icons.Outlined.DeleteForever,
-                        accent = AccentColors.Purple,
-                        title = stringResource(R.string.deleted_title),
-                        onClick = { navController.navigate(Screens.DeletedMessages.route) }
-                    )
-                    SettingRow(
-                        icon = Icons.Outlined.Sell,
-                        accent = AccentColors.Amber,
-                        title = stringResource(R.string.settings_keyword_alerts),
-                        value = if (keywordAlerts.isNotEmpty()) keywordAlerts.size.toString() else null,
-                        onClick = { navController.navigate(Screens.KeywordAlerts.route) }
-                    )
-                    // Free and on by default: one nudge a day, at the user's time, on days the
-                    // app wasn't opened.
-                    SettingRow(
-                        icon = Icons.Outlined.Alarm,
-                        accent = AccentColors.Blue,
-                        title = stringResource(R.string.settings_daily_reminder),
-                        trailing = { Switch(checked = dailyReminder, onCheckedChange = null) },
-                        onClick = {
-                            dailyReminder = !dailyReminder
-                            DailyReminder.setEnabled(context, dailyReminder)
-                        }
-                    )
-                    if (dailyReminder) {
-                        SettingRow(
-                            icon = Icons.Outlined.Schedule,
-                            accent = AccentColors.Blue,
-                            title = stringResource(R.string.settings_reminder_time),
-                            value = reminderTime.format(
-                                DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-                            ),
-                            onClick = { showReminderTimePicker = true }
-                        )
-                    }
-                }
-            }
-
             item(key = "app") {
                 SettingsGroup(stringResource(R.string.settings_app_section), Modifier.appearIn(6)) {
                     if (isPremium) {
@@ -702,15 +717,21 @@ private fun SettingRow(
     showChevron: Boolean? = null,
     /** A Premium feature the user doesn't have: a PRO tag replaces the trailing content. */
     locked: Boolean = false,
+    /** Shown as shining glass, for the features most worth finding. */
+    shiny: Boolean = false,
     trailing: (@Composable RowScope.() -> Unit)? = null,
     onClick: (() -> Unit)? = null
 ) {
+    val shape = RoundedCornerShape(16.dp)
     ListRow(
         title = title,
+        modifier = if (shiny) {
+            Modifier.padding(horizontal = 8.dp, vertical = 4.dp).glassShine(accent, shape)
+        } else Modifier,
         value = value,
         valueColor = valueColor,
         titleColor = titleColor,
-        shape = RoundedCornerShape(16.dp),
+        shape = shape,
         containerColor = Color.Transparent,
         leading = { IconBadge(icon, accent = accent, modifier = Modifier.size(38.dp)) },
         trailing = if (locked) ({ ProBadge() }) else trailing,

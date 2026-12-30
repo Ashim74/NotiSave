@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -67,7 +68,8 @@ class AppDatabaseMigrationTest {
                 AppDatabase.MIGRATION_1_2,
                 AppDatabase.MIGRATION_2_3,
                 AppDatabase.MIGRATION_3_4,
-                AppDatabase.MIGRATION_4_5
+                AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7,
+                AppDatabase.MIGRATION_7_8, AppDatabase.MIGRATION_8_9, AppDatabase.MIGRATION_9_10, AppDatabase.MIGRATION_10_11, AppDatabase.MIGRATION_11_12
             )
             .allowMainThreadQueries()
             .build()
@@ -140,7 +142,8 @@ class AppDatabaseMigrationTest {
                 AppDatabase.MIGRATION_1_2,
                 AppDatabase.MIGRATION_2_3,
                 AppDatabase.MIGRATION_3_4,
-                AppDatabase.MIGRATION_4_5
+                AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7,
+                AppDatabase.MIGRATION_7_8, AppDatabase.MIGRATION_8_9, AppDatabase.MIGRATION_9_10, AppDatabase.MIGRATION_10_11, AppDatabase.MIGRATION_11_12
             )
             .allowMainThreadQueries()
             .build()
@@ -213,7 +216,8 @@ class AppDatabaseMigrationTest {
                 AppDatabase.MIGRATION_1_2,
                 AppDatabase.MIGRATION_2_3,
                 AppDatabase.MIGRATION_3_4,
-                AppDatabase.MIGRATION_4_5
+                AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7,
+                AppDatabase.MIGRATION_7_8, AppDatabase.MIGRATION_8_9, AppDatabase.MIGRATION_9_10, AppDatabase.MIGRATION_10_11, AppDatabase.MIGRATION_11_12
             )
             .allowMainThreadQueries()
             .build()
@@ -246,6 +250,40 @@ class AppDatabaseMigrationTest {
             while (cursor.moveToNext()) indexNames += cursor.getString(nameColumn)
         }
         assertTrue("index_apps_conversationKey_isTrashed_receivedAt_id" in indexNames)
+    }
+
+    /** From the real v10 schema (app/schemas): Room itself checks the result against v11 on open. */
+    @Test
+    fun migrationFrom10To11KeepsOldTrashOutOfDeletedMessages() {
+        context.openOrCreateDatabase(databaseName, Context.MODE_PRIVATE, null).use { legacyDb ->
+            listOf(
+                "CREATE TABLE IF NOT EXISTS `apps` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `packageName` TEXT NOT NULL, `title` TEXT NOT NULL, `message` TEXT NOT NULL, `receivedAt` INTEGER NOT NULL, `notificationKey` TEXT, `contentFingerprint` TEXT, `conversationTitle` TEXT, `isTrashed` INTEGER NOT NULL DEFAULT 0, `trashedAt` INTEGER, `conversationKey` TEXT, `conversationName` TEXT, `deletedAt` INTEGER, `deletedGuess` INTEGER NOT NULL DEFAULT 0, `isArchived` INTEGER NOT NULL DEFAULT 0, `isPinned` INTEGER NOT NULL DEFAULT 0, `mediaPath` TEXT, `mediaType` TEXT, `messageTime` INTEGER, `originalMessage` TEXT, `editedAt` INTEGER)",
+                "CREATE INDEX IF NOT EXISTS `index_apps_receivedAt` ON `apps` (`receivedAt`)",
+                "CREATE INDEX IF NOT EXISTS `index_apps_packageName_receivedAt` ON `apps` (`packageName`, `receivedAt`)",
+                "CREATE INDEX IF NOT EXISTS `index_apps_notificationKey_contentFingerprint_receivedAt` ON `apps` (`notificationKey`, `contentFingerprint`, `receivedAt`)",
+                "CREATE INDEX IF NOT EXISTS `index_apps_isTrashed_receivedAt_id` ON `apps` (`isTrashed`, `receivedAt`, `id`)",
+                "CREATE INDEX IF NOT EXISTS `index_apps_isTrashed_trashedAt_id` ON `apps` (`isTrashed`, `trashedAt`, `id`)",
+                "CREATE INDEX IF NOT EXISTS `index_apps_conversationKey_isTrashed_receivedAt_id` ON `apps` (`conversationKey`, `isTrashed`, `receivedAt`, `id`)",
+                "CREATE TABLE IF NOT EXISTS `deleted_messages` (`notificationKey` TEXT NOT NULL, `messageTime` INTEGER NOT NULL, `deletedAt` INTEGER NOT NULL, PRIMARY KEY(`notificationKey`, `messageTime`))"
+            ).forEach(legacyDb::execSQL)
+            legacyDb.execSQL(
+                "INSERT INTO apps (id, packageName, title, message, receivedAt, isTrashed, trashedAt, deletedAt) VALUES " +
+                    "(1, 'com.whatsapp', 'Ali', 'Listed', 1000, 0, NULL, 1100), " +
+                    "(2, 'com.whatsapp', 'Ali', 'Trashed', 1000, 1, 1200, 1100), " +
+                    "(3, 'com.whatsapp', 'Ali', 'Plain', 1000, 1, 1200, NULL)"
+            )
+            legacyDb.version = 10
+        }
+
+        database = Room.databaseBuilder(context, AppDatabase::class.java, databaseName)
+            .addMigrations(AppDatabase.MIGRATION_10_11, AppDatabase.MIGRATION_11_12)
+            .allowMainThreadQueries()
+            .build()
+        val dao = checkNotNull(database).notificationDao()
+        runBlocking {
+            assertEquals(listOf("Listed"), dao.observeDeleted().first().map { it.message })
+            assertEquals(setOf("Trashed", "Plain"), dao.observeTrash().first().map { it.message }.toSet())
+        }
     }
 
     @Test
@@ -289,7 +327,8 @@ class AppDatabaseMigrationTest {
         }
 
         database = Room.databaseBuilder(context, AppDatabase::class.java, databaseName)
-            .addMigrations(AppDatabase.MIGRATION_4_5)
+            .addMigrations(AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7,
+                AppDatabase.MIGRATION_7_8, AppDatabase.MIGRATION_8_9, AppDatabase.MIGRATION_9_10, AppDatabase.MIGRATION_10_11, AppDatabase.MIGRATION_11_12)
             .allowMainThreadQueries()
             .build()
 
@@ -312,7 +351,8 @@ class AppDatabaseMigrationTest {
                 AppDatabase.MIGRATION_1_2,
                 AppDatabase.MIGRATION_2_3,
                 AppDatabase.MIGRATION_3_4,
-                AppDatabase.MIGRATION_4_5
+                AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7,
+                AppDatabase.MIGRATION_7_8, AppDatabase.MIGRATION_8_9, AppDatabase.MIGRATION_9_10, AppDatabase.MIGRATION_10_11, AppDatabase.MIGRATION_11_12
             )
             .allowMainThreadQueries()
             .build()

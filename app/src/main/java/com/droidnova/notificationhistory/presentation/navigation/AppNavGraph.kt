@@ -100,6 +100,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.droidnova.notificationhistory.presentation.components.PetalFall
 import com.droidnova.notificationhistory.presentation.screens.deleted.DeletedMessagesScreen
 import com.droidnova.notificationhistory.presentation.screens.media.SavedMediaScreen
+import com.droidnova.notificationhistory.presentation.screens.auto_reply.AutoReplyScreen
+import com.droidnova.notificationhistory.presentation.screens.notes.NoteEditorSheet
+import com.droidnova.notificationhistory.presentation.screens.notes.NotesWallScreen
 import com.droidnova.notificationhistory.presentation.screens.hidden.HiddenAppsScreen
 import com.droidnova.notificationhistory.presentation.screens.debug.DeletionLogScreen
 import com.droidnova.notificationhistory.presentation.screens.app_history.AppHistoryScreen
@@ -229,6 +232,39 @@ private fun MainShell(mainViewModel: MainViewModel, launchAction: LaunchAction) 
     }
     PremiumUpsell(mainViewModel, visible = showLaunchPremium, onDismiss = { showLaunchPremium = false })
 
+    // The sticky note editor opens over whichever screen asked for it.
+    val openNote by mainViewModel.openNote.collectAsState()
+    var showNotePremium by rememberSaveable { mutableStateOf(false) }
+    openNote?.let { note ->
+        NoteEditorSheet(
+            note = note,
+            isPremium = isPremium,
+            onSave = mainViewModel::saveNote,
+            onDelete = { mainViewModel.deleteNote(note) },
+            onPremium = { showNotePremium = true },
+            onDismiss = mainViewModel::closeNote
+        )
+    }
+    val noteLimitHit by mainViewModel.noteLimitHit.collectAsState()
+    PremiumUpsell(
+        mainViewModel,
+        visible = showNotePremium || noteLimitHit,
+        onDismiss = {
+            showNotePremium = false
+            mainViewModel.noteLimitShown()
+        }
+    )
+
+    // The first note a user makes opens the wall once, so they see where notes live.
+    val showFirstNote by mainViewModel.showFirstNote.collectAsState()
+    LaunchedEffect(showFirstNote) {
+        if (!showFirstNote) return@LaunchedEffect
+        mainViewModel.firstNoteShown()
+        if (navController.currentDestination?.route != Screens.NotesWall.route) {
+            navController.navigate(Screens.NotesWall.route)
+        }
+    }
+
     // A tapped keyword alert: its message opens over History.
     val openedFromAlert by mainViewModel.openedFromAlert.collectAsState()
     LaunchedEffect(openedFromAlert?.id) {
@@ -332,6 +368,12 @@ private fun MainShell(mainViewModel: MainViewModel, launchAction: LaunchAction) 
                 ) { entry ->
                     val keyword = entry.arguments?.getString(Screens.KeywordRule.ENTRY_ARG) ?: return@composable
                     KeywordRuleScreen(keyword, navController, mainViewModel)
+                }
+                composable(Screens.NotesWall.route) {
+                    NotesWallScreen(navController, mainViewModel)
+                }
+                composable(Screens.AutoReply.route) {
+                    AutoReplyScreen(navController, mainViewModel)
                 }
                 composable(Screens.HiddenApps.route) {
                     HiddenAppsScreen(navController, mainViewModel)

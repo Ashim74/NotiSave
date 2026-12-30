@@ -19,6 +19,12 @@ import com.droidnova.notificationhistory.utils.Analytics
 internal const val REPLY_SOURCE_ACTION_SHEET = "action_sheet"
 internal const val REPLY_SOURCE_CHAT = "chat"
 
+/** Replying is free for everyone for now; set to false to make it Premium again. */
+private const val REPLY_FREE_FOR_ALL = true
+
+/** Whether this user may reply from the app. */
+internal fun isReplyUnlocked(isPremium: Boolean): Boolean = REPLY_FREE_FOR_ALL || isPremium
+
 /** A free user tapped a crowned Reply; [source] says where. */
 internal fun logReplyLocked(context: Context, source: String) {
     Analytics.log(
@@ -29,9 +35,9 @@ internal fun logReplyLocked(context: Context, source: String) {
 }
 
 /**
- * Returns the action for a Reply tap. Replying is Premium: a free user gets the Premium sheet
- * instead. A Premium user goes to the chat, but the very first time sees [ReplyNoticeDialog]
- * and only continues once they tap "Got it".
+ * Returns the action for a Reply tap: opens the chat, but the very first time shows
+ * [ReplyNoticeDialog] and only continues once the user taps "Got it". While replying is locked
+ * (see [isReplyUnlocked]) it opens the Premium sheet instead.
  */
 @Composable
 fun rememberOpenChatToReply(
@@ -62,7 +68,7 @@ fun rememberOpenChatToReply(
 
     return { key ->
         when {
-            !isPremium -> {
+            !isReplyUnlocked(isPremium) -> {
                 logReplyLocked(context, REPLY_SOURCE_ACTION_SHEET)
                 showPremium = true
             }

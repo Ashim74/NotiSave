@@ -9,6 +9,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import com.droidnova.notificationhistory.R
 import com.droidnova.notificationhistory.core.permission.NotificationAccessChecker
 import com.droidnova.notificationhistory.data.datastore.UserPreferences
 import com.droidnova.notificationhistory.data.db.AppDatabase
@@ -25,6 +26,7 @@ import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -85,6 +87,10 @@ class NotificationListener : NotificationListenerService() {
     // Keyword alerts are free.
     @Volatile private var keywordRules: List<KeywordRule> = emptyList()
     @Volatile private var keywordQuietHours: TimeOfDayRange? = null
+
+    // WhatsApp auto reply (free for now, like replying from the app).
+    @Volatile private var autoReply = AutoReplySettings()
+    private val autoReplyGate = AutoReplyGate()
 
     // Premium features; each only acts while isPremium is true.
     @Volatile private var isPremium: Boolean = false
@@ -157,6 +163,7 @@ class NotificationListener : NotificationListenerService() {
         serviceScope.launch { prefs.keywordRules.collect { keywordRules = it } }
         serviceScope.launch { prefs.keywordQuietHours.collect { keywordQuietHours = it } }
         serviceScope.launch { prefs.saveMediaEnabled.collect { saveMediaEnabled = it } }
+        serviceScope.launch { prefs.autoReply.collect { autoReply = it } }
     }
 
     override fun onListenerConnected() {
@@ -387,6 +394,7 @@ class NotificationListener : NotificationListenerService() {
                     }
                 }
                 raiseAlerts(outcome, sourceIntent = notification.contentIntent)
+                if (messages.isNotEmpty()) maybeAutoReply(dao, notification, outcome)
                 // Debounced, and a no-op when no widget is on the home screen.
                 if (outcome.saved.isNotEmpty() || outcome.recovered.isNotEmpty()) {
                     WidgetUpdater.request(applicationContext)
@@ -675,6 +683,47 @@ class NotificationListener : NotificationListenerService() {
                     quiet = quiet,
                     canMute = isPremium
                 )
+            }
+        }
+    }
+
+    /** Answers a new one-to-one WhatsApp message when the user turned auto reply on (see [AutoReply]). */
+    private fun maybeAutoReply(dao: NotificationDao, notification: Notification, outcome: CaptureOutcome) {
+        val newest = outcome.saved.maxByOrNull { it.receivedAt } ?: return
+        val chat = newest.conversationKey ?: return
+        val now = System.currentTimeMillis()
+        if (!AutoReply.shouldAnswer(
+                settings = autoReply.forPlan(isPremium),
+                packageName = newest.packageName,
+                conversationKey = chat,
+                isGroup = NotificationConversationDetector.isGroup(notification),
+                messageAt = newest.receivedAt,
+                lastOwnMessageAt = NotificationContentExtractor.lastOwnMessageAt(notification),
+                lastAutoReplyAt = AutoReplyLog.lastSentAt(applicationContext, chat),
+                now = now
+            )
+        ) return
+        if (!autoReply.isActiveNow(applicationContext)) return
+        if (!autoReplyGate.tryTake(chat, now)) return
+        serviceScope.launch {
+            var sent = false
+            try {
+                // Also covers replies sent before a restart, which the gate no longer knows.
+                if (dao.hasOwnReplySince(chat, now - AutoReply.COOLDOWN_MS)) return@launch
+                delay(AutoReply.DELAY_MS)
+                // Turned off, no longer chosen, answered from the app, or the phone unlocked, while waiting.
+                val settings = autoReply.forPlan(isPremium)
+                if (!settings.enabled || !settings.allows(chat) || !settings.isActiveNow(applicationContext)) return@launch
+                if (dao.hasOwnReplySince(chat, now)) return@launch
+                val text = settings.message.ifBlank { getString(R.string.auto_reply_default) }
+                sent = ReplySender.send(applicationContext, chat, text)
+                if (sent) AutoReplyLog.sent(applicationContext, chat, System.currentTimeMillis())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                CrashReporter.record(t)
+            } finally {
+                if (!sent) autoReplyGate.release(chat)
             }
         }
     }

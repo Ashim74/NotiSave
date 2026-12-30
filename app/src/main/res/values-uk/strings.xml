@@ -747,7 +747,7 @@
     <string name="deleted_not_deleted_confirm">Прибрати</string>
     <string name="alert_possibly_deleted_title">%1$s, можливо, видалив(ла) повідомлення</string>
     <string name="deleted_clear_all_title">Видалити все?</string>
-    <string name="deleted_clear_all_text">Вони потраплять у кошик.</string>
+    <string name="deleted_clear_all_text">Їх буде видалено лише з цього списку. Історія та фото залишаться. Цю дію не можна скасувати.</string>
     <string name="settings_setup_title">Дозволи</string>
     <string name="settings_setup_desc">Усе в одному місці</string>
     <!-- Message as a picture; deleted mark in chats -->
@@ -756,8 +756,6 @@
     <string name="message_card_footer">Збережено в %1$s</string>
     <string name="message_card_chooser">Поділитися повідомленням</string>
     <string name="message_card_failed">Не вдалося створити зображення</string>
-    <string name="chat_deleted">Видалено</string>
-    <string name="chat_possibly_deleted">Можливо, видалено</string>
     <string name="keyword_list_header">Ваші ключові слова</string>
     <string name="keyword_apps_choose">Вибрати застосунки</string>
     <string name="keyword_messages_title">Повідомлення</string>
@@ -774,6 +772,9 @@
     <string name="keyword_delete_all_title">Видалити всі повідомлення?</string>
     <string name="keyword_delete_all">Видалити всі</string>
     <string name="premium_sheet_benefit_keywords">Необмежені сповіщення за словами, фільтр застосунків і тихі години</string>
+    <string name="premium_sheet_benefit_auto_reply">Автовідповідь більшій кількості людей у заданий час</string>
+    <string name="premium_sheet_benefit_schedule">Більше запланованих повідомлень</string>
+    <string name="premium_sheet_benefit_notes">Безлімітні стікери та особливий папір</string>
     <string name="keyword_free_limit">Безкоштовно: 1 ключове слово. Більше — у Premium.</string>
     <string name="keyword_premium_needed">Premium: сповіщення призупинено</string>
     <string name="keyword_tap_hint">Торкніться слова, щоб побачити його повідомлення</string>
@@ -859,4 +860,68 @@
     <string name="app_update_message">Оновіть зараз, щоб отримати нові функції та виправлення.</string>
     <string name="app_update_button">Оновити застосунок</string>
     <string name="app_update_later">Пізніше</string>
+    <string name="quick_reply_later">Відповім трохи пізніше</string>
+    <string name="quick_reply_edit">Змінити</string>
+    <string name="quick_reply_title">Швидкі відповіді</string>
+    <string name="quick_reply_sending">Надсилання: %1$s</string>
+    <string name="quick_reply_new">Нова швидка відповідь</string>
+    <string name="quick_reply_remove">Видалити: %1$s</string>
+    <string-array name="quick_replies">
+        <item>Добре</item>
+        <item>Уже в дорозі</item>
+        <item>Зателефоную пізніше</item>
+        <item>Зараз не можу говорити</item>
+        <item>Дякую!</item>
+    </string-array>
+    <string name="photo_send">Надіслати фото</string>
+    <string name="photo_choose_chat">Виберіть чат і надішліть</string>
+    <string name="photo_send_failed">Не вдалося надіслати фото</string>
+    <string name="auto_reply_title">Автовідповідь WhatsApp</string>
+    <string name="auto_reply_switch">Відповідати автоматично</string>
+    <string name="auto_reply_default">Зараз не можу говорити. Скоро відповім.</string>
+    <string name="auto_reply_message">Текст відповіді</string>
+    <string name="auto_reply_saved">Збережено</string>
+    <string name="auto_reply_save_whatsapp">Зберігати повідомлення WhatsApp</string>
+    <string name="menu_send_suggestions">Надіслати пропозиції</string>
+    <string name="auto_reply_who_title">Хто отримає</string>
+    <string name="auto_reply_choose">Вибрати людей</string>
+    <string name="auto_reply_when_title">Коли відповідати</string>
+    <string name="auto_reply_when_always">Завжди</string>
+    <string name="auto_reply_when_locked">Лише коли телефон заблоковано</string>
+    <string name="auto_reply_when_set_time">Вказати час</string>
+    <string name="auto_reply_repeat_title">Надіслати тій самій людині знову</string>
+    <string name="auto_reply_note">Надсилається через 5 секунд після повідомлення, у групи — ніколи.</string>
+    <string name="auto_reply_people_empty">Люди з\'являться тут після того, як напишуть вам у WhatsApp.</string>
+    <string name="auto_reply_repeat_hour">Через 1 годину</string>
+    <string name="auto_reply_repeat_day">Через 1 день</string>
+    <string name="auto_reply_repeat_never">Ніколи</string>
+
+    <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
+    <string name="schedule_message">Запланувати повідомлення</string>
+    <string name="schedule_hint">Напишіть повідомлення, щоб надіслати пізніше</string>
+    <string name="schedule_info">Повідомлення надішлеться саме у вибраний час. Якщо ви прочитаєте чат раніше, ми нагадаємо його надіслати.</string>
+    <string name="schedule_row">Заплановано, %1$s: %2$s</string>
+    <string name="schedule_cancel">Скасувати заплановане повідомлення</string>
+    <string name="schedule_due_title">Час написати: %1$s</string>
+    <string name="schedule_due_tap">Натисніть, щоб надіслати</string>
+    <string name="schedule_channel">Заплановані повідомлення</string>
+
+    <!-- Sticky notes made from messages, and the wall that shows them. -->
+    <string name="notes_wall_title">Стіна нотаток</string>
+    <string name="note_make">Зробити стікер</string>
+    <string name="note_new">Нова нотатка</string>
+    <string name="note_hint">Напишіть щось…</string>
+    <string name="note_saved">Збережено на стіні нотаток</string>
+    <string name="note_deleted">Нотатку видалено</string>
+    <string name="note_handwriting">Рукописний шрифт</string>
+    <string name="note_paper">Папір %1$d</string>
+    <string name="notes_empty">Нотаток ще немає</string>
+    <string name="notes_empty_desc">Відкрийте повідомлення й натисніть «Зробити стікер» або напишіть свою нотатку.</string>
+    <string name="new_year_wish">З Новим роком</string>
+    <string name="new_year_text">Нехай рік буде чудовим</string>
+    <string name="new_year_channel">Вітання</string>
+    <string name="note_from_message">З повідомлення</string>
+    <string name="note_write_own">Написати самостійно</string>
+    <string name="note_pick_hint">Торкніться повідомлення, потім «Зробити стікер»</string>
+    <string name="note_tip">Збережіть це повідомлення як стікер 👇</string>
 </resources>

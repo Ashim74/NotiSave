@@ -198,7 +198,7 @@ private fun restingPose(): MascotPose {
 }
 
 /** A four-point twinkle star. */
-private fun DrawScope.sparkle(center: Offset, r: Float, color: Color) {
+internal fun DrawScope.sparkle(center: Offset, r: Float, color: Color) {
     val p = Path().apply {
         moveTo(center.x, center.y - r)
         quadraticTo(center.x, center.y, center.x + r, center.y)

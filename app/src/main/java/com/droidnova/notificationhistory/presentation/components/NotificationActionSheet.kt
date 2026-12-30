@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.presentation.components
 
+import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.outlined.Reply
+import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Star
@@ -41,9 +43,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,7 +88,7 @@ fun NotificationActionSheet(
     notification: NotificationModel? = null,
     /** Opens the chat to reply from; null hides the action (not a chat message, or already there). */
     onReply: (() -> Unit)? = null,
-    /** Reply is Premium: free users see a crown on it, and [onReply] opens the Premium sheet. */
+    /** Shows a crown on Reply; [onReply] then opens the Premium sheet. */
     replyLocked: Boolean = false,
     /** Important on / off; null hides the action. */
     onToggleArchive: (() -> Unit)? = null,
@@ -94,6 +98,8 @@ fun NotificationActionSheet(
     isPinned: Boolean = false,
     /** Shares the message as a picture (MessageCard); null hides the action. */
     onShareImage: (() -> Unit)? = null,
+    /** Turns the message into a sticky note; null hides the action. */
+    onMakeNote: (() -> Unit)? = null,
 ) {
     val haptic = rememberSoftHaptic()
     val context = LocalContext.current
@@ -178,6 +184,26 @@ fun NotificationActionSheet(
                     modifier = Modifier.appearIn(tiles.size)
                 )
             }
+            if (onMakeNote != null) {
+                if (rememberNoteTip()) {
+                    Text(
+                        text = stringResource(R.string.note_tip),
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center
+                    )
+                }
+                WideButton(
+                    icon = Icons.AutoMirrored.Outlined.StickyNote2,
+                    label = stringResource(R.string.note_make),
+                    container = MaterialTheme.colorScheme.surfaceContainerLow,
+                    content = MaterialTheme.colorScheme.primary,
+                    onClick = onMakeNote,
+                    modifier = Modifier.appearIn(tiles.size)
+                )
+            }
             WideButton(
                 icon = Icons.Outlined.DeleteOutline,
                 label = stringResource(R.string.move_to_trash),
@@ -188,6 +214,16 @@ fun NotificationActionSheet(
             )
         }
     }
+}
+
+/** True while the first sheet with a "Make sticky note" button is open, never again after it. */
+@Composable
+private fun rememberNoteTip(): Boolean {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("notes", Context.MODE_PRIVATE) }
+    val show = rememberSaveable { !prefs.getBoolean("tip_shown", false) }
+    LaunchedEffect(Unit) { if (show) prefs.edit().putBoolean("tip_shown", true).apply() }
+    return show
 }
 
 @Composable

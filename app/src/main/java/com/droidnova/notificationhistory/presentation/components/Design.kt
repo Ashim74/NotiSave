@@ -3,6 +3,7 @@ package com.droidnova.notificationhistory.presentation.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
@@ -48,10 +49,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -62,7 +67,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.droidnova.notificationhistory.R
 import com.droidnova.notificationhistory.presentation.ui.theme.AccentColors
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.sin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /*
  * The visual language shared with the developer's other apps (Secret Calculator, Speedometer):
@@ -146,6 +155,60 @@ fun Modifier.pulsing(minScale: Float = 0.85f, periodMillis: Int = 1400, breaths:
     )
     graphicsLayer { scaleX = scale; scaleY = scale }
 }
+
+/**
+ * See-through tinted glass with a bright rim. A band of light crosses it [sweeps] times while small
+ * stars twinkle; then all of it rests, so a screen left open stops redrawing.
+ */
+fun Modifier.glassShine(accent: Color, shape: Shape, sweeps: Int = 3): Modifier = composed {
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val light = Color.White.copy(alpha = if (dark) 0.22f else 0.75f)
+    val progress = remember { Animatable(0f) }
+    val twinkle = remember { Animatable(0f) }
+    val star = if (dark) Color.White else accent
+    LaunchedEffect(Unit) {
+        launch { twinkle.animateTo(sweeps.toFloat(), tween(sweeps * 2000, easing = LinearEasing)) }
+        repeat(sweeps) {
+            delay(700)
+            progress.snapTo(0f)
+            progress.animateTo(1f, tween(1300, easing = FastOutSlowInEasing))
+        }
+    }
+    clip(shape)
+        .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.26f), accent.copy(alpha = 0.07f))))
+        .border(1.dp, Brush.linearGradient(listOf(light, accent.copy(alpha = 0.35f), light.copy(alpha = 0.08f))), shape)
+        // Behind the content, so the text stays readable while the light passes.
+        .drawBehind {
+            val at = progress.value
+            if (at > 0f && at < 1f) {
+                val band = size.width * 0.3f
+                val x = -band + at * (size.width + 2 * band)
+                drawRect(
+                    Brush.linearGradient(
+                        listOf(Color.Transparent, light, Color.Transparent),
+                        start = Offset(x - band / 2, 0f),
+                        end = Offset(x + band / 2, size.height)
+                    )
+                )
+            }
+            GLASS_STARS.forEachIndexed { i, (x, y, radius) ->
+                val glow = abs(sin((twinkle.value + i * 0.27f) * PI.toFloat()))
+                sparkle(
+                    Offset(size.width * x, size.height * y),
+                    radius.dp.toPx() * (0.6f + 0.4f * glow),
+                    star.copy(alpha = 0.2f + 0.7f * glow)
+                )
+            }
+        }
+}
+
+/** Where the stars of [glassShine] sit (parts of its width and height) and their size in dp. */
+private val GLASS_STARS = listOf(
+    Triple(0.56f, 0.30f, 5f),
+    Triple(0.64f, 0.72f, 4f),
+    Triple(0.71f, 0.26f, 6f),
+    Triple(0.78f, 0.66f, 4.5f)
+)
 
 /**
  * A round badge holding an icon, the lead of every row. With [accent] the badge takes that color

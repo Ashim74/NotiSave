@@ -150,6 +150,7 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import com.droidnova.notificationhistory.presentation.components.fitToWidth
 import com.droidnova.notificationhistory.presentation.navigation.Screens
 import com.droidnova.notificationhistory.presentation.screens.conversations.ConversationListContent
+import com.droidnova.notificationhistory.presentation.screens.conversations.isReplyUnlocked
 import com.droidnova.notificationhistory.presentation.screens.conversations.rememberOpenChatToReply
 import com.droidnova.notificationhistory.presentation.ui.theme.Dimens
 import com.droidnova.notificationhistory.presentation.ui.theme.ScreenListContentPadding
@@ -206,7 +207,24 @@ fun HistoryScreen(
     // Long-press selection on the All list; ids that leave the list drop out of the selection.
     var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
     var showBulkDeleteConfirm by remember { mutableStateOf(false) }
-    val isSelecting = selectedIds.isNotEmpty()
+    // The Apps tab selects whole apps; deleting them trashes every notification they have.
+    var selectedApps by remember { mutableStateOf(emptySet<String>()) }
+    var appDeleteIds by remember { mutableStateOf<Set<Long>?>(null) }
+    val scope = rememberCoroutineScope()
+    val selectedCount = if (view == HistoryView.Apps) selectedApps.size else selectedIds.size
+    val isSelecting = selectedCount > 0
+    val clearSelection = {
+        selectedIds = emptySet()
+        selectedApps = emptySet()
+    }
+    val toggleApp = { packageName: String ->
+        selectedApps = if (packageName in selectedApps) selectedApps - packageName else selectedApps + packageName
+    }
+    val visibleApps = appSummaries.filter { app ->
+        searchQuery.isBlank() ||
+            app.appName.contains(searchQuery.trim(), ignoreCase = true) ||
+            app.packageName.contains(searchQuery.trim(), ignoreCase = true)
+    }
     val toggleSelection = { id: Long ->
         selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
     }
@@ -215,9 +233,13 @@ fun HistoryScreen(
         val loadedIds = (pinned + packages.value).mapTo(HashSet()) { it.id }
         selectedIds = selectedIds.filterTo(HashSet()) { it in loadedIds }
     }
-    BackHandler(enabled = isSelecting) { selectedIds = emptySet() }
+    LaunchedEffect(appSummaries) {
+        val present = appSummaries.mapTo(HashSet()) { it.packageName }
+        selectedApps = selectedApps.filterTo(HashSet()) { it in present }
+    }
+    BackHandler(enabled = isSelecting) { clearSelection() }
 
-    LaunchedEffect(view) { selectedIds = emptySet() }
+    LaunchedEffect(view) { clearSelection() }
     // "Search" launcher shortcut: land on the flat list with the search field open.
     val searchFocusRequested by mainViewmodel.historySearchFocusRequested.collectAsState()
     LaunchedEffect(searchFocusRequested) {
@@ -256,15 +278,15 @@ fun HistoryScreen(
                                 AnimatedText(
                                     text = pluralStringResource(
                                         R.plurals.history_selected_count,
-                                        selectedIds.size,
-                                        selectedIds.size
+                                        selectedCount,
+                                        selectedCount
                                     ),
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold
                                 )
                             },
                             navigationIcon = {
-                                IconButton(onClick = { selectedIds = emptySet() }) {
+                                IconButton(onClick = clearSelection) {
                                     Icon(
                                         imageVector = Icons.Default.Close,
                                         contentDescription = stringResource(R.string.content_description_cancel_selection)
@@ -273,14 +295,26 @@ fun HistoryScreen(
                             },
                             actions = {
                                 TextButton(onClick = {
-                                    selectedIds = (pinned + packages.value).mapTo(HashSet()) { it.id }
+                                    if (view == HistoryView.Apps) {
+                                        selectedApps = visibleApps.mapTo(HashSet()) { it.packageName }
+                                    } else {
+                                        selectedIds = (pinned + packages.value).mapTo(HashSet()) { it.id }
+                                    }
                                 }) {
                                     Text(stringResource(R.string.history_select_all))
                                 }
                                 HeaderButton(
                                     icon = Icons.Outlined.DeleteOutline,
                                     contentDescription = stringResource(R.string.move_to_trash),
-                                    onClick = { showBulkDeleteConfirm = true },
+                                    onClick = {
+                                        if (view == HistoryView.Apps) {
+                                            scope.launch {
+                                                appDeleteIds = mainViewmodel.activeNotificationIds(selectedApps)
+                                            }
+                                        } else {
+                                            showBulkDeleteConfirm = true
+                                        }
+                                    },
                                     tint = MaterialTheme.colorScheme.error,
                                     modifier = Modifier.padding(end = 8.dp)
                                 )
@@ -386,16 +420,18 @@ fun HistoryScreen(
                 HistoryView.Apps -> AppHistoryContent(
                     modifier = Modifier.weight(1f),
                     isRefreshing = isRefreshing,
-                    packages = appSummaries.filter { app ->
-                        searchQuery.isBlank() ||
-                            app.appName.contains(searchQuery.trim(), ignoreCase = true) ||
-                            app.packageName.contains(searchQuery.trim(), ignoreCase = true)
-                    },
+                    packages = visibleApps,
+                    selectedApps = selectedApps,
                     searchQuery = searchQuery,
                     onClearSearch = clearSearch,
                     onAppClick = { packageName ->
-                        navController.navigate(Screens.AppsNotificationListScreen.createRoute(packageName))
+                        if (isSelecting) {
+                            toggleApp(packageName)
+                        } else {
+                            navController.navigate(Screens.AppsNotificationListScreen.createRoute(packageName))
+                        }
                     },
+                    onAppLongClick = toggleApp,
                     onRefresh = { mainViewmodel.refreshHistory() },
                     onManageApps = openManageApps
                 )
@@ -446,6 +482,18 @@ fun HistoryScreen(
         )
     }
 
+    appDeleteIds?.let { ids ->
+        DeleteConfirmationDialog(
+            message = pluralStringResource(R.plurals.delete_selected_confirmation_message, ids.size, ids.size),
+            onConfirm = {
+                mainViewmodel.moveNotificationsToTrash(ids)
+                clearSelection()
+                appDeleteIds = null
+            },
+            onDismiss = { appDeleteIds = null }
+        )
+    }
+
     if (showBulkDeleteConfirm && isSelecting) {
         DeleteConfirmationDialog(
             message = pluralStringResource(
@@ -493,6 +541,10 @@ fun HistoryScreen(
                 MessageCard.share(context, notification)
                 selectedNotification = null
             },
+            onMakeNote = if (notification.text.isBlank()) null else ({
+                mainViewmodel.startNote(notification.text, notification.title)
+                selectedNotification = null
+            }),
             onDelete = {
                 showDeleteConfirmDialog = notification
                 selectedNotification = null
@@ -517,7 +569,7 @@ fun HistoryScreen(
                     openChatToReply(key)
                 }
             },
-            replyLocked = !isPremium
+            replyLocked = !isReplyUnlocked(isPremium)
         )
     }
 }//historyScreen
@@ -1171,6 +1223,8 @@ fun AppHistoryContent(
     searchQuery: String = "",
     onClearSearch: () -> Unit = {},
     onAppClick: (String) -> Unit,
+    selectedApps: Set<String> = emptySet(),
+    onAppLongClick: (String) -> Unit = {},
     onRefresh: () -> Unit,
     onManageApps: () -> Unit
 ) {
@@ -1205,7 +1259,9 @@ fun AppHistoryContent(
                     EditorialAppCard(
                         packageName = latest.packageName,
                         appName = latest.appName.ifBlank { latest.packageName },
+                        selected = latest.packageName in selectedApps,
                         onClick = { onAppClick(latest.packageName) },
+                        onLongClick = { onAppLongClick(latest.packageName) },
                         modifier = Modifier
                             .animateItem()
                             .appearIn(index)

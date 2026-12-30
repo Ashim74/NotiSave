@@ -193,6 +193,7 @@ fun HomeScreen(
         }
     }
 
+    val notes by viewmodel.notes.collectAsState()
     val perches = remember { ButterflyPerches() }
     Box(Modifier.fillMaxSize()) {
         Scaffold(
@@ -249,6 +250,8 @@ fun HomeScreen(
                 },
                 keywordCount = keywordAlerts.size,
                 onKeywordAlerts = { navController.navigate(Screens.KeywordAlerts.route) },
+                noteCount = notes?.size ?: 0,
+                onNotes = { navController.navigate(Screens.NotesWall.route) },
                 perches = perches
             )
         }

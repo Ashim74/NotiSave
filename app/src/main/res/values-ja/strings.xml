@@ -684,7 +684,7 @@
     <string name="deleted_not_deleted_confirm">外す</string>
     <string name="alert_possibly_deleted_title">%1$s がメッセージを削除した可能性があります</string>
     <string name="deleted_clear_all_title">すべて削除しますか？</string>
-    <string name="deleted_clear_all_text">ゴミ箱に移動します。</string>
+    <string name="deleted_clear_all_text">この一覧からのみ削除されます。履歴と写真は残ります。この操作は元に戻せません。</string>
     <string name="settings_setup_title">権限</string>
     <string name="settings_setup_desc">すべてを1か所で</string>
     <!-- Message as a picture; deleted mark in chats -->
@@ -693,8 +693,6 @@
     <string name="message_card_footer">%1$sで保存</string>
     <string name="message_card_chooser">メッセージを共有</string>
     <string name="message_card_failed">画像を作成できませんでした</string>
-    <string name="chat_deleted">削除済み</string>
-    <string name="chat_possibly_deleted">削除された可能性</string>
     <string name="keyword_list_header">登録したキーワード</string>
     <string name="keyword_apps_choose">アプリを選ぶ</string>
     <string name="keyword_messages_title">メッセージ</string>
@@ -711,6 +709,9 @@
     <string name="keyword_delete_all_title">すべてのメッセージを削除しますか？</string>
     <string name="keyword_delete_all">すべて削除</string>
     <string name="premium_sheet_benefit_keywords">キーワード通知が無制限、アプリ絞り込み、通知を鳴らさない時間</string>
+    <string name="premium_sheet_benefit_auto_reply">もっと多くの人に、設定した時間に自動返信</string>
+    <string name="premium_sheet_benefit_schedule">もっと多くのメッセージを予約</string>
+    <string name="premium_sheet_benefit_notes">付箋が無制限、特別な用紙も</string>
     <string name="keyword_free_limit">無料プラン: キーワード1個まで。もっと使うにはPremium。</string>
     <string name="keyword_premium_needed">Premium: 通知は停止中</string>
     <string name="keyword_tap_hint">キーワードをタップしてメッセージを見る</string>
@@ -784,4 +785,68 @@
     <string name="app_update_message">今すぐ更新して、最新の機能と修正をご利用ください。</string>
     <string name="app_update_button">アプリを更新</string>
     <string name="app_update_later">後で</string>
+    <string name="quick_reply_later">後で返信します</string>
+    <string name="quick_reply_edit">編集</string>
+    <string name="quick_reply_title">クイック返信</string>
+    <string name="quick_reply_sending">送信中: %1$s</string>
+    <string name="quick_reply_new">新しいクイック返信</string>
+    <string name="quick_reply_remove">%1$s を削除</string>
+    <string-array name="quick_replies">
+        <item>了解です</item>
+        <item>向かっています</item>
+        <item>後で電話します</item>
+        <item>今は話せません</item>
+        <item>ありがとう！</item>
+    </string-array>
+    <string name="photo_send">写真を送信</string>
+    <string name="photo_choose_chat">チャットを選んで送信してください</string>
+    <string name="photo_send_failed">写真を送信できませんでした</string>
+    <string name="auto_reply_title">WhatsApp自動返信</string>
+    <string name="auto_reply_switch">自動で返信する</string>
+    <string name="auto_reply_default">今は手が離せません。後ほど返信します。</string>
+    <string name="auto_reply_message">送信するメッセージ</string>
+    <string name="auto_reply_saved">保存しました</string>
+    <string name="auto_reply_save_whatsapp">WhatsAppのメッセージを保存</string>
+    <string name="menu_send_suggestions">ご提案を送る</string>
+    <string name="auto_reply_who_title">送る相手</string>
+    <string name="auto_reply_choose">相手を選ぶ</string>
+    <string name="auto_reply_when_title">返信するタイミング</string>
+    <string name="auto_reply_when_always">いつでも</string>
+    <string name="auto_reply_when_locked">スマホがロック中のみ</string>
+    <string name="auto_reply_when_set_time">時間を設定</string>
+    <string name="auto_reply_repeat_title">同じ人にもう一度送る</string>
+    <string name="auto_reply_note">相手のメッセージの 5 秒後に送信します。グループには送りません。</string>
+    <string name="auto_reply_people_empty">WhatsApp でメッセージをくれた人がここに表示されます。</string>
+    <string name="auto_reply_repeat_hour">1 時間後</string>
+    <string name="auto_reply_repeat_day">1 日後</string>
+    <string name="auto_reply_repeat_never">送らない</string>
+
+    <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
+    <string name="schedule_message">メッセージを予約</string>
+    <string name="schedule_hint">予約するメッセージを入力</string>
+    <string name="schedule_info">メッセージは設定した時刻に自動で送信されます。それより前にチャットを読んだ場合は、送信するようお知らせします。</string>
+    <string name="schedule_row">予約 %1$s: %2$s</string>
+    <string name="schedule_cancel">予約メッセージをキャンセル</string>
+    <string name="schedule_due_title">%1$sにメッセージを送る時間です</string>
+    <string name="schedule_due_tap">タップして送信</string>
+    <string name="schedule_channel">予約メッセージ</string>
+
+    <!-- Sticky notes made from messages, and the wall that shows them. -->
+    <string name="notes_wall_title">メモボード</string>
+    <string name="note_make">付箋を作成</string>
+    <string name="note_new">新しいメモ</string>
+    <string name="note_hint">何か書いてみましょう…</string>
+    <string name="note_saved">メモボードに保存しました</string>
+    <string name="note_deleted">メモを削除しました</string>
+    <string name="note_handwriting">手書き風</string>
+    <string name="note_paper">用紙 %1$d</string>
+    <string name="notes_empty">メモはまだありません</string>
+    <string name="notes_empty_desc">メッセージを開いて「付箋を作成」をタップするか、自分で書いてください。</string>
+    <string name="new_year_wish">あけましておめでとう</string>
+    <string name="new_year_text">素敵な一年になりますように</string>
+    <string name="new_year_channel">ごあいさつ</string>
+    <string name="note_from_message">メッセージから作成</string>
+    <string name="note_write_own">自分で書く</string>
+    <string name="note_pick_hint">メッセージをタップして「付箋を作成」を選択</string>
+    <string name="note_tip">このメッセージをメモとして残せます 👇</string>
 </resources>

@@ -1,5 +1,9 @@
 package com.droidnova.notificationhistory.presentation.screens.conversations
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -13,7 +17,9 @@ import androidx.compose.ui.unit.Dp
 import com.droidnova.notificationhistory.presentation.components.CountPill
 import com.droidnova.notificationhistory.presentation.components.MessageMedia
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
+import com.droidnova.notificationhistory.presentation.components.TimeSheet
 import com.droidnova.notificationhistory.presentation.components.appearIn
+import com.droidnova.notificationhistory.presentation.components.formatReminderTime
 import com.droidnova.notificationhistory.presentation.components.pressScale
 import com.droidnova.notificationhistory.presentation.components.tileColor
 import com.droidnova.notificationhistory.presentation.components.tintedCardColor
@@ -47,6 +53,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,8 +83,11 @@ import com.droidnova.notificationhistory.presentation.components.NotificationAct
 import com.droidnova.notificationhistory.presentation.components.NotificationDetailsDialog
 import com.droidnova.notificationhistory.presentation.ui.theme.ScreenListContentPadding
 import com.droidnova.notificationhistory.presentation.ui.theme.listItemPadding
+import com.droidnova.notificationhistory.service.ScheduledMessage
+import com.droidnova.notificationhistory.service.ScheduledMessages
 import com.droidnova.notificationhistory.utils.about_utils.IntentUtil
 import com.droidnova.notificationhistory.utils.MessageCard
+import com.droidnova.notificationhistory.utils.PhotoShare
 import com.droidnova.notificationhistory.utils.toReadableShareText
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -89,13 +99,12 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.outlined.DeleteForever
-import androidx.compose.foundation.border
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.rememberCoroutineScope
@@ -347,27 +356,46 @@ fun ConversationDetailScreen(
     val replyTarget by remember(conversationKey) {
         mainViewModel.conversationReplyTarget(conversationKey)
     }.collectAsStateWithLifecycle(initialValue = null)
-    // Replying from the app is Premium; free users get a crowned bar that opens the Premium sheet.
+    // While replying is locked, a crowned bar opens the Premium sheet instead.
     val isPremium by mainViewModel.isPremium.collectAsStateWithLifecycle()
     var showPremium by remember { mutableStateOf(false) }
-    val canReply = replyTarget != null && isPremium
+    val replyUnlocked = isReplyUnlocked(isPremium)
+    val canReply = replyTarget != null && replyUnlocked
     var replyText by rememberSaveable(conversationKey) { mutableStateOf("") }
-    var isSending by remember { mutableStateOf(false) }
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val sendFailedMessage = stringResource(R.string.conversation_reply_failed)
+    val pendingReplies by mainViewModel.pendingReplies.collectAsStateWithLifecycle()
+    val pendingReply = pendingReplies[conversationKey]
+    val savedQuickReplies by mainViewModel.quickReplies.collectAsStateWithLifecycle()
+    val quickReplies = savedQuickReplies ?: stringArrayResource(R.array.quick_replies).toList()
+    var editingQuickReplies by rememberSaveable { mutableStateOf(false) }
+    val scheduled by remember(conversationKey) {
+        ScheduledMessages.observe(context, conversationKey)
+    }.collectAsStateWithLifecycle(initialValue = null)
+    var pickingTime by rememberSaveable { mutableStateOf(false) }
     val outgoingTitle = stringResource(R.string.conversation_reply_you)
-    val sendReply = {
-        isSending = true
-        mainViewModel.sendConversationReply(conversationKey, replyText) { sent ->
-            isSending = false
-            if (sent) {
-                replyText = ""
-            } else {
-                scope.launch { snackbarHostState.showSnackbar(sendFailedMessage) }
-            }
+    // Anything typed since stays, after the text that comes back.
+    val restoreTyped = { reply: PendingReply ->
+        if (reply.typed) replyText = if (replyText.isBlank()) reply.text else reply.text + " " + replyText
+    }
+    val sendReply = { reply: PendingReply ->
+        mainViewModel.queueConversationReply(conversationKey, reply) { restoreTyped(reply) }
+        if (reply.typed) replyText = ""
+    }
+    // Saved, as the app may be closed while the photo picker is open.
+    var photoAppPackage by rememberSaveable { mutableStateOf("") }
+    // A quick double tap must not open two pickers and send the photo twice.
+    var pickingPhoto by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { photo ->
+        pickingPhoto = false
+        if (photo == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val opened = PhotoShare.send(context, photo, photoAppPackage)
+            val message = if (opened) R.string.photo_choose_chat else R.string.photo_send_failed
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
         }
     }
+    val canSendPhoto = remember(state.packageName) { PhotoShare.canSendTo(context, state.packageName) }
+    val newestIncomingId = state.messages.firstOrNull { it.title != outgoingTitle }?.id
 
     val canLoadOlder = !state.endReached && !state.isLoadingMore
     val currentCanLoadOlder by rememberUpdatedState(canLoadOlder)
@@ -409,14 +437,69 @@ fun ConversationDetailScreen(
             )
         },
         bottomBar = {
-            if (isPremium) {
-                ReplyBar(
-                    text = replyText,
-                    onTextChange = { replyText = it },
-                    enabled = canReply,
-                    isSending = isSending,
-                    onSend = sendReply
-                )
+            if (replyUnlocked) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.background)
+                        .imePadding()
+                        .navigationBarsPadding()
+                ) {
+                    if (pendingReply != null) {
+                        PendingReplyRow(
+                            text = pendingReply.text,
+                            onUndo = {
+                                mainViewModel.undoConversationReply(conversationKey)?.let(restoreTyped)
+                            }
+                        )
+                    } else if (canReply) {
+                        QuickReplyRow(
+                            replies = quickReplies,
+                            onReplyLater = newestIncomingId?.let { id ->
+                                { text -> sendReply(PendingReply(text, typed = false, remindId = id)) }
+                            },
+                            onReply = { sendReply(PendingReply(it, typed = false)) },
+                            onEdit = { editingQuickReplies = true }
+                        )
+                    }
+                    scheduled?.let { message ->
+                        ScheduledRow(
+                            text = message.text,
+                            time = formatReminderTime(context, message.at),
+                            onCancel = {
+                                ScheduledMessages.cancel(context, conversationKey)?.let {
+                                    restoreTyped(PendingReply(it.text, typed = true))
+                                }
+                            }
+                        )
+                    }
+                    ReplyBar(
+                        text = replyText,
+                        onTextChange = { replyText = it },
+                        enabled = canReply,
+                        isSending = pendingReply != null,
+                        onSend = { sendReply(PendingReply(replyText.trim(), typed = true)) },
+                        // One waiting message per chat; the row above takes it back.
+                        onSchedule = if (scheduled == null && state.packageName.isNotBlank()) {
+                            { if (ScheduledMessages.canAdd(context, isPremium)) pickingTime = true else showPremium = true }
+                        } else {
+                            null
+                        },
+                        onPhoto = if (canSendPhoto) {
+                            {
+                                if (!pickingPhoto) {
+                                    pickingPhoto = true
+                                    photoAppPackage = state.packageName
+                                    photoPicker.launch(
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                    )
+                                }
+                            }
+                        } else {
+                            null
+                        }
+                    )
+                }
             } else {
                 LockedReplyBar(
                     onClick = {
@@ -426,7 +509,6 @@ fun ConversationDetailScreen(
                 )
             }
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(bottom = 4.dp)
     ) { innerPadding ->
@@ -468,6 +550,33 @@ fun ConversationDetailScreen(
     }
 
     PremiumUpsell(mainViewModel, visible = showPremium, onDismiss = { showPremium = false })
+
+    if (pickingTime) {
+        TimeSheet(
+            title = stringResource(R.string.schedule_message),
+            info = stringResource(R.string.schedule_info),
+            offerLastTime = true,
+            onPick = { at ->
+                pickingTime = false
+                val text = replyText.trim()
+                if (text.isNotEmpty()) {
+                    ScheduledMessages.set(
+                        context, conversationKey, ScheduledMessage(text, at, state.packageName, state.title)
+                    )
+                    replyText = ""
+                }
+            },
+            onDismiss = { pickingTime = false }
+        )
+    }
+
+    if (editingQuickReplies) {
+        QuickReplyEditor(
+            replies = quickReplies,
+            onChange = mainViewModel::setQuickReplies,
+            onDismiss = { editingQuickReplies = false }
+        )
+    }
 
     showDetailsDialog?.let { notification ->
         NotificationDetailsDialog(
@@ -518,6 +627,10 @@ fun ConversationDetailScreen(
                 MessageCard.share(context, notification)
                 selectedNotification = null
             },
+            onMakeNote = if (notification.text.isBlank()) null else ({
+                mainViewModel.startNote(notification.text, notification.title)
+                selectedNotification = null
+            }),
             onDelete = {
                 showDeleteConfirmDialog = notification
                 selectedNotification = null
@@ -586,9 +699,7 @@ private fun TimelineMessage(
         RoundedCornerShape(topStart = 6.dp, topEnd = 20.dp, bottomEnd = 20.dp, bottomStart = 20.dp)
     }
     val bubbleColor = if (isOutgoing) MaterialTheme.colorScheme.primaryContainer else tintedCardColor()
-    // A message the sender deleted keeps its place, outlined in red with a "Deleted" mark.
-    val deleted = notification.deletedAtEpoch != null
-    val errorColor = MaterialTheme.colorScheme.error
+    // Deleted messages look like any other here; only the Deleted messages screen marks them.
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -602,29 +713,9 @@ private fun TimelineMessage(
                 .pressScale(interaction, 0.97f)
                 .clip(bubbleShape)
                 .background(bubbleColor)
-                .then(if (deleted) Modifier.border(1.5.dp, errorColor.copy(alpha = 0.7f), bubbleShape) else Modifier)
                 .clickable(interactionSource = interaction, indication = ripple(), onClick = onClick)
                 .padding(horizontal = 12.dp, vertical = 7.dp)
         ) {
-            if (deleted) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.DeleteForever,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp),
-                        tint = errorColor
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(
-                            if (notification.deletedGuess) R.string.chat_possibly_deleted else R.string.chat_deleted
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = errorColor
-                    )
-                }
-            }
             if (subtitle != null) {
                 Text(
                     text = subtitle,
@@ -660,8 +751,8 @@ private fun TimelineMessage(
 }
 
 /**
- * Types a reply that goes out through the chat notification's own "Reply" action. Disabled
- * while no such notification is shown, since there is then nothing to send through.
+ * Types a reply that goes out through the chat notification's own "Reply" action. While no such
+ * notification is shown there is nothing to send through, and the text can only be scheduled.
  */
 @Composable
 private fun ReplyBar(
@@ -669,7 +760,11 @@ private fun ReplyBar(
     onTextChange: (String) -> Unit,
     enabled: Boolean,
     isSending: Boolean,
-    onSend: () -> Unit
+    onSend: () -> Unit,
+    /** Null while a message is already waiting in this chat. */
+    onSchedule: (() -> Unit)?,
+    /** Works without a live notification too; null hides the button (the app takes no photos). */
+    onPhoto: (() -> Unit)?
 ) {
     val canSend = enabled && !isSending && text.isNotBlank()
     TextField(
@@ -677,17 +772,18 @@ private fun ReplyBar(
         onValueChange = onTextChange,
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
-            .imePadding()
-            .navigationBarsPadding()
             .padding(horizontal = Dimens.ScreenHorizontal, vertical = 8.dp),
-        enabled = enabled,
+        enabled = enabled || onSchedule != null,
         maxLines = 4,
         shape = RoundedCornerShape(24.dp),
         placeholder = {
             Text(
                 text = stringResource(
-                    if (enabled) R.string.conversation_reply_hint else R.string.conversation_reply_unavailable
+                    when {
+                        enabled -> R.string.conversation_reply_hint
+                        onSchedule != null -> R.string.schedule_hint
+                        else -> R.string.conversation_reply_unavailable
+                    }
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -706,17 +802,38 @@ private fun ReplyBar(
             unfocusedIndicatorColor = Color.Transparent,
             disabledIndicatorColor = Color.Transparent,
         ),
+        leadingIcon = onPhoto?.let {
+            {
+                IconButton(onClick = it) {
+                    Icon(
+                        Icons.Outlined.Image,
+                        contentDescription = stringResource(R.string.photo_send),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        },
         trailingIcon = {
-            FilledIconButton(
-                onClick = onSend,
-                enabled = canSend,
-                modifier = Modifier.padding(end = 4.dp),
-                colors = IconButtonDefaults.filledIconButtonColors()
-            ) {
-                Icon(
-                    Icons.AutoMirrored.Filled.Send,
-                    contentDescription = stringResource(R.string.conversation_reply_send)
-                )
+            Row {
+                if (onSchedule != null) {
+                    IconButton(onClick = onSchedule, enabled = !isSending && text.isNotBlank()) {
+                        Icon(
+                            Icons.Outlined.Schedule,
+                            contentDescription = stringResource(R.string.schedule_message)
+                        )
+                    }
+                }
+                FilledIconButton(
+                    onClick = onSend,
+                    enabled = canSend,
+                    modifier = Modifier.padding(end = 4.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors()
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.Send,
+                        contentDescription = stringResource(R.string.conversation_reply_send)
+                    )
+                }
             }
         }
     )

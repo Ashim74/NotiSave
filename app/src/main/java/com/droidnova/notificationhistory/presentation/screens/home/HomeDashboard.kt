@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.filled.BatteryAlert
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Notifications
@@ -80,8 +81,8 @@ private enum class CaptureState { Recording, Paused, Reconnecting, AccessNeeded 
 
 /**
  * Home, top to bottom, laid out like Secret Calculator's vault home: a status card with the
- * switch, any one-line warnings, today's numbers as three tiles, four shortcut tiles, then the
- * deleted-messages row. Saved notifications themselves live in History, not here.
+ * switch, any one-line warnings, a row of three tiles (Today, Apps, Notes wall), then the
+ * rows for deleted messages, saved photos and keyword alerts. Saved notifications themselves live in History, not here.
  */
 @Composable
 internal fun HomeDashboard(
@@ -110,6 +111,9 @@ internal fun HomeDashboard(
     /** Keyword alerts (free); the row below saved photos. */
     keywordCount: Int = 0,
     onKeywordAlerts: () -> Unit = {},
+    /** Sticky notes made from messages; the third tile. */
+    noteCount: Int = 0,
+    onNotes: () -> Unit = {},
     /** Filled with the places the Home butterfly may sit. */
     perches: ButterflyPerches = remember { ButterflyPerches() }
 ) {
@@ -169,8 +173,10 @@ internal fun HomeDashboard(
                 modifier = side.padding(top = 12.dp).butterflyPerch(perches, "tiles", 0.94f),
                 todayCount = todaySummary.total,
                 selectedApps = state.selectedAppsCount,
+                noteCount = noteCount,
                 onToday = onInsights,
-                onManageApps = onManageApps
+                onManageApps = onManageApps,
+                onNotes = onNotes
             )
         }
         item(key = "deleted") {
@@ -226,7 +232,6 @@ internal fun HomeDashboard(
                 onClick = onKeywordAlerts
             )
         }
-
     }
 }
 
@@ -370,7 +375,7 @@ private fun WarningRow(
 }
 
 /**
- * Today and Apps as one row of colored tiles (Trash lives in History). Today's count rides on the bell like an
+ * Today, Apps and Notes wall as one row of colored tiles (Trash lives in History). Today's count rides on the bell like an
  * app-icon badge and opens Insights for the breakdown.
  */
 @Composable
@@ -378,8 +383,10 @@ private fun ShortcutTiles(
     modifier: Modifier,
     todayCount: Int,
     selectedApps: Int,
+    noteCount: Int,
     onToday: () -> Unit,
-    onManageApps: () -> Unit
+    onManageApps: () -> Unit,
+    onNotes: () -> Unit
 ) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ShortcutTile(
@@ -397,6 +404,14 @@ private fun ShortcutTiles(
             AccentColors.Green,
             onManageApps,
             badge = selectedApps
+        )
+        ShortcutTile(
+            Modifier.weight(1f).appearIn(5),
+            Icons.AutoMirrored.Outlined.StickyNote2,
+            stringResource(R.string.notes_wall_title),
+            AccentColors.Amber,
+            onNotes,
+            badge = noteCount
         )
     }
 }

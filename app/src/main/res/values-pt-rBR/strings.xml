@@ -727,7 +727,7 @@
     <string name="deleted_not_deleted_confirm">Remover</string>
     <string name="alert_possibly_deleted_title">%1$s pode ter apagado uma mensagem</string>
     <string name="deleted_clear_all_title">Apagar tudo?</string>
-    <string name="deleted_clear_all_text">Elas vão para a Lixeira.</string>
+    <string name="deleted_clear_all_text">Elas serão removidas só desta lista. O histórico e as fotos continuam. Não é possível desfazer.</string>
     <string name="settings_setup_title">Permissões</string>
     <string name="settings_setup_desc">Tudo em um só lugar</string>
     <!-- Message as a picture; deleted mark in chats -->
@@ -736,8 +736,6 @@
     <string name="message_card_footer">Salvo com %1$s</string>
     <string name="message_card_chooser">Compartilhar mensagem</string>
     <string name="message_card_failed">Não foi possível criar a imagem</string>
-    <string name="chat_deleted">Apagada</string>
-    <string name="chat_possibly_deleted">Talvez apagada</string>
     <string name="keyword_list_header">Suas palavras-chave</string>
     <string name="keyword_apps_choose">Escolher apps</string>
     <string name="keyword_messages_title">Mensagens</string>
@@ -754,6 +752,9 @@
     <string name="keyword_delete_all_title">Excluir todas as mensagens?</string>
     <string name="keyword_delete_all">Excluir tudo</string>
     <string name="premium_sheet_benefit_keywords">Alertas de palavras ilimitados, filtros de apps e horário silencioso</string>
+    <string name="premium_sheet_benefit_auto_reply">Resposta automática para mais pessoas, no seu horário</string>
+    <string name="premium_sheet_benefit_schedule">Agendar mais mensagens</string>
+    <string name="premium_sheet_benefit_notes">Notas adesivas ilimitadas e papéis especiais</string>
     <string name="keyword_free_limit">Grátis: 1 palavra-chave. Assine o Premium para mais.</string>
     <string name="keyword_premium_needed">Premium: avisos pausados</string>
     <string name="keyword_tap_hint">Toque em uma palavra-chave para ver as mensagens</string>
@@ -832,4 +833,68 @@
     <string name="app_update_message">Atualize agora para ter os recursos e correções mais recentes.</string>
     <string name="app_update_button">Atualizar app</string>
     <string name="app_update_later">Depois</string>
+    <string name="quick_reply_later">Já te respondo</string>
+    <string name="quick_reply_edit">Editar</string>
+    <string name="quick_reply_title">Respostas rápidas</string>
+    <string name="quick_reply_sending">Enviando: %1$s</string>
+    <string name="quick_reply_new">Nova resposta rápida</string>
+    <string name="quick_reply_remove">Remover %1$s</string>
+    <string-array name="quick_replies">
+        <item>Ok</item>
+        <item>Estou a caminho</item>
+        <item>Te ligo mais tarde</item>
+        <item>Não posso falar agora</item>
+        <item>Valeu!</item>
+    </string-array>
+    <string name="photo_send">Enviar foto</string>
+    <string name="photo_choose_chat">Escolha a conversa e envie</string>
+    <string name="photo_send_failed">Não foi possível enviar a foto</string>
+    <string name="auto_reply_title">Resposta automática do WhatsApp</string>
+    <string name="auto_reply_switch">Responder automaticamente</string>
+    <string name="auto_reply_default">Não posso falar agora. Respondo em breve.</string>
+    <string name="auto_reply_message">Mensagem a enviar</string>
+    <string name="auto_reply_saved">Salvo</string>
+    <string name="auto_reply_save_whatsapp">Salvar mensagens do WhatsApp</string>
+    <string name="menu_send_suggestions">Enviar sugestões</string>
+    <string name="auto_reply_who_title">Quem recebe</string>
+    <string name="auto_reply_choose">Escolher pessoas</string>
+    <string name="auto_reply_when_title">Quando responder</string>
+    <string name="auto_reply_when_always">Sempre</string>
+    <string name="auto_reply_when_locked">Só com o celular bloqueado</string>
+    <string name="auto_reply_when_set_time">Definir horário</string>
+    <string name="auto_reply_repeat_title">Enviar de novo para a mesma pessoa</string>
+    <string name="auto_reply_note">Enviada 5 segundos depois da mensagem, nunca para grupos.</string>
+    <string name="auto_reply_people_empty">As pessoas aparecem aqui depois de mandarem mensagem no WhatsApp.</string>
+    <string name="auto_reply_repeat_hour">Após 1 hora</string>
+    <string name="auto_reply_repeat_day">Após 1 dia</string>
+    <string name="auto_reply_repeat_never">Nunca</string>
+
+    <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
+    <string name="schedule_message">Agendar mensagem</string>
+    <string name="schedule_hint">Escreva uma mensagem para agendar</string>
+    <string name="schedule_info">Sua mensagem é enviada sozinha no horário escolhido. Se você ler a conversa antes, vamos lembrar você de enviar.</string>
+    <string name="schedule_row">Agendada, %1$s: %2$s</string>
+    <string name="schedule_cancel">Cancelar mensagem agendada</string>
+    <string name="schedule_due_title">Hora de escrever para %1$s</string>
+    <string name="schedule_due_tap">Toque para enviar</string>
+    <string name="schedule_channel">Mensagens agendadas</string>
+
+    <!-- Sticky notes made from messages, and the wall that shows them. -->
+    <string name="notes_wall_title">Mural de notas</string>
+    <string name="note_make">Criar nota adesiva</string>
+    <string name="note_new">Nova nota</string>
+    <string name="note_hint">Escreva algo…</string>
+    <string name="note_saved">Salva no Mural de notas</string>
+    <string name="note_deleted">Nota excluída</string>
+    <string name="note_handwriting">Letra cursiva</string>
+    <string name="note_paper">Papel %1$d</string>
+    <string name="notes_empty">Nenhuma nota ainda</string>
+    <string name="notes_empty_desc">Abra uma mensagem e toque em Criar nota adesiva, ou escreva a sua.</string>
+    <string name="new_year_wish">Feliz Ano Novo</string>
+    <string name="new_year_text">Que seu ano seja maravilhoso</string>
+    <string name="new_year_channel">Felicitações</string>
+    <string name="note_from_message">De uma mensagem</string>
+    <string name="note_write_own">Escrever a minha</string>
+    <string name="note_pick_hint">Toque em uma mensagem e depois em “Criar nota adesiva”</string>
+    <string name="note_tip">Guarde esta mensagem como nota 👇</string>
 </resources>

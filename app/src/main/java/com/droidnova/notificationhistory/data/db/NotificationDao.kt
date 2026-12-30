@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.RawQuery
 import com.droidnova.notificationhistory.data.model.TimeOfDayRange
 import androidx.sqlite.db.SupportSQLiteQuery
@@ -160,6 +161,20 @@ interface NotificationDao {
         to: Long
     ): Boolean
 
+    /** True when this app sent a reply, typed or automatic, into the chat since [from]. */
+    @Query(
+        """
+        SELECT EXISTS(
+            SELECT 1 FROM apps
+            WHERE conversationKey = :conversationKey
+              AND notificationKey IS NULL
+              AND receivedAt >= :from
+            LIMIT 1
+        )
+        """
+    )
+    suspend fun hasOwnReplySince(conversationKey: String, from: Long): Boolean
+
     @Query("SELECT * FROM apps WHERE isTrashed = 0 ORDER BY receivedAt DESC")
     suspend fun getAllApps(): List<NotificationEntity>
 
@@ -264,32 +279,68 @@ interface NotificationDao {
     )
     suspend fun moveNotificationsToTrash(notificationIds: List<Long>, trashedAt: Long): Int
 
-    /** Retention cleanup. Archived and pinned rows are kept: the user chose to keep them. */
-    @Query("DELETE FROM apps WHERE isTrashed = 0 AND isArchived = 0 AND isPinned = 0 AND receivedAt < :threshold")
+    /** Every active (not trashed) row of [packageNames], for deleting whole apps from History. */
+    @Query("SELECT id FROM apps WHERE packageName IN (:packageNames) AND isTrashed = 0")
+    suspend fun activeIdsForPackages(packageNames: List<String>): List<Long>
+
+    /**
+     * Retention cleanup. Archived and pinned rows are kept: the user chose to keep them. Rows
+     * only Deleted messages or Photos still lists ([NotificationEntity.isPurged]) age out too.
+     */
+    @Query(
+        "DELETE FROM apps WHERE receivedAt < :threshold AND " +
+            "((isTrashed = 0 AND isArchived = 0 AND isPinned = 0) OR isPurged = 1)"
+    )
     suspend fun deleteActiveNotificationsOlderThan(threshold: Long): Int
 
-    @Query("SELECT * FROM apps WHERE isTrashed = 1 ORDER BY trashedAt DESC, id DESC")
+    @Query("SELECT * FROM apps WHERE isTrashed = 1 AND isPurged = 0 ORDER BY trashedAt DESC, id DESC")
     fun observeTrash(): Flow<List<NotificationEntity>>
 
-    @Query("UPDATE apps SET isTrashed = 0, trashedAt = NULL WHERE id = :notificationId AND isTrashed = 1")
+    @Query("UPDATE apps SET isTrashed = 0, trashedAt = NULL WHERE id = :notificationId AND isTrashed = 1 AND isPurged = 0")
     suspend fun restoreNotification(notificationId: Long): Int
 
-    @Query("UPDATE apps SET isTrashed = 0, trashedAt = NULL WHERE isTrashed = 1")
+    @Query("UPDATE apps SET isTrashed = 0, trashedAt = NULL WHERE isTrashed = 1 AND isPurged = 0")
     suspend fun restoreAllNotifications(): Int
 
-    @Query("DELETE FROM apps WHERE id = :notificationId AND isTrashed = 1")
-    suspend fun permanentlyDeleteNotification(notificationId: Long): Int
+    // Leaving Trash for good must not empty Deleted messages or Photos: rows those screens still
+    // list are only marked purged, the rest are deleted. Returns how many left Trash.
+
+    @Query(
+        "UPDATE apps SET isPurged = 1 WHERE isTrashed = 1 AND isPurged = 0 " +
+            "AND (:id IS NULL OR id = :id) AND (:before IS NULL OR trashedAt < :before) " +
+            "AND deletedAt IS NOT NULL AND (deletedHidden = 0 OR mediaPath IS NOT NULL)"
+    )
+    suspend fun purgeListedElsewhere(id: Long?, before: Long?): Int
+
+    @Query(
+        "DELETE FROM apps WHERE isTrashed = 1 AND isPurged = 0 " +
+            "AND (:id IS NULL OR id = :id) AND (:before IS NULL OR trashedAt < :before)"
+    )
+    suspend fun deleteFromTrash(id: Long?, before: Long?): Int
+
+    @Transaction
+    suspend fun permanentlyDeleteNotification(notificationId: Long): Int =
+        purgeListedElsewhere(notificationId, null) + deleteFromTrash(notificationId, null)
+
+    /** Clears [ids] from Deleted messages only. Callers chunk, then call [deletePurgedLeftovers]. */
+    @Query("UPDATE apps SET deletedHidden = 1 WHERE id IN (:ids) AND deletedAt IS NOT NULL")
+    suspend fun hideFromDeleted(ids: List<Long>): Int
+
+    /** Deletes purged rows no screen lists any more. */
+    @Query("DELETE FROM apps WHERE isPurged = 1 AND NOT (deletedAt IS NOT NULL AND (deletedHidden = 0 OR mediaPath IS NOT NULL))")
+    suspend fun deletePurgedLeftovers(): Int
 
     // App-lock "erase and reset": active history and trash, everything.
     @Query("DELETE FROM apps")
     suspend fun deleteAllNotifications(): Int
 
-    @Query("DELETE FROM apps WHERE isTrashed = 1")
-    suspend fun emptyTrash(): Int
+    @Transaction
+    suspend fun emptyTrash(): Int = purgeListedElsewhere(null, null) + deleteFromTrash(null, null)
 
     /** Auto-purge: rows moved to Trash before [threshold] are gone for good. */
-    @Query("DELETE FROM apps WHERE isTrashed = 1 AND trashedAt IS NOT NULL AND trashedAt < :threshold")
-    suspend fun deleteTrashedBefore(threshold: Long): Int
+    @Transaction
+    suspend fun deleteTrashedBefore(threshold: Long): Int =
+        purgeListedElsewhere(null, threshold) + deleteFromTrash(null, threshold)
 
     /** Every row of [packageName], active and trashed. */
     @Query("DELETE FROM apps WHERE packageName = :packageName")
@@ -298,6 +349,26 @@ interface NotificationDao {
     // Observe all rows, newest first
     @Query("SELECT * FROM apps WHERE isTrashed = 0 ORDER BY receivedAt DESC")
     fun observeAll(): Flow<List<NotificationEntity>>
+
+    /**
+     * One-to-one chats of [packages], latest first. Groups are left out: only they carry a chat
+     * title, and WhatsApp's group ids end in @g.us.
+     */
+    @Query(
+        """
+        SELECT packageName, conversationKey, conversationName, MAX(receivedAt) AS latestReceivedAt
+        FROM apps
+        WHERE isTrashed = 0
+          AND packageName IN (:packages)
+          AND conversationKey IS NOT NULL
+          AND conversationKey NOT LIKE '%@g.us'
+          AND conversationName IS NOT NULL
+        GROUP BY conversationKey
+        HAVING SUM(conversationTitle IS NOT NULL) = 0
+        ORDER BY latestReceivedAt DESC
+        """
+    )
+    suspend fun oneToOneChats(packages: Collection<String>): List<ChatPersonRow>
 
     /**
      * Keyset page of conversations, newest first. Each conversation is represented by its
@@ -538,7 +609,7 @@ interface NotificationDao {
     suspend fun markDeleted(id: Long, deletedAt: Long, guess: Boolean = false): Int
 
     /** The user says this message was never deleted: it stands again, out of Deleted messages. */
-    @Query("UPDATE apps SET deletedAt = NULL, deletedGuess = 0 WHERE id = :id")
+    @Query("UPDATE apps SET deletedAt = NULL, deletedGuess = 0, deletedHidden = 0 WHERE id = :id")
     suspend fun clearDeleted(id: Long): Int
 
     @Query("SELECT * FROM apps WHERE id = :id")
@@ -609,17 +680,19 @@ interface NotificationDao {
     @Query("SELECT mediaPath FROM apps WHERE mediaPath IS NOT NULL")
     suspend fun allMediaPaths(): List<String>
 
-    @Query("SELECT * FROM apps WHERE deletedAt IS NOT NULL AND isTrashed = 0 ORDER BY deletedAt DESC, id DESC")
+    /** Deleted messages, also those trashed or purged from History: only this list clears them. */
+    @Query("SELECT * FROM apps WHERE deletedAt IS NOT NULL AND deletedHidden = 0 ORDER BY deletedAt DESC, id DESC")
     fun observeDeleted(): Flow<List<NotificationEntity>>
 
     /**
      * Saved photos and voice notes of deleted messages (Premium), newest first, for the gallery.
+     * Clearing History or Deleted messages leaves them here.
      * Media of other messages is only held until their notification goes (see [standingMediaOfKey]).
      */
     @Query(
         """
         SELECT * FROM apps
-        WHERE mediaPath IS NOT NULL AND deletedAt IS NOT NULL AND isTrashed = 0
+        WHERE mediaPath IS NOT NULL AND deletedAt IS NOT NULL
         ORDER BY receivedAt DESC, id DESC
         """
     )
@@ -664,6 +737,13 @@ interface NotificationDao {
         """
     )
     suspend fun hasExactRow(packageName: String, receivedAt: Long, title: String, message: String): Boolean
+
+    /** Restoring a backup brings a message only Deleted messages or Photos kept back to History. */
+    @Query(
+        "UPDATE apps SET isTrashed = 0, isPurged = 0, trashedAt = NULL WHERE isPurged = 1 " +
+            "AND packageName = :packageName AND receivedAt = :receivedAt AND title = :title AND message = :message"
+    )
+    suspend fun unpurgeExactRow(packageName: String, receivedAt: Long, title: String, message: String): Int
 
     /** One transaction for a whole restored batch. */
     @Insert

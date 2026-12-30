@@ -39,6 +39,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Reply
+import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.outlined.AllInclusive
@@ -53,6 +55,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PermMedia
 import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -669,6 +672,9 @@ private val premiumBenefits: List<Benefit> = listOf(
     Benefit(Icons.Outlined.DeleteForever, R.string.premium_sheet_benefit_deleted, AccentColors.Purple, R.string.paywall_deleted_desc),
     Benefit(Icons.Outlined.EditNote, R.string.premium_sheet_benefit_edited, AccentColors.Orange, R.string.paywall_edited_desc),
     Benefit(Icons.Outlined.PermMedia, R.string.premium_sheet_benefit_media, AccentColors.Blue, R.string.paywall_media_desc),
+    Benefit(Icons.AutoMirrored.Outlined.Reply, R.string.premium_sheet_benefit_auto_reply, AccentColors.Green),
+    Benefit(Icons.Outlined.Schedule, R.string.premium_sheet_benefit_schedule, AccentColors.Amber),
+    Benefit(Icons.AutoMirrored.Outlined.StickyNote2, R.string.premium_sheet_benefit_notes, AccentColors.Orange),
     Benefit(Icons.Outlined.AllInclusive, R.string.premium_sheet_benefit_forever, AccentColors.Teal, R.string.paywall_forever_desc),
     Benefit(Icons.Outlined.Block, R.string.premium_sheet_benefit_no_ads, AccentColors.Rose, R.string.paywall_no_ads_desc),
     Benefit(Icons.Outlined.CloudUpload, R.string.premium_sheet_benefit_backup, AccentColors.Blue),

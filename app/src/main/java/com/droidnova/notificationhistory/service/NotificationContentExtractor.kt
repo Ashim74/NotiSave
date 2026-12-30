@@ -67,6 +67,13 @@ internal object NotificationContentExtractor {
             (messages.any { it.sender != null } && messages.any { it.sender == null })
     }.getOrDefault(false)
 
+    /** Time of the user's own newest message in the thread (see [hasOwnMessage]); null when none. */
+    fun lastOwnMessageAt(notification: Notification): Long? = runCatching {
+        val messages = readMessagingStyleMessages(notification.extras)
+        val hasAnySender = messages.any { it.sender != null }
+        messages.filter { it.isOwn || (hasAnySender && it.sender == null) }.maxOfOrNull { it.timestamp }
+    }.getOrNull()
+
     /**
      * Photos and voice notes attached to the thread's messages, keyed by message time. Uses the
      * same sender rule as [extractMessages], so media is only collected for messages that get

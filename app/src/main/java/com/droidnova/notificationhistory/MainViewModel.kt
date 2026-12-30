@@ -1,23 +1,19 @@
 package com.droidnova.notificationhistory
 
 import android.app.Application
-import android.app.PendingIntent
-import android.app.RemoteInput
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
-import android.os.Build
-import android.os.Bundle
+import android.text.format.DateUtils
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.droidnova.notificationhistory.core.apps.AppInfoCache
-import com.droidnova.notificationhistory.presentation.components.ButterflyWelcome
-import com.droidnova.notificationhistory.presentation.components.HomePetals
 import com.droidnova.notificationhistory.core.permission.NotificationAccessChecker
 import com.droidnova.notificationhistory.data.backup.BackupFormatException
 import com.droidnova.notificationhistory.data.backup.BackupManager
 import com.droidnova.notificationhistory.data.datastore.UserPreferences
 import com.droidnova.notificationhistory.data.db.AppDatabase
+import com.droidnova.notificationhistory.data.db.NoteEntity
 import com.droidnova.notificationhistory.data.db.NotificationEntity
 import com.droidnova.notificationhistory.data.mapper.convertEntityToModel
 import com.droidnova.notificationhistory.data.model.HistoryDateFilter
@@ -28,26 +24,45 @@ import com.droidnova.notificationhistory.data.model.toDateBounds
 import com.droidnova.notificationhistory.data_shared.SettingState
 import com.droidnova.notificationhistory.data_shared.ThemeColor
 import com.droidnova.notificationhistory.data_shared.ThemeMode
+import com.droidnova.notificationhistory.presentation.components.ButterflyWelcome
+import com.droidnova.notificationhistory.presentation.components.HomePetals
+import com.droidnova.notificationhistory.presentation.components.areAlertsEnabled
+import com.droidnova.notificationhistory.presentation.components.formatReminderTime
 import com.droidnova.notificationhistory.presentation.screens.conversations.ConversationDetailUiState
 import com.droidnova.notificationhistory.presentation.screens.conversations.ConversationHistoryController
 import com.droidnova.notificationhistory.presentation.screens.conversations.ConversationListUiState
 import com.droidnova.notificationhistory.presentation.screens.conversations.ConversationQuery
+import com.droidnova.notificationhistory.presentation.screens.conversations.PendingReply
 import com.droidnova.notificationhistory.presentation.screens.home.HomeUiEvent
+import com.droidnova.notificationhistory.presentation.screens.notes.FREE_NOTE_LIMIT
+import com.droidnova.notificationhistory.presentation.screens.notes.MAX_NOTE_LENGTH
+import com.droidnova.notificationhistory.presentation.screens.notes.NoteStyle
 import com.droidnova.notificationhistory.presentation.screens.select_app.AppInfo
-import com.droidnova.notificationhistory.service.NotificationListener
+import com.droidnova.notificationhistory.service.AutoReply
+import com.droidnova.notificationhistory.service.AutoReplyRepeat
+import com.droidnova.notificationhistory.service.AutoReplySettings
+import com.droidnova.notificationhistory.service.AutoReplyWhen
 import com.droidnova.notificationhistory.service.DeletionLog
+import com.droidnova.notificationhistory.service.KeywordMatchItem
+import com.droidnova.notificationhistory.service.KeywordRule
+import com.droidnova.notificationhistory.service.NotificationListener
+import com.droidnova.notificationhistory.service.NotificationReminders
+import com.droidnova.notificationhistory.service.ReplySender
 import com.droidnova.notificationhistory.service.ReplyTarget
 import com.droidnova.notificationhistory.service.ReplyTargetStore
 import com.droidnova.notificationhistory.service.SavedMedia
-import com.droidnova.notificationhistory.service.KeywordRule
-import com.droidnova.notificationhistory.service.KeywordMatchItem
 import com.droidnova.notificationhistory.service.matchKeywordRule
 import com.droidnova.notificationhistory.service.normalizeKeywordEntry
 import com.droidnova.notificationhistory.utils.Analytics
 import com.droidnova.notificationhistory.utils.CrashReporter
 import com.droidnova.notificationhistory.utils.getInstalledApps
+import java.time.LocalDate
+import java.util.concurrent.TimeUnit
+import kotlin.jvm.Volatile
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -68,9 +83,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
-import java.util.concurrent.TimeUnit
-import kotlin.jvm.Volatile
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val dao = AppDatabase.getInstance(application).notificationDao()
@@ -354,6 +366,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             val row = dao.findById(id) ?: return@launch
             if (dao.clearDeleted(id) == 0) return@launch
+            dao.deletePurgedLeftovers()
             Analytics.log(
                 Analytics.DELETED_MARKED_WRONG,
                 android.os.Bundle().apply { putString(Analytics.PARAM_GUESS, row.deletedGuess.toString()) }
@@ -362,6 +375,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 "User: not deleted → ${DeletionLog.quote(row.message)} " +
                     "(was ${if (row.deletedGuess) "possibly deleted" else "deleted"})"
             }
+        }
+    }
+
+    /** Removes [ids] from Deleted messages only: History, Trash and Photos keep theirs. */
+    fun removeFromDeletedMessages(ids: Set<Long>) {
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching {
+                ids.chunked(TRASH_BATCH_SIZE).forEach { dao.hideFromDeleted(it) }
+                dao.deletePurgedLeftovers()
+            }.onFailure(CrashReporter::record)
         }
     }
 
@@ -404,6 +427,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             val freed = runCatching {
                 dao.clearAllMedia()
+                dao.deletePurgedLeftovers()
                 SavedMedia.deleteAll(getApplication()).also {
                     userPrefs.setMediaWarnAtBytes(SavedMedia.WARN_STEP_BYTES)
                 }
@@ -425,7 +449,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             ?.let { file -> file.length().takeIf { file.delete() } }
                             ?: 0L
                     }
-                }
+                }.also { dao.deletePurgedLeftovers() }
             }.onFailure(CrashReporter::record).getOrDefault(0L)
             withContext(Dispatchers.Main) { onDone(freed) }
         }
@@ -1142,6 +1166,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Ids of every active notification of [packageNames], also those no list has loaded yet. */
+    suspend fun activeNotificationIds(packageNames: Set<String>): Set<Long> =
+        packageNames.chunked(TRASH_BATCH_SIZE).flatMapTo(HashSet()) { dao.activeIdsForPackages(it) }
+
     fun moveNotificationsToTrash(notificationIds: Set<Long>) {
         if (notificationIds.isEmpty()) return
         removeTrashedNotificationsFromActiveUi(notificationIds)
@@ -1169,8 +1197,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _trash.update { current -> current.filterNot { it.id == notification.id } }
         viewModelScope.launch(Dispatchers.IO) {
             dao.permanentlyDeleteNotification(notification.id)
-            // This one row's file can go right away; no need to wait for the sweep's grace.
-            SavedMedia.delete(getApplication(), notification.mediaPath)
+            // This one row's file can go right away, unless Photos still lists it.
+            if (dao.findById(notification.id) == null) {
+                SavedMedia.delete(getApplication(), notification.mediaPath)
+            }
         }
     }
 
@@ -1236,67 +1266,200 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { userPrefs.markReplyNoticeShown() }
     }
 
+    private val noteDao = AppDatabase.getInstance(application).noteDao()
+
+    /** Sticky notes, newest first; null until loaded. */
+    val notes: StateFlow<List<NoteEntity>?> =
+        noteDao.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** The note open in the editor; id 0 for one not saved yet. */
+    private val _openNote = MutableStateFlow<NoteEntity?>(null)
+    val openNote: StateFlow<NoteEntity?> = _openNote.asStateFlow()
+
+    /** The note just deleted, while it can be brought back. */
+    private val _deletedNote = MutableStateFlow<NoteEntity?>(null)
+    val deletedNote: StateFlow<NoteEntity?> = _deletedNote.asStateFlow()
+
+    /** True right after the user's very first note was saved: the wall opens to show it. */
+    private val _showFirstNote = MutableStateFlow(false)
+    val showFirstNote: StateFlow<Boolean> = _showFirstNote.asStateFlow()
+
+    fun firstNoteShown() {
+        _showFirstNote.value = false
+    }
+
+    /** True when a free user asked for a note past [FREE_NOTE_LIMIT]: the Premium sheet opens. */
+    private val _noteLimitHit = MutableStateFlow(false)
+    val noteLimitHit: StateFlow<Boolean> = _noteLimitHit.asStateFlow()
+
+    fun noteLimitShown() {
+        _noteLimitHit.value = false
+    }
+
+    fun startNote(text: String, author: String) {
+        viewModelScope.launch {
+            // Notes made before stay readable and editable; only new ones need Premium.
+            if (!userPrefs.isPremium.first() && noteDao.count() >= FREE_NOTE_LIMIT) {
+                _noteLimitHit.value = true
+                return@launch
+            }
+            _openNote.value = NoteEntity(
+                text = text.take(MAX_NOTE_LENGTH),
+                author = author,
+                style = NoteStyle.YELLOW.name,
+                handwriting = true,
+                createdAt = System.currentTimeMillis()
+            )
+        }
+    }
+
+    fun editNote(note: NoteEntity) {
+        _openNote.value = note
+    }
+
+    fun closeNote() {
+        _openNote.value = null
+    }
+
+    fun saveNote(note: NoteEntity) {
+        _openNote.value = null
+        viewModelScope.launch {
+            noteDao.save(note)
+            if (note.id != 0L) return@launch
+            Toast.makeText(getApplication(), R.string.note_saved, Toast.LENGTH_SHORT).show()
+            val prefs = getApplication<Application>()
+                .getSharedPreferences("notes", android.content.Context.MODE_PRIVATE)
+            if (!prefs.getBoolean("first_note_made", false)) {
+                prefs.edit().putBoolean("first_note_made", true).apply()
+                _showFirstNote.value = true
+            }
+        }
+    }
+
+    fun deleteNote(note: NoteEntity) {
+        _openNote.value = null
+        viewModelScope.launch {
+            noteDao.delete(note)
+            _deletedNote.value = note
+        }
+    }
+
+    /** The Undo time of [note] is over; [restore] puts it back as it was. */
+    fun finishNoteDelete(note: NoteEntity, restore: Boolean) {
+        _deletedNote.compareAndSet(note, null)
+        if (restore) viewModelScope.launch { noteDao.save(note) }
+    }
+
     /** The live reply action for [conversationKey]; null once its notification is gone. */
     fun conversationReplyTarget(conversationKey: String): Flow<ReplyTarget?> =
         ReplyTargetStore.observe(conversationKey)
 
+    /** The user's own quick replies; null means the ready-made ones (quick_replies). */
+    val quickReplies: StateFlow<List<String>?> =
+        userPrefs.quickReplies.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun setQuickReplies(replies: List<String>) {
+        viewModelScope.launch { userPrefs.setQuickReplies(replies) }
+    }
+
+    /** Null until loaded, so the screen never flashes "off" first. */
+    val autoReply: StateFlow<AutoReplySettings?> =
+        userPrefs.autoReply.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun setAutoReplyEnabled(enabled: Boolean) {
+        viewModelScope.launch { userPrefs.setAutoReplyEnabled(enabled) }
+    }
+
+    fun setAutoReplyMessage(message: String) {
+        viewModelScope.launch { userPrefs.setAutoReplyMessage(message) }
+    }
+
+    fun setAutoReplyWhen(answerWhen: AutoReplyWhen) {
+        viewModelScope.launch { userPrefs.setAutoReplyWhen(answerWhen) }
+    }
+
+    fun setAutoReplyHours(hours: TimeOfDayRange) {
+        viewModelScope.launch { userPrefs.setAutoReplyHours(hours) }
+    }
+
+    fun setAutoReplyRepeat(repeat: AutoReplyRepeat) {
+        viewModelScope.launch { userPrefs.setAutoReplyRepeat(repeat) }
+    }
+
+    fun toggleAutoReplyChosen(conversationKey: String, name: String) {
+        viewModelScope.launch { userPrefs.toggleAutoReplyChosen(conversationKey, name) }
+    }
+
     /**
-     * Sends [text] through the chat notification's own "Reply" action, the same way the
-     * notification shade's inline reply does, and saves it as an outgoing message.
+     * Who can be chosen for the auto reply, as conversationKey to name: those already chosen
+     * (also when their messages are gone from History), then everyone who wrote, latest first.
      */
-    fun sendConversationReply(conversationKey: String, text: String, onResult: (Boolean) -> Unit) {
-        val reply = text.trim()
-        if (reply.isEmpty()) return
-        viewModelScope.launch(Dispatchers.IO) {
-            val target = ReplyTargetStore.get(conversationKey)
-            if (target == null) {
-                withContext(Dispatchers.Main) { onResult(false) }
-                return@launch
-            }
-            // Saved before sending: the chat app echoes the reply back in its re-posted thread
-            // within a second, and the listener only recognises the echo once this row exists.
-            val savedId = runCatching {
-                dao.insertApp(
-                    NotificationEntity(
-                        packageName = target.packageName,
-                        title = getApplication<Application>().getString(R.string.conversation_reply_you),
-                        message = reply,
-                        receivedAt = System.currentTimeMillis(),
-                        // No key or fingerprint: dedupe must never hide the contact's next message.
-                        notificationKey = null,
-                        contentFingerprint = null,
-                        conversationKey = conversationKey,
-                        conversationName = target.conversationName
-                    )
-                )
-            }.onFailure(CrashReporter::record).getOrNull()
+    suspend fun autoReplyPeople(): List<Pair<String, String>> {
+        val hidden = currentHiddenApps()
+        val chosen = userPrefs.autoReply.first().chosen
+            .filterKeys { it.substringBefore('|') !in hidden }.toList().sortedBy { it.second.lowercase() }
+        val wrote = dao.oneToOneChats(AutoReply.ANSWERED_PACKAGES - hidden)
+            .map { it.conversationKey to it.conversationName }
+        return (chosen + wrote).distinctBy { it.first }
+    }
 
-            val sent = runCatching {
-                sendReply(target, reply)
-                true
-            }.onFailure { error ->
-                // A cancelled intent just means the notification went away; anything else is a bug.
-                if (error !is PendingIntent.CanceledException) CrashReporter.record(error)
-            }.getOrDefault(false)
+    /** Packages whose notifications are being saved; null until loaded. */
+    val allowedApps: StateFlow<Set<String>?> =
+        userPrefs.allowedApps.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-            if (!sent) {
-                savedId?.let { id -> runCatching { dao.deleteById(id) }.onFailure(CrashReporter::record) }
-                ReplyTargetStore.forget(conversationKey, target.notificationKey)
+    private val _pendingReplies = MutableStateFlow<Map<String, PendingReply>>(emptyMap())
+    /** Replies still waiting out their Undo time, by conversationKey. */
+    val pendingReplies: StateFlow<Map<String, PendingReply>> = _pendingReplies.asStateFlow()
+    private val pendingReplyJobs = mutableMapOf<String, Job>()
+
+    /**
+     * Sends [reply] after a short Undo time, also when the user leaves the chat or the app
+     * meanwhile. A chat takes one waiting reply at a time. [onFailed] runs if it couldn't be sent.
+     */
+    fun queueConversationReply(conversationKey: String, reply: PendingReply, onFailed: () -> Unit) {
+        if (reply.text.isBlank() || conversationKey in _pendingReplies.value) return
+        _pendingReplies.update { it + (conversationKey to reply) }
+        pendingReplyJobs[conversationKey] = replyScope.launch {
+            delay(REPLY_UNDO_MS)
+            pendingReplyJobs.remove(conversationKey)
+            _pendingReplies.update { it - conversationKey }
+            sendConversationReply(conversationKey, reply.text) { sent ->
+                if (sent) {
+                    reply.remindId?.let(::remindInAnHour)
+                } else {
+                    Toast.makeText(getApplication(), R.string.conversation_reply_failed, Toast.LENGTH_LONG).show()
+                    onFailed()
+                }
             }
-            withContext(Dispatchers.Main) { onResult(sent) }
         }
     }
 
-    private fun sendReply(target: ReplyTarget, text: String) {
-        val results = Bundle().apply {
-            target.remoteInputs.forEach { putCharSequence(it.resultKey, text) }
+    /** Takes back the waiting reply of [conversationKey]; null when it is already on its way. */
+    fun undoConversationReply(conversationKey: String): PendingReply? {
+        val reply = _pendingReplies.value[conversationKey] ?: return null
+        pendingReplyJobs.remove(conversationKey)?.cancel()
+        _pendingReplies.update { it - conversationKey }
+        return reply
+    }
+
+    private fun remindInAnHour(notificationId: Long) {
+        val app = getApplication<Application>()
+        val at = System.currentTimeMillis() + DateUtils.HOUR_IN_MILLIS
+        NotificationReminders.set(app, notificationId, at)
+        // The reminder is a notification: say so when this app may not post any.
+        val message = if (areAlertsEnabled(app)) {
+            app.getString(R.string.notif_reminder_set_for, formatReminderTime(app, at))
+        } else {
+            app.getString(R.string.alerts_blocked)
         }
-        val intent = Intent()
-        RemoteInput.addResultsToIntent(target.remoteInputs, intent, results)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            RemoteInput.setResultsSource(intent, RemoteInput.SOURCE_FREE_FORM_INPUT)
+        Toast.makeText(app, message, Toast.LENGTH_LONG).show()
+    }
+
+    private fun sendConversationReply(conversationKey: String, text: String, onResult: (Boolean) -> Unit) {
+        replyScope.launch(Dispatchers.IO) {
+            val sent = ReplySender.send(getApplication(), conversationKey, text)
+            withContext(Dispatchers.Main) { onResult(sent) }
         }
-        target.actionIntent.send(getApplication(), 0, intent)
     }
 
     private fun refreshLoadedAppHistory(packageName: String) {
@@ -1451,6 +1614,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private companion object {
+        /** Outlives the screen, so closing the app never drops a reply the user already sent. */
+        val replyScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        /** How long a reply can be taken back before it goes out. */
+        const val REPLY_UNDO_MS = 3_000L
         const val SEARCH_DEBOUNCE_MS = 300L
         const val DAY_MS = 24 * 60 * 60 * 1000L
         /** Keyword matches and counts look this far back, over at most this many rows. */

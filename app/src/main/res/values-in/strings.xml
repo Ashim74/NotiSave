@@ -689,7 +689,7 @@ Cari “Notification History” → Aktifkan akses.
     <string name="deleted_not_deleted_confirm">Hapus dari daftar</string>
     <string name="alert_possibly_deleted_title">%1$s mungkin menghapus pesan</string>
     <string name="deleted_clear_all_title">Hapus semua?</string>
-    <string name="deleted_clear_all_text">Akan dipindah ke Sampah.</string>
+    <string name="deleted_clear_all_text">Hanya dihapus dari daftar ini. Riwayat dan foto tetap ada. Tindakan ini tidak dapat dibatalkan.</string>
     <string name="settings_setup_title">Izin</string>
     <string name="settings_setup_desc">Semua di satu tempat</string>
     <!-- Message as a picture; deleted mark in chats -->
@@ -698,8 +698,6 @@ Cari “Notification History” → Aktifkan akses.
     <string name="message_card_footer">Disimpan dengan %1$s</string>
     <string name="message_card_chooser">Bagikan pesan</string>
     <string name="message_card_failed">Gambar tidak dapat dibuat</string>
-    <string name="chat_deleted">Dihapus</string>
-    <string name="chat_possibly_deleted">Mungkin dihapus</string>
     <string name="keyword_list_header">Kata kunci Anda</string>
     <string name="keyword_apps_choose">Pilih aplikasi</string>
     <string name="keyword_messages_title">Pesan</string>
@@ -716,6 +714,9 @@ Cari “Notification History” → Aktifkan akses.
     <string name="keyword_delete_all_title">Hapus semua pesan?</string>
     <string name="keyword_delete_all">Hapus semua</string>
     <string name="premium_sheet_benefit_keywords">Peringatan kata kunci tanpa batas, filter aplikasi, dan jam tenang</string>
+    <string name="premium_sheet_benefit_auto_reply">Balas otomatis ke lebih banyak orang, di jam pilihan Anda</string>
+    <string name="premium_sheet_benefit_schedule">Jadwalkan lebih banyak pesan</string>
+    <string name="premium_sheet_benefit_notes">Catatan tempel tanpa batas dan kertas khusus</string>
     <string name="keyword_free_limit">Gratis: 1 kata kunci. Ambil Premium untuk lebih.</string>
     <string name="keyword_premium_needed">Premium: peringatan dijeda</string>
     <string name="keyword_tap_hint">Ketuk kata kunci untuk melihat pesannya</string>
@@ -792,4 +793,68 @@ Cari “Notification History” → Aktifkan akses.
     <string name="app_update_message">Perbarui sekarang untuk fitur dan perbaikan terbaru.</string>
     <string name="app_update_button">Perbarui aplikasi</string>
     <string name="app_update_later">Nanti</string>
+    <string name="quick_reply_later">Nanti saya balas, ya</string>
+    <string name="quick_reply_edit">Edit</string>
+    <string name="quick_reply_title">Balasan cepat</string>
+    <string name="quick_reply_sending">Mengirim: %1$s</string>
+    <string name="quick_reply_new">Balasan cepat baru</string>
+    <string name="quick_reply_remove">Hapus %1$s</string>
+    <string-array name="quick_replies">
+        <item>Oke</item>
+        <item>Sedang di jalan</item>
+        <item>Nanti saya telepon</item>
+        <item>Sekarang belum bisa bicara</item>
+        <item>Terima kasih!</item>
+    </string-array>
+    <string name="photo_send">Kirim foto</string>
+    <string name="photo_choose_chat">Pilih chat, lalu kirim</string>
+    <string name="photo_send_failed">Foto tidak dapat dikirim</string>
+    <string name="auto_reply_title">Balas otomatis WhatsApp</string>
+    <string name="auto_reply_switch">Balas secara otomatis</string>
+    <string name="auto_reply_default">Saya sedang sibuk. Nanti saya balas.</string>
+    <string name="auto_reply_message">Pesan yang dikirim</string>
+    <string name="auto_reply_saved">Tersimpan</string>
+    <string name="auto_reply_save_whatsapp">Simpan pesan WhatsApp</string>
+    <string name="menu_send_suggestions">Kirim saran Anda</string>
+    <string name="auto_reply_who_title">Siapa yang mendapatkannya</string>
+    <string name="auto_reply_choose">Pilih orang</string>
+    <string name="auto_reply_when_title">Kapan membalas</string>
+    <string name="auto_reply_when_always">Selalu</string>
+    <string name="auto_reply_when_locked">Hanya saat ponsel terkunci</string>
+    <string name="auto_reply_when_set_time">Atur waktu</string>
+    <string name="auto_reply_repeat_title">Kirim lagi ke orang yang sama</string>
+    <string name="auto_reply_note">Dikirim 5 detik setelah pesan mereka, tidak pernah ke grup.</string>
+    <string name="auto_reply_people_empty">Orang muncul di sini setelah mengirimi Anda pesan di WhatsApp.</string>
+    <string name="auto_reply_repeat_hour">Setelah 1 jam</string>
+    <string name="auto_reply_repeat_day">Setelah 1 hari</string>
+    <string name="auto_reply_repeat_never">Tidak pernah</string>
+
+    <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
+    <string name="schedule_message">Jadwalkan pesan</string>
+    <string name="schedule_hint">Tulis pesan untuk dijadwalkan</string>
+    <string name="schedule_info">Pesan Anda terkirim sendiri pada waktu yang dipilih. Jika Anda membaca chat sebelum itu, kami akan mengingatkan Anda untuk mengirimnya.</string>
+    <string name="schedule_row">Terjadwal, %1$s: %2$s</string>
+    <string name="schedule_cancel">Batalkan pesan terjadwal</string>
+    <string name="schedule_due_title">Saatnya mengirim pesan ke %1$s</string>
+    <string name="schedule_due_tap">Ketuk untuk mengirim</string>
+    <string name="schedule_channel">Pesan terjadwal</string>
+
+    <!-- Sticky notes made from messages, and the wall that shows them. -->
+    <string name="notes_wall_title">Dinding catatan</string>
+    <string name="note_make">Buat catatan tempel</string>
+    <string name="note_new">Catatan baru</string>
+    <string name="note_hint">Tulis sesuatu…</string>
+    <string name="note_saved">Disimpan di Dinding catatan</string>
+    <string name="note_deleted">Catatan dihapus</string>
+    <string name="note_handwriting">Tulisan tangan</string>
+    <string name="note_paper">Kertas %1$d</string>
+    <string name="notes_empty">Belum ada catatan</string>
+    <string name="notes_empty_desc">Buka pesan lalu ketuk Buat catatan tempel, atau tulis sendiri.</string>
+    <string name="new_year_wish">Selamat Tahun Baru</string>
+    <string name="new_year_text">Semoga tahun ini penuh kebahagiaan</string>
+    <string name="new_year_channel">Ucapan</string>
+    <string name="note_from_message">Dari pesan</string>
+    <string name="note_write_own">Tulis sendiri</string>
+    <string name="note_pick_hint">Ketuk pesan, lalu “Buat catatan tempel”</string>
+    <string name="note_tip">Simpan pesan ini sebagai catatan 👇</string>
 </resources>

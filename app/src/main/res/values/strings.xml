@@ -720,7 +720,7 @@ Find “Notification History” → Turn ON access.
     <string name="deleted_not_deleted_confirm">Remove</string>
     <string name="alert_possibly_deleted_title">%1$s may have deleted a message</string>
     <string name="deleted_clear_all_title">Delete all?</string>
-    <string name="deleted_clear_all_text">They move to Trash.</string>
+    <string name="deleted_clear_all_text">Removed from this list only. History and photos stay. This can\'t be undone.</string>
     <string name="settings_setup_title">Permissions</string>
     <string name="settings_setup_desc">Everything in one place</string>
     <!-- Message as a picture; deleted mark in chats -->
@@ -729,8 +729,6 @@ Find “Notification History” → Turn ON access.
     <string name="message_card_footer">Saved with %1$s</string>
     <string name="message_card_chooser">Share message</string>
     <string name="message_card_failed">Couldn\'t create the image</string>
-    <string name="chat_deleted">Deleted</string>
-    <string name="chat_possibly_deleted">Possibly deleted</string>
     <string name="keyword_list_header">Your keywords</string>
     <string name="keyword_apps_choose">Choose apps</string>
     <string name="keyword_messages_title">Messages</string>
@@ -747,6 +745,9 @@ Find “Notification History” → Turn ON access.
     <string name="keyword_delete_all_title">Delete all messages?</string>
     <string name="keyword_delete_all">Delete all</string>
     <string name="premium_sheet_benefit_keywords">Unlimited keyword alerts, app filters and quiet hours</string>
+    <string name="premium_sheet_benefit_auto_reply">Auto reply to more people, at the times you set</string>
+    <string name="premium_sheet_benefit_schedule">Schedule more messages</string>
+    <string name="premium_sheet_benefit_notes">Unlimited sticky notes and special papers</string>
     <string name="keyword_free_limit">Free plan: 1 keyword. Get Premium for more.</string>
     <string name="keyword_premium_needed">Premium: alerts paused</string>
     <string name="keyword_tap_hint">Tap a keyword to see its messages</string>
@@ -825,4 +826,69 @@ Find “Notification History” → Turn ON access.
     <string name="app_update_message">Update now for the latest features and fixes.</string>
     <string name="app_update_button">Update app</string>
     <string name="app_update_later">Later</string>
+    <!-- One-tap replies in a chat. "later" is sent to the contact and also sets a reminder in 1 hour. -->
+    <string name="quick_reply_later">I\'ll reply in a bit</string>
+    <string name="quick_reply_edit">Edit</string>
+    <string name="quick_reply_title">Quick replies</string>
+    <string name="quick_reply_sending">Sending: %1$s</string>
+    <string name="quick_reply_new">New quick reply</string>
+    <string name="quick_reply_remove">Remove %1$s</string>
+    <string-array name="quick_replies">
+        <item>OK</item>
+        <item>On my way</item>
+        <item>I\'ll call you later</item>
+        <item>Can\'t talk right now</item>
+        <item>Thank you!</item>
+    </string-array>
+    <string name="photo_send">Send photo</string>
+    <string name="photo_choose_chat">Choose the chat, then send</string>
+    <string name="photo_send_failed">Couldn\'t send the photo</string>
+    <string name="auto_reply_title">WhatsApp auto reply</string>
+    <string name="auto_reply_switch">Reply automatically</string>
+    <string name="auto_reply_default">I\'m busy right now. I\'ll reply soon.</string>
+    <string name="auto_reply_message">Message to send</string>
+    <string name="auto_reply_saved">Saved</string>
+    <string name="auto_reply_save_whatsapp">Save WhatsApp messages</string>
+    <string name="menu_send_suggestions">Send your suggestions</string>
+    <string name="auto_reply_who_title">Who gets it</string>
+    <string name="auto_reply_choose">Choose people</string>
+    <string name="auto_reply_when_title">When to reply</string>
+    <string name="auto_reply_when_always">Always</string>
+    <string name="auto_reply_when_locked">Only when phone is locked</string>
+    <string name="auto_reply_when_set_time">Set time</string>
+    <string name="auto_reply_repeat_title">Send to the same person again</string>
+    <string name="auto_reply_note">Sent 5 seconds after their message, never to groups.</string>
+    <string name="auto_reply_people_empty">People appear here after they message you on WhatsApp.</string>
+    <string name="auto_reply_repeat_hour">After 1 hour</string>
+    <string name="auto_reply_repeat_day">After 1 day</string>
+    <string name="auto_reply_repeat_never">Never</string>
+
+    <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
+    <string name="schedule_message">Schedule message</string>
+    <string name="schedule_hint">Write a message to schedule</string>
+    <string name="schedule_info">Your message is sent by itself at the set time. If you read the chat before that, we\'ll remind you to send it.</string>
+    <string name="schedule_row">Scheduled, %1$s: %2$s</string>
+    <string name="schedule_cancel">Cancel scheduled message</string>
+    <string name="schedule_due_title">Time to message %1$s</string>
+    <string name="schedule_due_tap">Tap to send</string>
+    <string name="schedule_channel">Scheduled messages</string>
+
+    <!-- Sticky notes made from messages, and the wall that shows them. -->
+    <string name="notes_wall_title">Notes wall</string>
+    <string name="note_make">Make sticky note</string>
+    <string name="note_new">New note</string>
+    <string name="note_hint">Write something…</string>
+    <string name="note_saved">Saved to Notes wall</string>
+    <string name="note_deleted">Note deleted</string>
+    <string name="note_handwriting">Handwriting</string>
+    <string name="note_paper">Paper %1$d</string>
+    <string name="notes_empty">No notes yet</string>
+    <string name="notes_empty_desc">Open a message and tap Make sticky note, or write your own.</string>
+    <string name="new_year_wish">Happy New Year</string>
+    <string name="new_year_text">Wishing you a wonderful year ahead</string>
+    <string name="new_year_channel">Greetings</string>
+    <string name="note_from_message">From a message</string>
+    <string name="note_write_own">Write my own</string>
+    <string name="note_pick_hint">Tap a message, then Make sticky note</string>
+    <string name="note_tip">Keep this message safe as a note 👇</string>
 </resources>

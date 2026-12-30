@@ -752,7 +752,7 @@
     <string name="deleted_not_deleted_confirm">Убрать</string>
     <string name="alert_possibly_deleted_title">%1$s, возможно, удалил(а) сообщение</string>
     <string name="deleted_clear_all_title">Удалить всё?</string>
-    <string name="deleted_clear_all_text">Они попадут в корзину.</string>
+    <string name="deleted_clear_all_text">Они будут удалены только из этого списка. История и фото останутся. Это действие нельзя отменить.</string>
     <string name="settings_setup_title">Разрешения</string>
     <string name="settings_setup_desc">Всё в одном месте</string>
     <!-- Message as a picture; deleted mark in chats -->
@@ -761,8 +761,6 @@
     <string name="message_card_footer">Сохранено в %1$s</string>
     <string name="message_card_chooser">Поделиться сообщением</string>
     <string name="message_card_failed">Не удалось создать картинку</string>
-    <string name="chat_deleted">Удалено</string>
-    <string name="chat_possibly_deleted">Возможно, удалено</string>
     <string name="keyword_list_header">Ваши ключевые слова</string>
     <string name="keyword_apps_choose">Выбрать приложения</string>
     <string name="keyword_messages_title">Сообщения</string>
@@ -779,6 +777,9 @@
     <string name="keyword_delete_all_title">Удалить все сообщения?</string>
     <string name="keyword_delete_all">Удалить все</string>
     <string name="premium_sheet_benefit_keywords">Безлимитные оповещения по словам, фильтр приложений и тихие часы</string>
+    <string name="premium_sheet_benefit_auto_reply">Автоответ большему числу людей в заданное время</string>
+    <string name="premium_sheet_benefit_schedule">Больше запланированных сообщений</string>
+    <string name="premium_sheet_benefit_notes">Безлимитные стикеры и особая бумага</string>
     <string name="keyword_free_limit">Бесплатно: 1 ключевое слово. Больше — в Premium.</string>
     <string name="keyword_premium_needed">Premium: оповещения на паузе</string>
     <string name="keyword_tap_hint">Нажмите на слово, чтобы увидеть его сообщения</string>
@@ -864,4 +865,68 @@
     <string name="app_update_message">Обновите сейчас, чтобы получить новые функции и исправления.</string>
     <string name="app_update_button">Обновить приложение</string>
     <string name="app_update_later">Позже</string>
+    <string name="quick_reply_later">Отвечу чуть позже</string>
+    <string name="quick_reply_edit">Изменить</string>
+    <string name="quick_reply_title">Быстрые ответы</string>
+    <string name="quick_reply_sending">Отправка: %1$s</string>
+    <string name="quick_reply_new">Новый быстрый ответ</string>
+    <string name="quick_reply_remove">Удалить: %1$s</string>
+    <string-array name="quick_replies">
+        <item>Хорошо</item>
+        <item>Уже в пути</item>
+        <item>Перезвоню позже</item>
+        <item>Сейчас не могу говорить</item>
+        <item>Спасибо!</item>
+    </string-array>
+    <string name="photo_send">Отправить фото</string>
+    <string name="photo_choose_chat">Выберите чат и отправьте</string>
+    <string name="photo_send_failed">Не удалось отправить фото</string>
+    <string name="auto_reply_title">Автоответ WhatsApp</string>
+    <string name="auto_reply_switch">Отвечать автоматически</string>
+    <string name="auto_reply_default">Сейчас не могу говорить. Скоро отвечу.</string>
+    <string name="auto_reply_message">Текст ответа</string>
+    <string name="auto_reply_saved">Сохранено</string>
+    <string name="auto_reply_save_whatsapp">Сохранять сообщения WhatsApp</string>
+    <string name="menu_send_suggestions">Отправить предложения</string>
+    <string name="auto_reply_who_title">Кто получит</string>
+    <string name="auto_reply_choose">Выбрать людей</string>
+    <string name="auto_reply_when_title">Когда отвечать</string>
+    <string name="auto_reply_when_always">Всегда</string>
+    <string name="auto_reply_when_locked">Только когда телефон заблокирован</string>
+    <string name="auto_reply_when_set_time">Задать время</string>
+    <string name="auto_reply_repeat_title">Отправить тому же человеку снова</string>
+    <string name="auto_reply_note">Отправляется через 5 секунд после сообщения, в группы — никогда.</string>
+    <string name="auto_reply_people_empty">Люди появятся здесь после того, как напишут вам в WhatsApp.</string>
+    <string name="auto_reply_repeat_hour">Через 1 час</string>
+    <string name="auto_reply_repeat_day">Через 1 день</string>
+    <string name="auto_reply_repeat_never">Никогда</string>
+
+    <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
+    <string name="schedule_message">Запланировать сообщение</string>
+    <string name="schedule_hint">Напишите сообщение для отправки позже</string>
+    <string name="schedule_info">Сообщение отправится само в выбранное время. Если вы прочитаете чат раньше, мы напомним его отправить.</string>
+    <string name="schedule_row">Запланировано, %1$s: %2$s</string>
+    <string name="schedule_cancel">Отменить запланированное сообщение</string>
+    <string name="schedule_due_title">Пора написать: %1$s</string>
+    <string name="schedule_due_tap">Нажмите, чтобы отправить</string>
+    <string name="schedule_channel">Запланированные сообщения</string>
+
+    <!-- Sticky notes made from messages, and the wall that shows them. -->
+    <string name="notes_wall_title">Стена заметок</string>
+    <string name="note_make">Сделать стикер</string>
+    <string name="note_new">Новая заметка</string>
+    <string name="note_hint">Напишите что-нибудь…</string>
+    <string name="note_saved">Сохранено на стене заметок</string>
+    <string name="note_deleted">Заметка удалена</string>
+    <string name="note_handwriting">Рукописный шрифт</string>
+    <string name="note_paper">Бумага %1$d</string>
+    <string name="notes_empty">Заметок пока нет</string>
+    <string name="notes_empty_desc">Откройте сообщение и нажмите «Сделать стикер» или напишите свою заметку.</string>
+    <string name="new_year_wish">С Новым годом</string>
+    <string name="new_year_text">Пусть год будет чудесным</string>
+    <string name="new_year_channel">Поздравления</string>
+    <string name="note_from_message">Из сообщения</string>
+    <string name="note_write_own">Написать самому</string>
+    <string name="note_pick_hint">Нажмите на сообщение, затем «Сделать стикер»</string>
+    <string name="note_tip">Сохраните это сообщение как стикер 👇</string>
 </resources>

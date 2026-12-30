@@ -84,11 +84,11 @@ private val WingEdge = Color(0xFF33206B)
 private val LeafLight = Color(0xFF7CC69A)
 private val LeafDark = Color(0xFF3E9A6B)
 
-private class PetalColors(val inner: Color, val outer: Color)
+internal class PetalColors(val inner: Color, val outer: Color)
 
-private val Pink = PetalColors(Color(0xFFFFD9E6), Color(0xFFF27FA8))
-private val Lilac = PetalColors(Color(0xFFEFE2FF), Color(0xFFB08AF0))
-private val Peach = PetalColors(Color(0xFFFFEBD2), Color(0xFFFFAE7A))
+internal val Pink = PetalColors(Color(0xFFFFD9E6), Color(0xFFF27FA8))
+internal val Lilac = PetalColors(Color(0xFFEFE2FF), Color(0xFFB08AF0))
+internal val Peach = PetalColors(Color(0xFFFFEBD2), Color(0xFFFFAE7A))
 
 /** For empty lists: a butterfly resting on a flower, slowly opening and closing its wings. */
 @Composable
@@ -655,7 +655,7 @@ private const val FLIGHT_BEATS = 8f
  * A butterfly seen from above, [width] wide with the wings flat. [open] is how flat they are:
  * 1 fully open, towards 0 folded up.
  */
-private fun DrawScope.butterfly(center: Offset, width: Float, open: Float, tilt: Float = 0f, alpha: Float = 1f) {
+internal fun DrawScope.butterfly(center: Offset, width: Float, open: Float, tilt: Float = 0f, alpha: Float = 1f) {
     if (alpha <= 0f) return
     // The shape is laid out on a 100-unit square around (0, 0).
     val u = width / 100f
@@ -727,7 +727,7 @@ private val WING_DOTS = listOf(
 )
 
 /** A five-petal flower of radius [r]. */
-private fun DrawScope.flower(center: Offset, r: Float, colors: PetalColors, turn: Float = 0f, alpha: Float = 1f) {
+internal fun DrawScope.flower(center: Offset, r: Float, colors: PetalColors, turn: Float = 0f, alpha: Float = 1f) {
     if (r <= 0f || alpha <= 0f) return
     // Rounded, with the small notch of a cherry blossom at the tip.
     val petal = Path().apply {
@@ -756,7 +756,7 @@ private fun DrawScope.flower(center: Offset, r: Float, colors: PetalColors, turn
     }
 }
 
-private fun DrawScope.stem(from: Offset, to: Offset, bend: Offset, width: Float) {
+internal fun DrawScope.stem(from: Offset, to: Offset, bend: Offset, width: Float) {
     val path = Path().apply {
         moveTo(from.x, from.y)
         quadraticTo(bend.x, bend.y, to.x, to.y)
@@ -765,7 +765,7 @@ private fun DrawScope.stem(from: Offset, to: Offset, bend: Offset, width: Float)
 }
 
 /** A leaf growing from [base] towards [angle] (degrees, 0 = end side, clockwise). */
-private fun DrawScope.leaf(base: Offset, length: Float, angle: Float, alpha: Float = 1f) {
+internal fun DrawScope.leaf(base: Offset, length: Float, angle: Float, alpha: Float = 1f) {
     val path = Path().apply {
         moveTo(0f, 0f)
         quadraticTo(length * 0.45f, -length * 0.38f, length, 0f)
