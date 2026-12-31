@@ -33,8 +33,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -79,11 +77,16 @@ import kotlinx.coroutines.launch
  * badge, and a little motion on everything you touch. Colors come from the theme.
  */
 
-/** Card fill: the theme's accent, faintly, over the raised surface. */
+/**
+ * Card fill: the theme's accent, faintly, over the raised surface; a step deeper in the light
+ * theme, whose background is tinted too.
+ */
 @Composable
-fun tintedCardColor(): Color =
-    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.32f)
-        .compositeOver(MaterialTheme.colorScheme.surfaceContainer)
+fun tintedCardColor(): Color {
+    val colors = MaterialTheme.colorScheme
+    val base = if (colors.background.luminance() < 0.5f) colors.surfaceContainer else colors.surfaceContainerHighest
+    return colors.primaryContainer.copy(alpha = 0.32f).compositeOver(base)
+}
 
 /** Lighter fill for tiles and icon badges sitting on a card. */
 @Composable
@@ -261,7 +264,7 @@ fun HeaderButton(
 
 /**
  * A selectable pill: optional color dot or leading icon, label, a check when selected, and a
- * lock when [locked] (a Premium-only choice).
+ * crown when [locked] (a Premium-only choice).
  */
 @Composable
 fun ChoicePill(
@@ -316,30 +319,8 @@ fun ChoicePill(
         )
         when {
             selected && showCheck -> Icon(Icons.Filled.Check, contentDescription = null, tint = colors.primary, modifier = Modifier.size(16.dp))
-            locked -> Icon(Icons.Filled.Lock, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(14.dp))
+            locked -> Icon(CrownIcon, contentDescription = null, tint = AccentColors.Amber, modifier = Modifier.size(16.dp))
         }
-    }
-}
-
-/** A small gradient "PRO" tag with a lock, marking a row that needs Premium. */
-@Composable
-fun ProBadge(modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(50))
-            .background(Brush.linearGradient(listOf(colors.primary, colors.tertiary)))
-            .padding(horizontal = 8.dp, vertical = 3.dp),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(Icons.Filled.Lock, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(12.dp))
-        Text(
-            stringResource(R.string.pro_badge),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            color = colors.onPrimary
-        )
     }
 }
 
@@ -445,7 +426,7 @@ fun CrownBadge(modifier: Modifier = Modifier, size: Dp = 20.dp) {
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            Icons.Filled.WorkspacePremium,
+            CrownIcon,
             contentDescription = stringResource(R.string.premium_feature_badge),
             tint = AccentColors.Amber,
             modifier = Modifier.size(size - 5.dp)

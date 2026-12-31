@@ -1,5 +1,8 @@
 package com.droidnova.notificationhistory.service
 
+import com.droidnova.notificationhistory.utils.MAX_TITLE_LENGTH
+import com.droidnova.notificationhistory.utils.MAX_MESSAGE_LENGTH
+import com.droidnova.notificationhistory.utils.limitedTo
 import java.security.MessageDigest
 import java.text.Normalizer
 import java.util.Locale
@@ -44,6 +47,7 @@ internal fun sha256(value: String): String {
     return String(result)
 }
 
+private const val MAX_LINES = 300
 private const val HEX_CHARS = "0123456789abcdef"
 
 private val invisibleCharacters = Regex("[\\u0000\\u200B-\\u200D\\u2060\\uFEFF]")
@@ -52,7 +56,8 @@ private val allWhitespace = Regex("\\s+")
 private val meaninglessValues = setOf("null", "undefined", "none", "n/a", "...", "…", "-", "—")
 
 internal fun sanitizeNotificationText(value: CharSequence?): String {
-    val raw = runCatching { value?.toString() }.getOrNull().orEmpty()
+    // Limited first: the clean-up below is slow on a huge text.
+    val raw = runCatching { value?.toString() }.getOrNull().orEmpty().limitedTo(MAX_MESSAGE_LENGTH)
     if (raw.isBlank()) return ""
 
     val cleaned = raw
@@ -77,7 +82,7 @@ internal fun chooseMeaningfulTitle(
     subText: CharSequence?
 ): String {
     val conversation = sanitizeNotificationText(conversationTitle)
-    if (conversation.isNotEmpty()) return conversation
+    if (conversation.isNotEmpty()) return conversation.limitedTo(MAX_TITLE_LENGTH)
 
     val normal = sanitizeNotificationText(title)
     val expanded = sanitizeNotificationText(bigTitle)
@@ -90,7 +95,7 @@ internal fun chooseMeaningfulTitle(
         else -> normal
     }
 
-    return primaryTitle.ifEmpty { sanitizeNotificationText(subText) }
+    return primaryTitle.ifEmpty { sanitizeNotificationText(subText) }.limitedTo(MAX_TITLE_LENGTH)
 }
 
 internal fun combineMeaningfulText(
@@ -109,10 +114,12 @@ internal fun combineMeaningfulText(
         }
     }
 
-    return result.joinToString("\n")
+    return result.joinToString("\n").limitedTo(MAX_MESSAGE_LENGTH)
 }
 
 private fun addIfUseful(result: MutableList<String>, candidate: String, titleKey: String) {
+    // Each line is compared with all before it, on the listener's thread.
+    if (result.size >= MAX_LINES) return
     val candidateKey = comparisonKey(candidate)
     if (candidateKey.isEmpty() || candidateKey == titleKey) return
 

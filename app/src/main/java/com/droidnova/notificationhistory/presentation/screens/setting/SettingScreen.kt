@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.presentation.screens.setting
 
+import com.droidnova.notificationhistory.presentation.components.CrownBadge
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -55,7 +56,6 @@ import com.droidnova.notificationhistory.presentation.components.HeaderButton
 import com.droidnova.notificationhistory.presentation.components.HistoryAppIcon
 import com.droidnova.notificationhistory.presentation.components.IconBadge
 import com.droidnova.notificationhistory.presentation.components.ListRow
-import com.droidnova.notificationhistory.presentation.components.ProBadge
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
 import com.droidnova.notificationhistory.presentation.components.SectionHeader
 import com.droidnova.notificationhistory.presentation.components.appearIn
@@ -197,7 +197,7 @@ private fun RuleHeader(title: String, hint: String? = null, pro: Boolean = false
         verticalAlignment = Alignment.CenterVertically
     ) {
         SectionHeader(title, Modifier.weight(1f), first = true)
-        if (pro) ProBadge()
+        if (pro) CrownBadge(size = 28.dp)
         if (hint != null) {
             Text(hint, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

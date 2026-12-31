@@ -409,7 +409,6 @@
     <string name="history_empty_archived">कोई ज़रूरी नोटिफ़िकेशन नहीं</string>
     <string name="history_empty_archived_hint">किसी नोटिफ़िकेशन पर टैप करें और उसे यहां रखने के लिए ज़रूरी मार्क करें चुनें।</string>
     <string name="history_swipe_delete">मिटाएं</string>
-    <string name="history_swipe_details">जानकारी</string>
     <string name="reply_notice_title">नया: यहीं से जवाब दें</string>
     <string name="reply_notice_message">यह एक नई सुविधा है और हो सकता है कि हर ऐप के साथ काम न करे। इसे आज़माएं, फिर चैट ऐप खोलकर देखें कि आपका जवाब भेजा गया या नहीं।</string>
     <string name="reply_notice_got_it">ठीक है</string>
@@ -450,7 +449,6 @@
     <string name="alert_keyword_title">%2$s से “%1$s”</string>
     <string name="smart_alert_channel_name">मिटाए गए मैसेज और कीवर्ड अलर्ट</string>
     <string name="smart_alert_channel_description">मिटाया गया मैसेज वापस मिलने या कोई कीवर्ड दिखने पर अलर्ट</string>
-    <string name="pro_badge">PRO</string>
     <string name="settings_alerts_section">स्मार्ट अलर्ट</string>
     <string name="settings_deleted_alerts">मिटाए गए मैसेज के अलर्ट</string>
     <string name="settings_keyword_alerts">कीवर्ड अलर्ट</string>
@@ -815,4 +813,15 @@
     <string name="chat_clear">चैट साफ़ करें</string>
     <string name="chat_clear_question">यह चैट साफ़ करें?</string>
     <string name="chat_clear_text">मैसेज ट्रैश में जाएंगे। %1$s में कुछ डिलीट नहीं होगा।</string>
+    <string name="chat_wallpaper">वॉलपेपर</string>
+    <string name="chat_wallpaper_none">कोई नहीं</string>
+    <string name="chat_wallpaper_photo">आपकी फ़ोटो</string>
+    <string name="chat_bubble_color">टेक्स्ट का रंग</string>
+    <string name="chat_wallpaper_only_this">सिर्फ़ इस चैट के लिए</string>
+    <string name="chat_wallpaper_failed">यह फ़ोटो नहीं खुली</string>
+    <string name="photo_problem_text">हो सकता है यह हटा दी गई हो या खराब हो। दूसरी फ़ोटो चुनें।</string>
+    <string name="photo_problem_another">दूसरी चुनें</string>
+    <string name="premium_sheet_benefit_wallpaper">चैट वॉलपेपर, टेक्स्ट के रंग और आपकी अपनी फ़ोटो</string>
+    <string name="premium_sheet_benefit_widget">होम स्क्रीन विजेट</string>
+    <string name="premium_sheet_benefit_time_filter">समय के हिसाब से हिस्ट्री फ़िल्टर करें</string>
 </resources>

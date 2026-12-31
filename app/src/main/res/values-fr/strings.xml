@@ -464,7 +464,6 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="history_empty_archived">Aucune notification importante</string>
     <string name="history_empty_archived_hint">Touchez une notification et choisissez Marquer comme important pour la garder ici.</string>
     <string name="history_swipe_delete">Supprimer</string>
-    <string name="history_swipe_details">Détails</string>
     <!-- One-time notice before the first in-app reply. -->
     <string name="reply_notice_title">Nouveau : répondez d\'ici</string>
     <string name="reply_notice_message">Cette fonctionnalité est nouvelle et peut ne pas marcher avec toutes les apps. Essayez-la, puis ouvrez l\'app de messagerie pour vérifier que votre réponse est partie.</string>
@@ -514,7 +513,6 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="smart_alert_channel_description">Alertes lorsqu\'un message supprimé est récupéré ou qu\'un mot-clé apparaît</string>
 
     <!-- Premium: settings -->
-    <string name="pro_badge">PRO</string>
     <string name="settings_alerts_section">Alertes intelligentes</string>
     <string name="settings_deleted_alerts">Alertes messages supprimés</string>
     <string name="settings_keyword_alerts">Alertes mots-clés</string>
@@ -910,4 +908,15 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="chat_clear">Vider le chat</string>
     <string name="chat_clear_question">Vider ce chat ?</string>
     <string name="chat_clear_text">Les messages vont dans la corbeille. Rien n\'est supprimé dans %1$s.</string>
+    <string name="chat_wallpaper">Fond d\'écran</string>
+    <string name="chat_wallpaper_none">Aucun</string>
+    <string name="chat_wallpaper_photo">Votre photo</string>
+    <string name="chat_bubble_color">Couleur du texte</string>
+    <string name="chat_wallpaper_only_this">Seulement pour ce chat</string>
+    <string name="chat_wallpaper_failed">Impossible d\'ouvrir cette photo</string>
+    <string name="photo_problem_text">Elle est peut-être supprimée ou endommagée. Choisissez une autre photo.</string>
+    <string name="photo_problem_another">Choisir une autre</string>
+    <string name="premium_sheet_benefit_wallpaper">Fonds de chat, couleurs du texte et votre propre photo</string>
+    <string name="premium_sheet_benefit_widget">Widget sur l\'écran d\'accueil</string>
+    <string name="premium_sheet_benefit_time_filter">Filtrer l\'historique par heure</string>
 </resources>

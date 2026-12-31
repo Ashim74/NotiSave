@@ -448,7 +448,6 @@
     <string name="history_empty_archived">重要な通知はありません</string>
     <string name="history_empty_archived_hint">通知をタップして「重要にする」を選ぶと、ここに保存されます。</string>
     <string name="history_swipe_delete">削除</string>
-    <string name="history_swipe_details">詳細</string>
     <!-- One-time notice before the first in-app reply. -->
     <string name="reply_notice_title">新機能: ここから返信</string>
     <string name="reply_notice_message">この新機能は、一部のアプリでは動作しない場合があります。お試しいただいた後、チャット アプリを開いて返信が送信されたかご確認ください。</string>
@@ -494,7 +493,6 @@
     <string name="smart_alert_channel_description">削除されたメッセージの復元時やキーワードの検出時にお知らせします</string>
 
     <!-- Premium: settings -->
-    <string name="pro_badge">PRO</string>
     <string name="settings_alerts_section">スマート アラート</string>
     <string name="settings_deleted_alerts">削除されたメッセージのアラート</string>
     <string name="settings_keyword_alerts">キーワード アラート</string>
@@ -858,4 +856,15 @@
     <string name="chat_clear">チャットを消去</string>
     <string name="chat_clear_question">このチャットを消去しますか？</string>
     <string name="chat_clear_text">メッセージはゴミ箱に移動します。%1$s では何も削除されません。</string>
+    <string name="chat_wallpaper">壁紙</string>
+    <string name="chat_wallpaper_none">なし</string>
+    <string name="chat_wallpaper_photo">自分の写真</string>
+    <string name="chat_bubble_color">テキストの色</string>
+    <string name="chat_wallpaper_only_this">このチャットのみ</string>
+    <string name="chat_wallpaper_failed">この写真を開けませんでした</string>
+    <string name="photo_problem_text">削除されたか、壊れている可能性があります。別の写真を選んでください。</string>
+    <string name="photo_problem_another">別の写真を選ぶ</string>
+    <string name="premium_sheet_benefit_wallpaper">チャットの壁紙、テキストの色、自分の写真</string>
+    <string name="premium_sheet_benefit_widget">ホーム画面ウィジェット</string>
+    <string name="premium_sheet_benefit_time_filter">時間帯で履歴を絞り込む</string>
 </resources>

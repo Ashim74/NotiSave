@@ -1,5 +1,8 @@
 package com.droidnova.notificationhistory.data.mapper
 
+import com.droidnova.notificationhistory.utils.MAX_TITLE_LENGTH
+import com.droidnova.notificationhistory.utils.MAX_MESSAGE_LENGTH
+import com.droidnova.notificationhistory.utils.limitedTo
 import android.content.Context
 import android.content.pm.PackageManager
 import com.droidnova.notificationhistory.core.apps.AppInfoCache
@@ -26,8 +29,8 @@ fun convertEntityToModel(
     id = notificationEntity.id,
     packageName = notificationEntity.packageName,
     appName = appName,
-    title = notificationEntity.title,
-    text = notificationEntity.message,
+    title = notificationEntity.title.limitedTo(MAX_TITLE_LENGTH),
+    text = notificationEntity.message.limitedTo(MAX_MESSAGE_LENGTH),
     receivedAt = notificationEntity.receivedAt.toReadableTime(),
     receivedAtEpoch = notificationEntity.receivedAt,
     isTrashed = notificationEntity.isTrashed,
@@ -39,7 +42,7 @@ fun convertEntityToModel(
     isPinned = notificationEntity.isPinned,
     mediaPath = notificationEntity.mediaPath,
     mediaType = notificationEntity.mediaType,
-    originalText = notificationEntity.originalMessage,
+    originalText = notificationEntity.originalMessage?.limitedTo(MAX_MESSAGE_LENGTH),
     editedAtEpoch = notificationEntity.editedAt
 )
 
@@ -51,8 +54,8 @@ fun convertConversationRowToModel(
     packageName = row.packageName,
     appName = appName,
     title = row.conversationName?.takeIf { it.isNotBlank() }
-        ?: row.latestTitle.ifBlank { appName },
-    latestMessage = row.latestMessage.ifBlank { row.latestTitle },
+        ?: row.latestTitle.limitedTo(MAX_TITLE_LENGTH).ifBlank { appName },
+    latestMessage = row.latestMessage.ifBlank { row.latestTitle }.limitedTo(MAX_TITLE_LENGTH),
     latestNotificationId = row.latestId,
     latestReceivedAt = row.latestReceivedAt.toReadableTime(),
     latestReceivedAtEpoch = row.latestReceivedAt,

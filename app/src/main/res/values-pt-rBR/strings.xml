@@ -460,7 +460,6 @@
     <string name="history_empty_archived">Nenhuma notificação importante</string>
     <string name="history_empty_archived_hint">Toque em uma notificação e escolha Marcar como importante para guardá-la aqui.</string>
     <string name="history_swipe_delete">Excluir</string>
-    <string name="history_swipe_details">Detalhes</string>
     <!-- One-time notice before the first in-app reply. -->
     <string name="reply_notice_title">Novo: responda daqui</string>
     <string name="reply_notice_message">Este é um recurso novo e pode não funcionar com todos os apps. Experimente e depois abra o app de chat para conferir se sua resposta foi enviada.</string>
@@ -510,7 +509,6 @@
     <string name="smart_alert_channel_description">Avisa quando uma mensagem apagada é recuperada ou uma palavra-chave aparece</string>
 
     <!-- Premium: settings -->
-    <string name="pro_badge">PRO</string>
     <string name="settings_alerts_section">Alertas inteligentes</string>
     <string name="settings_deleted_alerts">Alertas de mensagens apagadas</string>
     <string name="settings_keyword_alerts">Alertas de palavras-chave</string>
@@ -906,4 +904,15 @@
     <string name="chat_clear">Limpar conversa</string>
     <string name="chat_clear_question">Limpar esta conversa?</string>
     <string name="chat_clear_text">As mensagens vão para a lixeira. Nada é apagado no %1$s.</string>
+    <string name="chat_wallpaper">Papel de parede</string>
+    <string name="chat_wallpaper_none">Nenhum</string>
+    <string name="chat_wallpaper_photo">Sua foto</string>
+    <string name="chat_bubble_color">Cor do texto</string>
+    <string name="chat_wallpaper_only_this">Só para esta conversa</string>
+    <string name="chat_wallpaper_failed">Não foi possível abrir esta foto</string>
+    <string name="photo_problem_text">Ela pode ter sido apagada ou estar danificada. Escolha outra foto.</string>
+    <string name="photo_problem_another">Escolher outra</string>
+    <string name="premium_sheet_benefit_wallpaper">Papéis de parede, cores do texto e sua própria foto</string>
+    <string name="premium_sheet_benefit_widget">Widget na tela inicial</string>
+    <string name="premium_sheet_benefit_time_filter">Filtrar o histórico por hora do dia</string>
 </resources>

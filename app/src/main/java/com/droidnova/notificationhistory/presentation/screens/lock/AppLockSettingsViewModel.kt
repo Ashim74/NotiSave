@@ -1,8 +1,7 @@
 package com.droidnova.notificationhistory.presentation.screens.lock
 
+import com.droidnova.notificationhistory.utils.CrashSafeViewModel
 import android.app.Application
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
 import com.droidnova.notificationhistory.core.lock.AppLock
 import com.droidnova.notificationhistory.core.lock.AutoLockTimeout
 import com.droidnova.notificationhistory.core.lock.LockConfig
@@ -42,7 +41,7 @@ data class AppLockSettingsState(
  * Turn on: new PIN → confirm → recovery code. Change PIN and new recovery code ask for the
  * current PIN first; turning the lock off only needs a confirmation.
  */
-class AppLockSettingsViewModel(application: Application) : AndroidViewModel(application) {
+class AppLockSettingsViewModel(application: Application) : CrashSafeViewModel(application) {
 
     private val repository = AppLock.get(application).repository
     private val newPin = NewPinController()

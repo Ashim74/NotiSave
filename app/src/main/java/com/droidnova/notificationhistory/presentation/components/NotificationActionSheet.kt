@@ -148,7 +148,7 @@ fun NotificationActionSheet(
         onDismissRequest = onDismiss,
         // Taller than half the screen: partly open would cut off the last button.
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column(
             modifier = Modifier
@@ -178,7 +178,7 @@ fun NotificationActionSheet(
                     icon = Icons.Outlined.Alarm,
                     label = if (reminderAt == null) stringResource(R.string.notif_reminder_action)
                     else stringResource(R.string.notif_reminder_set_for, formatReminderTime(context, reminderAt)),
-                    container = MaterialTheme.colorScheme.surfaceContainerLow,
+                    container = MaterialTheme.colorScheme.surfaceContainer,
                     content = MaterialTheme.colorScheme.primary,
                     onClick = { pickingReminder = true },
                     modifier = Modifier.appearIn(tiles.size)
@@ -198,7 +198,7 @@ fun NotificationActionSheet(
                 WideButton(
                     icon = Icons.AutoMirrored.Outlined.StickyNote2,
                     label = stringResource(R.string.note_make),
-                    container = MaterialTheme.colorScheme.surfaceContainerLow,
+                    container = MaterialTheme.colorScheme.surfaceContainer,
                     content = MaterialTheme.colorScheme.primary,
                     onClick = onMakeNote,
                     modifier = Modifier.appearIn(tiles.size)
@@ -267,7 +267,7 @@ private fun SheetHeader(notification: NotificationModel, onClose: () -> Unit) {
             modifier = Modifier
                 .size(36.dp)
                 .clip(CircleShape)
-                .background(colors.surfaceContainerLow)
+                .background(colors.surfaceContainer)
                 .border(1.dp, colors.outlineVariant.copy(alpha = 0.6f), CircleShape)
                 .clickable(role = Role.Button, onClick = onClose),
             contentAlignment = Alignment.Center
@@ -280,7 +280,7 @@ private fun SheetHeader(notification: NotificationModel, onClose: () -> Unit) {
 @Composable
 private fun GridTile(tile: SheetTile, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    val container = if (tile.primary) colors.primary else colors.surfaceContainerLow
+    val container = if (tile.primary) colors.primary else colors.surfaceContainer
     val content = if (tile.primary) colors.onPrimary else colors.onSurface
     val interaction = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(16.dp)

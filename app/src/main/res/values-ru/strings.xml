@@ -470,7 +470,6 @@
     <string name="history_empty_archived">Нет важных уведомлений</string>
     <string name="history_empty_archived_hint">Нажмите на уведомление и выберите «Отметить как важное», чтобы сохранить его здесь.</string>
     <string name="history_swipe_delete">Удалить</string>
-    <string name="history_swipe_details">Подробнее</string>
     <!-- One-time notice before the first in-app reply. -->
     <string name="reply_notice_title">Новое: ответ прямо отсюда</string>
     <string name="reply_notice_message">Это новая функция, и она может работать не со всеми приложениями. Попробуйте, а затем откройте мессенджер и проверьте, что ответ отправлен.</string>
@@ -522,7 +521,6 @@
     <string name="smart_alert_channel_description">Оповещения о восстановленных удалённых сообщениях и найденных ключевых словах</string>
 
     <!-- Premium: settings -->
-    <string name="pro_badge">PRO</string>
     <string name="settings_alerts_section">Умные оповещения</string>
     <string name="settings_deleted_alerts">Оповещения об удалённых сообщениях</string>
     <string name="settings_keyword_alerts">Оповещения по ключевым словам</string>
@@ -938,4 +936,15 @@
     <string name="chat_clear">Очистить чат</string>
     <string name="chat_clear_question">Очистить этот чат?</string>
     <string name="chat_clear_text">Сообщения попадут в корзину. В %1$s ничего не удалится.</string>
+    <string name="chat_wallpaper">Обои</string>
+    <string name="chat_wallpaper_none">Нет</string>
+    <string name="chat_wallpaper_photo">Ваше фото</string>
+    <string name="chat_bubble_color">Цвет текста</string>
+    <string name="chat_wallpaper_only_this">Только для этого чата</string>
+    <string name="chat_wallpaper_failed">Не удалось открыть это фото</string>
+    <string name="photo_problem_text">Возможно, оно удалено или повреждено. Выберите другое фото.</string>
+    <string name="photo_problem_another">Выбрать другое</string>
+    <string name="premium_sheet_benefit_wallpaper">Обои для чатов, цвета текста и ваше фото</string>
+    <string name="premium_sheet_benefit_widget">Виджет на главном экране</string>
+    <string name="premium_sheet_benefit_time_filter">Фильтр истории по времени суток</string>
 </resources>

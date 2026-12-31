@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.AnimatedVisibility
-import androidx.annotation.StringRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -25,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -177,58 +175,6 @@ internal fun EditorialChip(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-    }
-}
-
-/** Minimal text tabs; the selected one is bold with an accent line under it. */
-@Composable
-internal fun UnderlineTabs(
-    @StringRes labels: List<Int>,
-    selectedIndex: Int,
-    onSelected: (Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val colors = MaterialTheme.colorScheme
-    Row(modifier = modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        labels.forEachIndexed { index, label ->
-            val selected = index == selectedIndex
-            val line by animateColorAsState(if (selected) colors.primary else Color.Transparent, label = "tabLine")
-            val interaction = remember { MutableInteractionSource() }
-            Column(
-                modifier = Modifier
-                    .pressScale(interaction, 0.94f)
-                    // A soft rounded ripple, not a hard rectangle.
-                    .clip(RoundedCornerShape(12.dp))
-                    .selectable(
-                        selected = selected,
-                        role = Role.Tab,
-                        interactionSource = interaction,
-                        indication = ripple(color = colors.primary),
-                        onClick = { onSelected(index) }
-                    )
-                    .padding(horizontal = 6.dp)
-                    .padding(top = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = stringResource(label),
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (selected) colors.onSurface else colors.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = 140.dp)
-                )
-                Spacer(Modifier.height(9.dp))
-                Box(
-                    Modifier
-                        .height(2.dp)
-                        .width(28.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(line)
-                )
-            }
-        }
     }
 }
 

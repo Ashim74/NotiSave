@@ -1,5 +1,8 @@
 package com.droidnova.notificationhistory
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.background
+import android.os.Build
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -103,6 +106,8 @@ class MainActivity : FragmentActivity() {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
+                            // Also behind the system's buttons at the bottom.
+                            .background(MaterialTheme.colorScheme.background)
                     ) {
                         // The launch action waits behind the lock: AppNavGraph only composes
                         // (and routes the shortcut / alert) once unlocked.
@@ -161,6 +166,8 @@ class MainActivity : FragmentActivity() {
             SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme }
         }
         enableEdgeToEdge(statusBarStyle = statusBarStyle, navigationBarStyle = navigationBarStyle)
+        // Android's own veil behind the buttons follows the phone's theme, not the app's.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
     }
 
     override fun onStart() {

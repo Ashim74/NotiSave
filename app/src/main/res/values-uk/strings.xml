@@ -466,7 +466,6 @@
     <string name="history_empty_archived">Немає важливих сповіщень</string>
     <string name="history_empty_archived_hint">Натисніть на сповіщення й виберіть «Позначити як важливе», щоб зберегти його тут.</string>
     <string name="history_swipe_delete">Видалити</string>
-    <string name="history_swipe_details">Деталі</string>
     <!-- One-time notice before the first in-app reply. -->
     <string name="reply_notice_title">Нове: відповідайте звідси</string>
     <string name="reply_notice_message">Це нова функція, і вона може працювати не з усіма застосунками. Спробуйте, а потім відкрийте чат, щоб перевірити, чи надіслано відповідь.</string>
@@ -518,7 +517,6 @@
     <string name="smart_alert_channel_description">Сповіщає, коли відновлено видалене повідомлення або трапилося ключове слово</string>
 
     <!-- Premium: settings -->
-    <string name="pro_badge">PRO</string>
     <string name="settings_alerts_section">Розумні сповіщення</string>
     <string name="settings_deleted_alerts">Сповіщення про видалені повідомлення</string>
     <string name="settings_keyword_alerts">Сповіщення за ключовими словами</string>
@@ -933,4 +931,15 @@
     <string name="chat_clear">Очистити чат</string>
     <string name="chat_clear_question">Очистити цей чат?</string>
     <string name="chat_clear_text">Повідомлення потраплять у кошик. У %1$s нічого не видалиться.</string>
+    <string name="chat_wallpaper">Шпалери</string>
+    <string name="chat_wallpaper_none">Немає</string>
+    <string name="chat_wallpaper_photo">Ваше фото</string>
+    <string name="chat_bubble_color">Колір тексту</string>
+    <string name="chat_wallpaper_only_this">Лише для цього чату</string>
+    <string name="chat_wallpaper_failed">Не вдалося відкрити це фото</string>
+    <string name="photo_problem_text">Можливо, його видалено або пошкоджено. Виберіть інше фото.</string>
+    <string name="photo_problem_another">Вибрати інше</string>
+    <string name="premium_sheet_benefit_wallpaper">Шпалери для чатів, кольори тексту й ваше фото</string>
+    <string name="premium_sheet_benefit_widget">Віджет на головному екрані</string>
+    <string name="premium_sheet_benefit_time_filter">Фільтр історії за часом доби</string>
 </resources>

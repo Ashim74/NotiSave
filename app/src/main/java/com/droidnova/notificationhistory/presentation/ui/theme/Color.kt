@@ -62,10 +62,10 @@ internal val LightColors: ColorScheme = lightColorScheme(
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFFFDAD6),
     onErrorContainer = Color(0xFF410002),
-    background = Color(0xFFF4FBFA),
+    background = Color(0xFFE2F0EF),
     // Headings and titles in near-black (not tinted grey) so they stand out crisply
     onBackground = Color(0xFF000000),
-    surface = Color(0xFFF4FBFA),
+    surface = Color(0xFFE2F0EF),
     onSurface = Color(0xFF000000),
     surfaceVariant = Color(0xFFDAE5E4),
     onSurfaceVariant = Color(0xFF262626),
@@ -75,11 +75,11 @@ internal val LightColors: ColorScheme = lightColorScheme(
     inverseOnSurface = Color(0xFFECF2F1),
     inversePrimary = Color(0xFF80D5D4),
     surfaceDim = Color(0xFFD5DBDA),
-    surfaceBright = Color(0xFFF4FBFA),
+    surfaceBright = Color(0xFFE2F0EF),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFEFF5F4),
-    surfaceContainer = Color(0xFFE9EFEE),
-    surfaceContainerHigh = Color(0xFFE3E9E9),
+    surfaceContainerLow = Color(0xFFE2F0EF),
+    surfaceContainer = Color(0xFFD6ECEB),
+    surfaceContainerHigh = Color(0xFFDDEEED),
     surfaceContainerHighest = Color(0xFFDDE4E3),
 )
 

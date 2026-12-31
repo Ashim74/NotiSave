@@ -88,10 +88,11 @@ fun rememberBatteryOptimizationState(): BatteryOptimizationState {
 }
 
 fun openNotificationAccessSettings(context: Context) {
-    context.startActivity(
-        Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    )
+    val open = { action: String -> context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    // A few phones lack this page; the main Settings page is the closest.
+    runCatching { open(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }
+        .recoverCatching { open(Settings.ACTION_SETTINGS) }
+        .onFailure(CrashReporter::record)
 }
 
 private val RECHECK_DELAYS_MS = longArrayOf(0L, 500L, 1_000L)

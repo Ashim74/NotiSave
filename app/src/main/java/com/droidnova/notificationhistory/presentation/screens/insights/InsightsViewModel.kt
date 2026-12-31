@@ -1,9 +1,8 @@
 package com.droidnova.notificationhistory.presentation.screens.insights
 
+import com.droidnova.notificationhistory.utils.CrashSafeViewModel
 import android.app.Application
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
 import com.droidnova.notificationhistory.data.datastore.UserPreferences
 import com.droidnova.notificationhistory.data.db.AppDatabase
 import com.droidnova.notificationhistory.data.insights.InsightsData
@@ -33,7 +32,7 @@ data class InsightsUiState(
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class InsightsViewModel(application: Application) : AndroidViewModel(application) {
+class InsightsViewModel(application: Application) : CrashSafeViewModel(application) {
 
     private val repository = InsightsRepository(
         dao = AppDatabase.getInstance(application).notificationDao(),

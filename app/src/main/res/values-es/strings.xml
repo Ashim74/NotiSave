@@ -460,7 +460,6 @@
     <string name="history_empty_archived">No hay notificaciones importantes</string>
     <string name="history_empty_archived_hint">Toca una notificación y elige Marcar como importante para guardarla aquí.</string>
     <string name="history_swipe_delete">Eliminar</string>
-    <string name="history_swipe_details">Detalles</string>
     <!-- One-time notice before the first in-app reply. -->
     <string name="reply_notice_title">Nuevo: responde desde aquí</string>
     <string name="reply_notice_message">Esta es una función nueva y puede que no funcione con todas las apps. Pruébala y luego abre la app de chat para comprobar que tu respuesta se envió.</string>
@@ -510,7 +509,6 @@
     <string name="smart_alert_channel_description">Avisa cuando se recupera un mensaje eliminado o aparece una palabra clave</string>
 
     <!-- Premium: settings -->
-    <string name="pro_badge">PRO</string>
     <string name="settings_alerts_section">Alertas inteligentes</string>
     <string name="settings_deleted_alerts">Alertas de mensajes eliminados</string>
     <string name="settings_keyword_alerts">Alertas de palabras clave</string>
@@ -906,4 +904,15 @@
     <string name="chat_clear">Vaciar chat</string>
     <string name="chat_clear_question">¿Vaciar este chat?</string>
     <string name="chat_clear_text">Los mensajes van a la papelera. No se borra nada en %1$s.</string>
+    <string name="chat_wallpaper">Fondo de pantalla</string>
+    <string name="chat_wallpaper_none">Ninguno</string>
+    <string name="chat_wallpaper_photo">Tu foto</string>
+    <string name="chat_bubble_color">Color del texto</string>
+    <string name="chat_wallpaper_only_this">Solo para este chat</string>
+    <string name="chat_wallpaper_failed">No se pudo abrir esta foto</string>
+    <string name="photo_problem_text">Puede estar eliminada o dañada. Elige otra foto.</string>
+    <string name="photo_problem_another">Elegir otra</string>
+    <string name="premium_sheet_benefit_wallpaper">Fondos de chat, colores del texto y tu propia foto</string>
+    <string name="premium_sheet_benefit_widget">Widget en la pantalla de inicio</string>
+    <string name="premium_sheet_benefit_time_filter">Filtrar el historial por hora del día</string>
 </resources>

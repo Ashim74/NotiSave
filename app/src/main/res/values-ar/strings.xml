@@ -433,7 +433,6 @@
     <string name="history_empty_archived">لا توجد إشعارات مهمة</string>
     <string name="history_empty_archived_hint">اضغط على إشعار واختر وضع علامة مهم للاحتفاظ به هنا.</string>
     <string name="history_swipe_delete">حذف</string>
-    <string name="history_swipe_details">التفاصيل</string>
     <string name="reply_notice_title">جديد: رد من هنا</string>
     <string name="reply_notice_message">هذه ميزة جديدة وقد لا تعمل مع كل التطبيقات. جرّبها، ثم افتح تطبيق الدردشة للتأكد من إرسال ردك.</string>
     <string name="reply_notice_got_it">حسنًا</string>
@@ -482,7 +481,6 @@
     <string name="alert_keyword_title">“%1$s” من %2$s</string>
     <string name="smart_alert_channel_name">تنبيهات الرسائل المحذوفة والكلمات المفتاحية</string>
     <string name="smart_alert_channel_description">تنبيهات عند استرداد رسالة محذوفة أو ظهور كلمة مفتاحية</string>
-    <string name="pro_badge">PRO</string>
     <string name="settings_alerts_section">التنبيهات الذكية</string>
     <string name="settings_deleted_alerts">تنبيهات الرسائل المحذوفة</string>
     <string name="settings_keyword_alerts">تنبيهات الكلمات المفتاحية</string>
@@ -915,4 +913,15 @@
     <string name="chat_clear">مسح المحادثة</string>
     <string name="chat_clear_question">هل تريد مسح هذه المحادثة؟</string>
     <string name="chat_clear_text">تنتقل الرسائل إلى المهملات. لن يُحذف شيء في %1$s.</string>
+    <string name="chat_wallpaper">خلفية</string>
+    <string name="chat_wallpaper_none">بدون</string>
+    <string name="chat_wallpaper_photo">صورتك</string>
+    <string name="chat_bubble_color">لون النص</string>
+    <string name="chat_wallpaper_only_this">لهذه المحادثة فقط</string>
+    <string name="chat_wallpaper_failed">تعذّر فتح هذه الصورة</string>
+    <string name="photo_problem_text">ربما حُذفت أو أنها تالفة. اختر صورة أخرى.</string>
+    <string name="photo_problem_another">اختيار أخرى</string>
+    <string name="premium_sheet_benefit_wallpaper">خلفيات المحادثات وألوان النص وصورتك الخاصة</string>
+    <string name="premium_sheet_benefit_widget">أداة الشاشة الرئيسية</string>
+    <string name="premium_sheet_benefit_time_filter">تصفية السجل حسب وقت اليوم</string>
 </resources>

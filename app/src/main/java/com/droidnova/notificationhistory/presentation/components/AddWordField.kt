@@ -7,7 +7,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -80,7 +79,7 @@ fun AddWordField(
                 colors = IconButtonDefaults.filledIconButtonColors()
             ) {
                 Icon(
-                    if (locked) Icons.Filled.Lock else Icons.Filled.Add,
+                    if (locked) CrownIcon else Icons.Filled.Add,
                     contentDescription = stringResource(R.string.btn_add)
                 )
             }

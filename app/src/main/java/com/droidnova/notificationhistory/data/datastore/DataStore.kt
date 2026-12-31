@@ -1,5 +1,12 @@
 package com.droidnova.notificationhistory.data.datastore
 
+import com.droidnova.notificationhistory.utils.CrashReporter
+import java.io.IOException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.retry
+import kotlinx.coroutines.flow.catch
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -30,6 +37,8 @@ import com.droidnova.notificationhistory.data_shared.SettingState
 import com.droidnova.notificationhistory.data_shared.ThemeColor
 import com.droidnova.notificationhistory.data_shared.ThemeMode
 import com.droidnova.notificationhistory.service.AutoReplyRepeat
+import com.droidnova.notificationhistory.data.model.ChatLook
+import com.droidnova.notificationhistory.data.model.ChatLooks
 import com.droidnova.notificationhistory.service.AutoReplySettings
 import com.droidnova.notificationhistory.service.AutoReplyWhen
 import com.droidnova.notificationhistory.service.KeywordRule
@@ -44,7 +53,17 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 
-private val Context.dataStore by preferencesDataStore(name = DataStoreKeys.PREF_NAME)
+private const val READ_RETRIES = 3L
+private const val READ_RETRY_MS = 200L
+
+private val Context.dataStore by preferencesDataStore(
+    name = DataStoreKeys.PREF_NAME,
+    // A damaged file (the phone died while writing) would otherwise close the app at every start.
+    corruptionHandler = ReplaceFileCorruptionHandler { error ->
+        CrashReporter.record(error)
+        emptyPreferences()
+    }
+)
 
 /**
  * An explicit flag always wins. Without one (every install older than 0.20), a user who has
@@ -59,9 +78,18 @@ internal fun resolveOnboardingComplete(
 
 class UserPreferences(private val context: Context) {
 
+    /** The settings; a read that fails is tried again before the defaults are used. */
+    private val stored: Flow<Preferences> = context.dataStore.data
+        .retry(READ_RETRIES) { error -> (error is IOException).also { if (it) delay(READ_RETRY_MS) } }
+        .catch { error ->
+            if (error !is IOException) throw error
+            CrashReporter.record(error)
+            emit(emptyPreferences())
+        }
+
     private val allowedAppsKey = stringSetPreferencesKey(ALLOWED_APPS_KEY)
 
-    val settingFlow: Flow<SettingState> = context.dataStore.data.map { preferences->
+    val settingFlow: Flow<SettingState> = stored.map { preferences->
         val allowed = preferences[allowedAppsKey] ?: emptySet()
         SettingState(
             launchCount = preferences[LAUNCH_COUNT] ?: 0,
@@ -82,17 +110,17 @@ class UserPreferences(private val context: Context) {
     }
 
     // New: Flow allowed apps list
-    val allowedApps: Flow<Set<String>> = context.dataStore.data.map { prefs ->
+    val allowedApps: Flow<Set<String>> = stored.map { prefs ->
         prefs[allowedAppsKey] ?: emptySet()
     }
 
     // Per-app title filters
     fun titleFiltersFor(packageName: String): Flow<Set<String>> =
-        context.dataStore.data.map { prefs ->
+        stored.map { prefs ->
             prefs[stringSetPreferencesKey(FILTERS_PREFIX + packageName)] ?: emptySet()
         }
 
-    val allTitleFilters: Flow<Map<String, Set<String>>> = context.dataStore.data.map { prefs ->
+    val allTitleFilters: Flow<Map<String, Set<String>>> = stored.map { prefs ->
         val map = mutableMapOf<String, Set<String>>()
         prefs.asMap().forEach { (key, value) ->
             val name = (key as Preferences.Key<*>).name
@@ -106,10 +134,10 @@ class UserPreferences(private val context: Context) {
         map
     }
 
-    val isPremium: Flow<Boolean> = context.dataStore.data.map { prefs -> prefs.hasPremium() }
+    val isPremium: Flow<Boolean> = stored.map { prefs -> prefs.hasPremium() }
 
     /** Debug builds: Premium unlocked without a purchase; the billing check never clears it. */
-    val debugPremium: Flow<Boolean> = context.dataStore.data.map { prefs -> prefs.debugPremium() }
+    val debugPremium: Flow<Boolean> = stored.map { prefs -> prefs.debugPremium() }
 
     suspend fun setDebugPremium(enabled: Boolean) {
         context.dataStore.edit { it[DEBUG_PREMIUM] = enabled }
@@ -127,7 +155,7 @@ class UserPreferences(private val context: Context) {
     }
 
     // Written by the notification listener; lets the UI show a reconnect state.
-    val listenerConnected: Flow<Boolean> = context.dataStore.data.map { prefs ->
+    val listenerConnected: Flow<Boolean> = stored.map { prefs ->
         prefs[LISTENER_CONNECTED] ?: false
     }
 
@@ -137,7 +165,7 @@ class UserPreferences(private val context: Context) {
         }
     }
 
-    val oemGuidanceDismissed: Flow<Boolean> = context.dataStore.data.map { prefs ->
+    val oemGuidanceDismissed: Flow<Boolean> = stored.map { prefs ->
         prefs[DataStoreKeys.OEM_GUIDANCE_DISMISSED] ?: false
     }
 
@@ -145,7 +173,7 @@ class UserPreferences(private val context: Context) {
         context.dataStore.edit { it[DataStoreKeys.OEM_GUIDANCE_DISMISSED] = true }
     }
 
-    val reliabilitySetupShown: Flow<Boolean> = context.dataStore.data.map { prefs ->
+    val reliabilitySetupShown: Flow<Boolean> = stored.map { prefs ->
         prefs[DataStoreKeys.RELIABILITY_SETUP_SHOWN] ?: false
     }
 
@@ -154,12 +182,12 @@ class UserPreferences(private val context: Context) {
     }
 
     /** True once the user acknowledged that in-app reply is new and may not work everywhere. */
-    val replyNoticeShown: Flow<Boolean> = context.dataStore.data.map { prefs ->
+    val replyNoticeShown: Flow<Boolean> = stored.map { prefs ->
         prefs[DataStoreKeys.REPLY_NOTICE_SHOWN] ?: false
     }
 
     /** The user's own quick replies; null until they first edit the ready-made ones. */
-    val quickReplies: Flow<List<String>?> = context.dataStore.data.map { prefs ->
+    val quickReplies: Flow<List<String>?> = stored.map { prefs ->
         prefs[DataStoreKeys.QUICK_REPLIES]?.lines()?.filter { it.isNotBlank() }
     }
 
@@ -167,7 +195,7 @@ class UserPreferences(private val context: Context) {
         context.dataStore.edit { it[DataStoreKeys.QUICK_REPLIES] = replies.joinToString("\n") }
     }
 
-    val autoReply: Flow<AutoReplySettings> = context.dataStore.data.map { prefs ->
+    val autoReply: Flow<AutoReplySettings> = stored.map { prefs ->
         AutoReplySettings(
             enabled = prefs[DataStoreKeys.AUTO_REPLY_ENABLED] ?: false,
             message = prefs[DataStoreKeys.AUTO_REPLY_MESSAGE].orEmpty(),
@@ -240,7 +268,29 @@ class UserPreferences(private val context: Context) {
         return after[DataStoreKeys.AUTO_REPLY_ENABLED] ?: false
     }
 
-    val keywordTapHintDone: Flow<Boolean> = context.dataStore.data.map { prefs ->
+    val chatLooks: Flow<ChatLooks> = stored.map { prefs ->
+        ChatLooks(
+            all = ChatLook.ofAllChats(prefs[DataStoreKeys.CHAT_LOOK]),
+            own = prefs[DataStoreKeys.CHAT_LOOK_OWN].orEmpty()
+                .associate { it.substringAfter('\n') to ChatLook.decode(it.substringBefore('\n')) }
+        )
+    }.distinctUntilChanged()
+
+    suspend fun setChatLook(look: ChatLook) {
+        context.dataStore.edit { it[DataStoreKeys.CHAT_LOOK] = look.encode() }
+    }
+
+    /** Gives one chat its own look; null takes it away again. */
+    suspend fun setOwnChatLook(conversationKey: String, look: ChatLook?) {
+        context.dataStore.edit { prefs ->
+            val others = prefs[DataStoreKeys.CHAT_LOOK_OWN].orEmpty()
+                .filterTo(HashSet()) { it.substringAfter('\n') != conversationKey }
+            prefs[DataStoreKeys.CHAT_LOOK_OWN] =
+                if (look == null) others else others + "${look.encode()}\n$conversationKey"
+        }
+    }
+
+    val keywordTapHintDone: Flow<Boolean> = stored.map { prefs ->
         prefs[DataStoreKeys.KEYWORD_TAP_HINT_DONE] ?: false
     }
 
@@ -248,7 +298,7 @@ class UserPreferences(private val context: Context) {
         context.dataStore.edit { it[DataStoreKeys.KEYWORD_TAP_HINT_DONE] = true }
     }
 
-    val dismissedKeywordSuggestions: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+    val dismissedKeywordSuggestions: Flow<Set<Int>> = stored.map { prefs ->
         prefs[DataStoreKeys.KEYWORD_SUGGESTIONS_DISMISSED].orEmpty().mapNotNullTo(HashSet()) { it.toIntOrNull() }
     }
 
@@ -269,7 +319,7 @@ class UserPreferences(private val context: Context) {
      * launched the app more than once is treated as onboarded instead of being shown the intro.
      * The fallback only covers the moment before that first write lands.
      */
-    val onboardingComplete: Flow<Boolean> = context.dataStore.data.map { prefs ->
+    val onboardingComplete: Flow<Boolean> = stored.map { prefs ->
         resolveOnboardingComplete(
             storedFlag = prefs[ONBOARDING_COMPLETE],
             hasAllowedApps = prefs[allowedAppsKey]?.isNotEmpty() == true,
@@ -283,7 +333,7 @@ class UserPreferences(private val context: Context) {
         }
     }
 
-    val themeMode: Flow<ThemeMode> = context.dataStore.data.map { prefs ->
+    val themeMode: Flow<ThemeMode> = stored.map { prefs ->
         ThemeMode.fromStorageKey(prefs[THEME_MODE])
     }
 
@@ -293,7 +343,7 @@ class UserPreferences(private val context: Context) {
         }
     }
 
-    val themeColor: Flow<ThemeColor> = context.dataStore.data.map { prefs ->
+    val themeColor: Flow<ThemeColor> = stored.map { prefs ->
         ThemeColor.fromStorageKey(prefs[THEME_COLOR])
     }
 
@@ -306,7 +356,7 @@ class UserPreferences(private val context: Context) {
     // ---- Premium features ----
 
     /** Words that raise an alert when a saved notification contains one. */
-    val keywordAlerts: Flow<Set<String>> = context.dataStore.data.map { it[KEYWORD_ALERTS] ?: emptySet() }
+    val keywordAlerts: Flow<Set<String>> = stored.map { it[KEYWORD_ALERTS] ?: emptySet() }
 
     suspend fun addKeywordAlert(word: String) {
         val entry = normalizeKeywordEntry(word)
@@ -323,7 +373,7 @@ class UserPreferences(private val context: Context) {
     }
 
     /** Keyword alerts with their settings, newest first. */
-    val keywordRules: Flow<List<KeywordRule>> = context.dataStore.data.map { prefs ->
+    val keywordRules: Flow<List<KeywordRule>> = stored.map { prefs ->
         buildKeywordRules(
             entries = prefs[KEYWORD_ALERTS].orEmpty(),
             apps = prefs[DataStoreKeys.KEYWORD_RULE_APPS].orEmpty(),
@@ -345,7 +395,7 @@ class UserPreferences(private val context: Context) {
         }
 
     /** Quiet hours for keyword alerts (they arrive without sound); null = off. */
-    val keywordQuietHours: Flow<TimeOfDayRange?> = context.dataStore.data.map { prefs ->
+    val keywordQuietHours: Flow<TimeOfDayRange?> = stored.map { prefs ->
         val start = prefs[DataStoreKeys.KEYWORD_QUIET_START]
         val end = prefs[DataStoreKeys.KEYWORD_QUIET_END]
         if (start == null || end == null || start == end) null
@@ -366,7 +416,7 @@ class UserPreferences(private val context: Context) {
 
     /** Every keyword setting as tagged lines, for backups ("type␟entry␟value"). */
     suspend fun exportKeywordSettings(): Set<String> {
-        val prefs = context.dataStore.data.first()
+        val prefs = stored.first()
         return buildSet {
             prefs[DataStoreKeys.KEYWORD_RULE_APPS].orEmpty().forEach { add("apps$RULE_SEPARATOR$it") }
             prefs[DataStoreKeys.KEYWORD_RULE_SENDERS].orEmpty().forEach { add("senders$RULE_SEPARATOR$it") }
@@ -397,7 +447,7 @@ class UserPreferences(private val context: Context) {
     }
 
     /** Premium: keep copies of chat photos and voice notes. On by default once Premium. */
-    val saveMediaEnabled: Flow<Boolean> = context.dataStore.data.map { it[SAVE_MEDIA] ?: true }
+    val saveMediaEnabled: Flow<Boolean> = stored.map { it[SAVE_MEDIA] ?: true }
 
     suspend fun setSaveMediaEnabled(enabled: Boolean) {
         context.dataStore.edit { it[SAVE_MEDIA] = enabled }
@@ -405,21 +455,21 @@ class UserPreferences(private val context: Context) {
 
     /** Where the storage popup shows next; starts at [SavedMedia.WARN_STEP_BYTES] (500 MB). */
     val mediaWarnAtBytes: Flow<Long> =
-        context.dataStore.data.map { it[MEDIA_WARN_AT_BYTES] ?: SavedMedia.WARN_STEP_BYTES }
+        stored.map { it[MEDIA_WARN_AT_BYTES] ?: SavedMedia.WARN_STEP_BYTES }
 
     suspend fun setMediaWarnAtBytes(bytes: Long) {
         context.dataStore.edit { it[MEDIA_WARN_AT_BYTES] = bytes }
     }
 
     /** Apps the user chose to hide, whether or not Premium is active. */
-    val hiddenApps: Flow<Set<String>> = context.dataStore.data.map { it[HIDDEN_APPS] ?: emptySet() }
+    val hiddenApps: Flow<Set<String>> = stored.map { it[HIDDEN_APPS] ?: emptySet() }
 
     /**
      * The apps to keep out of History, Home and Insights right now: hiding is a Premium feature,
      * so nothing stays hidden without it. Premium and the set come from the same snapshot, so a
      * Premium user never sees hidden apps flash in while preferences load.
      */
-    val effectiveHiddenApps: Flow<Set<String>> = context.dataStore.data
+    val effectiveHiddenApps: Flow<Set<String>> = stored
         .map { prefs -> if (prefs.hasPremium()) prefs[HIDDEN_APPS] ?: emptySet() else emptySet() }
         .distinctUntilChanged()
 
@@ -427,7 +477,7 @@ class UserPreferences(private val context: Context) {
         editStringSet(HIDDEN_APPS) { if (hidden) it + packageName else it - packageName }
 
     /** Per-app block words: a notification containing any of them is never saved. */
-    val allBlockWords: Flow<Map<String, Set<String>>> = context.dataStore.data.map { prefs ->
+    val allBlockWords: Flow<Map<String, Set<String>>> = stored.map { prefs ->
         buildMap {
             prefs.asMap().forEach { (key, value) ->
                 if (key.name.startsWith(BLOCK_PREFIX)) {
@@ -561,7 +611,7 @@ class UserPreferences(private val context: Context) {
     }
 
     /** When the rewarded ad-free period ends (epoch millis); 0 if never earned. */
-    val adFreeUntil: Flow<Long> = context.dataStore.data.map { it[DataStoreKeys.AD_FREE_UNTIL] ?: 0L }
+    val adFreeUntil: Flow<Long> = stored.map { it[DataStoreKeys.AD_FREE_UNTIL] ?: 0L }
 
     suspend fun setAdFreeUntil(until: Long) {
         context.dataStore.edit { it[DataStoreKeys.AD_FREE_UNTIL] = until }

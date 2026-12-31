@@ -1,5 +1,7 @@
 package com.droidnova.notificationhistory.service
 
+import com.droidnova.notificationhistory.utils.MAX_TITLE_LENGTH
+import com.droidnova.notificationhistory.utils.limitedTo
 import java.text.Normalizer
 import java.util.Locale
 
@@ -120,7 +122,8 @@ internal fun normalizeConversationName(value: String): String {
     return normalized.lowercase(Locale.ROOT).replace(whitespace, " ").trim()
 }
 
-private fun String.singleLineOrEmpty(): String = if (contains('\n')) "" else this
+private fun String.singleLineOrEmpty(): String =
+    if (contains('\n')) "" else limitedTo(MAX_TITLE_LENGTH)
 
 private fun String.isSameName(other: String?): Boolean =
     !other.isNullOrBlank() && normalizeConversationName(this) == normalizeConversationName(other)

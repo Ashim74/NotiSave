@@ -32,6 +32,9 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import com.droidnova.notificationhistory.presentation.components.swipeBetweenPages
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.rememberSwipeToDismissBoxState
@@ -50,7 +53,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.border
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.text.font.FontWeight
 import com.droidnova.notificationhistory.presentation.components.AnimatedText
@@ -112,6 +114,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -240,6 +243,9 @@ fun HistoryScreen(
     BackHandler(enabled = isSelecting) { clearSelection() }
 
     LaunchedEffect(view) { clearSelection() }
+    // All and Apps lie side by side: a tab tap or a sideways swipe moves between them.
+    val pager = rememberPagerState(initialPage = view.ordinal) { HistoryView.entries.size }
+    LaunchedEffect(view) { pager.animateScrollToPage(view.ordinal) }
     // "Search" launcher shortcut: land on the flat list with the search field open.
     val searchFocusRequested by mainViewmodel.historySearchFocusRequested.collectAsState()
     LaunchedEffect(searchFocusRequested) {
@@ -254,6 +260,15 @@ fun HistoryScreen(
     val clearSearch = {
         searchQuery = ""
         mainViewmodel.updateHistorySearchQuery("")
+    }
+    val selectView = { next: HistoryView ->
+        if (next != view) {
+            // The search field stays open; its text meant something else there.
+            if (searchQuery.isNotEmpty()) clearSearch()
+            view = next
+        }
+        // Archived is a peek, not a mode: choosing a tab leaves it.
+        mainViewmodel.setHistoryShowArchived(false)
     }
     val closeSearch = {
         isSearchActive = false
@@ -357,68 +372,70 @@ fun HistoryScreen(
                         }
                     }
                 }
-                HistoryTabsAndFilters(
-                    view = view,
-                    onViewSelected = { next ->
-                        if (next != view) {
-                            // The search field stays open; its text meant something else there.
-                            if (searchQuery.isNotEmpty()) {
-                                searchQuery = ""
-                                mainViewmodel.updateHistorySearchQuery("")
-                            }
-                            view = next
-                        }
-                        // Archived is a peek, not a mode: any tab tap leaves it.
-                        mainViewmodel.setHistoryShowArchived(false)
-                    },
-                    filters = historyFilters,
-                    onDateSelected = { mainViewmodel.setHistoryDateFilter(it) },
-                    onCustomDateRequested = { showCustomDateRange = true },
-                    onTimeRequested = { showTimeRange = true },
-                    onClearFilters = mainViewmodel::clearHistoryFilters,
-                    onLeaveArchived = { mainViewmodel.setHistoryShowArchived(false) },
-                    onArchivedToggled = { mainViewmodel.setHistoryShowArchived(!historyFilters.showArchived) }
+                PillTabs(
+                    tabs = HistoryView.entries.map { it.tab },
+                    selectedIndex = view.ordinal,
+                    onSelected = { selectView(HistoryView.entries[it]) },
+                    modifier = Modifier.padding(top = 8.dp)
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
             }
         }
     ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding)) {
-            when (view) {
-                HistoryView.All -> HistoryScreenContent(
-                    modifier = Modifier.weight(1f),
-                    isRefreshing = isRefreshing,
-                    isLoadingMore = historyLoadState.isLoadingMore,
-                    canLoadMore = !historyLoadState.endReached,
-                    isCapped = historyLoadState.isCapped,
-                    packages = packages.value,
-                    pinned = pinned,
-                    searchQuery = searchQuery,
-                    hasActiveFilters = historyFilters.hasActiveFilters,
-                    showArchived = historyFilters.showArchived,
-                    selectedIds = selectedIds,
-                    nativeAds = nativeAds,
-                    onLoadMore = { mainViewmodel.loadMoreHistory() },
-                    onItemClick = {
-                        if (isSelecting) toggleSelection(it.id) else selectedNotification = it
-                    },
-                    onItemLongClick = { toggleSelection(it.id) },
-                    // Swipe right: delete (asks first). Swipe left: the same details as the sheet's button.
-                    onSwipeDelete = if (isSelecting) null else { item ->
-                        Analytics.log(Analytics.HISTORY_SWIPE, Bundle().apply { putString(Analytics.PARAM_ACTION, "delete") })
-                        showDeleteConfirmDialog = item
-                    },
-                    onSwipeDetails = if (isSelecting) null else { item ->
-                        Analytics.log(Analytics.HISTORY_SWIPE, Bundle().apply { putString(Analytics.PARAM_ACTION, "details") })
-                        showDetailsDialog = item
-                    },
-                    onRefresh = { mainViewmodel.refreshHistory() },
-                    onClearSearch = clearSearch,
-                    onClearFilters = mainViewmodel::clearHistoryFilters,
-                    onManageApps = openManageApps
-                )
+        HorizontalPager(
+            state = pager,
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+                // Not while rows are selected: leaving the tab would drop the selection.
+                .swipeBetweenPages(pager, enabled = !isSelecting) { page ->
+                    val next = HistoryView.entries[page]
+                    if (next == view) scope.launch { pager.animateScrollToPage(page) } else selectView(next)
+                },
+            userScrollEnabled = false
+        ) { page ->
+            when (HistoryView.entries[page]) {
+                HistoryView.All -> Column(Modifier.fillMaxSize()) {
+                    // Part of the page, so it slides away with it.
+                    HistoryFilters(
+                        filters = historyFilters,
+                        onDateSelected = { mainViewmodel.setHistoryDateFilter(it) },
+                        onCustomDateRequested = { showCustomDateRange = true },
+                        onTimeRequested = { showTimeRange = true },
+                        onClearFilters = mainViewmodel::clearHistoryFilters,
+                        onLeaveArchived = { mainViewmodel.setHistoryShowArchived(false) },
+                        onArchivedToggled = { mainViewmodel.setHistoryShowArchived(!historyFilters.showArchived) }
+                    )
+                    HistoryScreenContent(
+                        modifier = Modifier.weight(1f),
+                        isRefreshing = isRefreshing,
+                        isLoadingMore = historyLoadState.isLoadingMore,
+                        canLoadMore = !historyLoadState.endReached,
+                        isCapped = historyLoadState.isCapped,
+                        packages = packages.value,
+                        pinned = pinned,
+                        searchQuery = searchQuery,
+                        hasActiveFilters = historyFilters.hasActiveFilters,
+                        showArchived = historyFilters.showArchived,
+                        selectedIds = selectedIds,
+                        nativeAds = nativeAds,
+                        onLoadMore = { mainViewmodel.loadMoreHistory() },
+                        onItemClick = {
+                            if (isSelecting) toggleSelection(it.id) else selectedNotification = it
+                        },
+                        onItemLongClick = { toggleSelection(it.id) },
+                        // Swipe right: delete (asks first). Swipe left goes to Apps.
+                        onSwipeDelete = if (isSelecting) null else { item ->
+                            Analytics.log(Analytics.HISTORY_SWIPE, Bundle().apply { putString(Analytics.PARAM_ACTION, "delete") })
+                            showDeleteConfirmDialog = item
+                        },
+                        onRefresh = { mainViewmodel.refreshHistory() },
+                        onClearSearch = clearSearch,
+                        onClearFilters = mainViewmodel::clearHistoryFilters,
+                        onManageApps = openManageApps
+                    )
+                }
                 HistoryView.Apps -> AppHistoryContent(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxSize(),
                     isRefreshing = isRefreshing,
                     packages = visibleApps,
                     selectedApps = selectedApps,
@@ -597,8 +614,6 @@ fun HistoryScreenContent(
     onItemLongClick: (NotificationModel) -> Unit,
     /** Swipe right; null turns swiping off (e.g. while selecting). */
     onSwipeDelete: ((NotificationModel) -> Unit)? = null,
-    /** Swipe left. */
-    onSwipeDetails: ((NotificationModel) -> Unit)? = null,
     onRefresh: () -> Unit,
     onClearSearch: () -> Unit,
     onClearFilters: () -> Unit,
@@ -674,8 +689,7 @@ fun HistoryScreenContent(
                         modifier = Modifier.animateItem(),
                         shape = EditorialCardShape,
                         spacing = EditorialCardGap,
-                        onSwipeDelete = onSwipeDelete?.let { { it(item) } },
-                        onSwipeDetails = onSwipeDetails?.let { { it(item) } }
+                        onSwipeDelete = onSwipeDelete?.let { { it(item) } }
                     ) {
                         EditorialNotificationCard(
                             notification = item,
@@ -776,13 +790,11 @@ fun HistoryScreenContent(
 }
 
 /**
- * History's second header row: All / Apps as underline tabs on the left; on All, a round
- * calendar button (date and time of day, filled while one is set) and the Important chip.
+ * Above the All list: a round calendar button (date and time of day, filled while one is set) and
+ * the Important chip.
  */
 @Composable
-private fun HistoryTabsAndFilters(
-    view: HistoryView,
-    onViewSelected: (HistoryView) -> Unit,
+private fun HistoryFilters(
     filters: HistoryFilterState,
     onDateSelected: (HistoryDateFilter) -> Unit,
     onCustomDateRequested: () -> Unit,
@@ -796,20 +808,10 @@ private fun HistoryTabsAndFilters(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = Dimens.ScreenHorizontal - 6.dp, end = Dimens.ScreenHorizontal, top = 4.dp),
-        verticalAlignment = Alignment.Bottom
+            .padding(horizontal = Dimens.ScreenHorizontal, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
     ) {
-        UnderlineTabs(
-            labels = HistoryView.entries.map { it.label },
-            selectedIndex = view.ordinal,
-            onSelected = { onViewSelected(HistoryView.entries[it]) },
-            modifier = Modifier.weight(1f)
-        )
-        if (view == HistoryView.All) Row(
-            modifier = Modifier.padding(bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
         Box {
             // One button for when: the date, plus the time of day once one is set.
             val timeLabel = filters.timeOfDay?.displayName()
@@ -883,7 +885,6 @@ private fun HistoryTabsAndFilters(
             selected = filters.showArchived,
             onClick = onArchivedToggled
         )
-        }
     }
 }
 
@@ -936,7 +937,7 @@ internal fun InlineSearchField(
 internal data class PillTab(val icon: ImageVector, @param:StringRes val label: Int)
 
 /**
- * Options as one rounded track with a soft sliding highlight, each an icon and a short word.
+ * Options as one white rounded track with a colorful sliding highlight, each an icon and a short word.
  * Used for History's All / Apps and an app's Chats / History.
  */
 @Composable
@@ -952,7 +953,8 @@ internal fun PillTabs(
             .fillMaxWidth()
             .padding(horizontal = Dimens.ScreenHorizontal, vertical = 4.dp)
             .clip(RoundedCornerShape(50))
-            .background(tintedCardColor())
+            .background(colors.surfaceContainerLowest)
+            .border(1.dp, colors.outlineVariant, RoundedCornerShape(50))
             .padding(4.dp)
     ) {
         val segment = maxWidth / tabs.size
@@ -967,7 +969,7 @@ internal fun PillTabs(
                 .width(segment)
                 .height(40.dp)
                 .clip(RoundedCornerShape(50))
-                .background(colors.surface)
+                .background(Brush.horizontalGradient(listOf(colors.primary, colors.tertiary)))
         )
         Row(
             Modifier
@@ -977,7 +979,7 @@ internal fun PillTabs(
             tabs.forEachIndexed { index, tab ->
                 val isSelected = index == selectedIndex
                 val content by animateColorAsState(
-                    if (isSelected) colors.primary else colors.onSurfaceVariant,
+                    if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
                     label = "pillTabsContent"
                 )
                 Row(
@@ -1013,11 +1015,10 @@ internal fun PillTabs(
     }
 }
 
-@get:StringRes
-private val HistoryView.label: Int
+private val HistoryView.tab: PillTab
     get() = when (this) {
-        HistoryView.All -> R.string.history_mode_all
-        HistoryView.Apps -> R.string.history_tab_apps
+        HistoryView.All -> PillTab(Icons.Outlined.Notifications, R.string.history_mode_all)
+        HistoryView.Apps -> PillTab(Icons.Outlined.Apps, R.string.history_tab_apps)
     }
 
 @Composable
@@ -1274,15 +1275,14 @@ fun AppHistoryContent(
 }
 
 /**
- * A History row with two swipes: right reveals Delete, left reveals Details. Neither removes the
- * row by itself; it springs back and the callback asks (delete) or shows (details).
+ * A History row whose swipe to the right reveals Delete. The row isn't removed by that: it
+ * springs back and the callback asks first.
  */
 @Composable
 private fun SwipeableHistoryRow(
     shape: Shape,
     spacing: Dp,
     onSwipeDelete: (() -> Unit)?,
-    onSwipeDetails: (() -> Unit)?,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
@@ -1294,54 +1294,38 @@ private fun SwipeableHistoryRow(
             .padding(horizontal = Dimens.ScreenHorizontal, vertical = spacing / 2)
             .clip(shape),
         enableDismissFromStartToEnd = onSwipeDelete != null,
-        enableDismissFromEndToStart = onSwipeDetails != null,
-        gesturesEnabled = onSwipeDelete != null || onSwipeDetails != null,
+        enableDismissFromEndToStart = false,
+        gesturesEnabled = onSwipeDelete != null,
         onDismiss = { value ->
-            when (value) {
-                SwipeToDismissBoxValue.StartToEnd -> onSwipeDelete?.invoke()
-                SwipeToDismissBoxValue.EndToStart -> onSwipeDetails?.invoke()
-                SwipeToDismissBoxValue.Settled -> Unit
-            }
+            if (value == SwipeToDismissBoxValue.StartToEnd) onSwipeDelete?.invoke()
             scope.launch { state.reset() }
         },
-        backgroundContent = { SwipeBackground(state.dismissDirection) }
+        backgroundContent = { if (state.dismissDirection == SwipeToDismissBoxValue.StartToEnd) DeleteBackground() }
     ) {
         content()
     }
 }
 
 @Composable
-private fun SwipeBackground(direction: SwipeToDismissBoxValue) {
+private fun DeleteBackground() {
     val colors = MaterialTheme.colorScheme
-    val (container, onContainer) = when (direction) {
-        SwipeToDismissBoxValue.StartToEnd -> colors.errorContainer to colors.onErrorContainer
-        SwipeToDismissBoxValue.EndToStart -> colors.primaryContainer to colors.onPrimaryContainer
-        SwipeToDismissBoxValue.Settled -> Color.Transparent to Color.Transparent
-    }
     Row(
         modifier = Modifier
             .fillMaxSize()
-            .background(container)
+            .background(colors.errorContainer)
             .padding(horizontal = 20.dp),
-        horizontalArrangement = if (direction == SwipeToDismissBoxValue.EndToStart) {
-            Arrangement.End
-        } else {
-            Arrangement.Start
-        },
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (direction == SwipeToDismissBoxValue.Settled) return@Row
-        val isDelete = direction == SwipeToDismissBoxValue.StartToEnd
         Icon(
-            imageVector = if (isDelete) Icons.Outlined.DeleteOutline else Icons.Outlined.Info,
+            imageVector = Icons.Outlined.DeleteOutline,
             contentDescription = null,
-            tint = onContainer,
+            tint = colors.onErrorContainer,
             modifier = Modifier.size(22.dp)
         )
         Spacer(Modifier.width(8.dp))
         Text(
-            text = stringResource(if (isDelete) R.string.history_swipe_delete else R.string.history_swipe_details),
-            color = onContainer,
+            text = stringResource(R.string.history_swipe_delete),
+            color = colors.onErrorContainer,
             style = MaterialTheme.typography.labelLarge
         )
     }

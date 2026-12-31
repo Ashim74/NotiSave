@@ -466,7 +466,6 @@ Find “Notification History” → Turn ON access.
     <string name="history_empty_archived">No important notifications</string>
     <string name="history_empty_archived_hint">Tap a notification and choose Mark important to keep it here.</string>
     <string name="history_swipe_delete">Delete</string>
-    <string name="history_swipe_details">Details</string>
     <!-- One-time notice before the first in-app reply. -->
     <string name="reply_notice_title">New: reply from here</string>
     <string name="reply_notice_message">This is a new feature and may not work with every app. Give it a try, then open the chat app to check that your reply was sent.</string>
@@ -514,7 +513,6 @@ Find “Notification History” → Turn ON access.
     <string name="smart_alert_channel_description">Alerts when a deleted message is recovered or a keyword shows up</string>
 
     <!-- Premium: settings -->
-    <string name="pro_badge">PRO</string>
     <string name="settings_alerts_section">Smart alerts</string>
     <string name="settings_deleted_alerts">Deleted message alerts</string>
     <string name="settings_keyword_alerts">Keyword alerts</string>
@@ -900,4 +898,15 @@ Find “Notification History” → Turn ON access.
     <string name="chat_clear">Clear chat</string>
     <string name="chat_clear_question">Clear this chat?</string>
     <string name="chat_clear_text">Messages move to Trash. Nothing is deleted in %1$s.</string>
+    <string name="chat_wallpaper">Wallpaper</string>
+    <string name="chat_wallpaper_none">None</string>
+    <string name="chat_wallpaper_photo">Your photo</string>
+    <string name="chat_bubble_color">Text color</string>
+    <string name="chat_wallpaper_only_this">Only for this chat</string>
+    <string name="chat_wallpaper_failed">Couldn\'t open this photo</string>
+    <string name="photo_problem_text">It may be deleted or damaged. Choose another photo.</string>
+    <string name="photo_problem_another">Choose another</string>
+    <string name="premium_sheet_benefit_wallpaper">Chat wallpapers, text colors and your own photo</string>
+    <string name="premium_sheet_benefit_widget">Home screen widget</string>
+    <string name="premium_sheet_benefit_time_filter">Filter history by time of day</string>
 </resources>

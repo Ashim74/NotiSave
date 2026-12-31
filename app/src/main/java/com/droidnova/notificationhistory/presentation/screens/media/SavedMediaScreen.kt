@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.presentation.screens.media
 
+import com.droidnova.notificationhistory.presentation.components.CrownIcon
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -28,7 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PauseCircle
@@ -260,7 +260,7 @@ fun SavedMediaScreen(navController: NavController, mainViewModel: MainViewModel)
                             .fillMaxWidth()
                             .height(48.dp)
                     ) {
-                        Icon(Icons.Filled.WorkspacePremium, contentDescription = null)
+                        Icon(CrownIcon, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.premium_sheet_benefit_media))
                     }

@@ -15,6 +15,13 @@ import java.util.Locale
 
 object IntentUtil {
 
+    /** Opens [intent]; says so when no app on this phone can (some lack a browser or Play Store). */
+    private fun open(context: Context, intent: Intent) {
+        runCatching { context.startActivity(intent) }.onFailure {
+            Toast.makeText(context, context.getString(R.string.something_went_wrong), Toast.LENGTH_SHORT).show()
+        }
+    }
+
     fun openRateUs(context: Context) {
         openPlayStore(context, context.packageName)
     }
@@ -28,7 +35,7 @@ object IntentUtil {
             )
             type = "text/plain"
         }
-        context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.share_app_chooser)))
+        open(context, Intent.createChooser(shareIntent, context.getString(R.string.share_app_chooser)))
     }
 
     fun openInstagram(context: Context) {
@@ -112,7 +119,7 @@ object IntentUtil {
         try {
             context.startActivity(intent)
         } catch (e: Exception) {
-            context.startActivity(Intent(Intent.ACTION_VIEW, webUri).apply {
+            open(context, Intent(Intent.ACTION_VIEW, webUri).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             })
         }
@@ -140,7 +147,7 @@ object IntentUtil {
     fun openApp(context: Context, packageName: String) {
         val launchIntent = context.packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent != null) {
-            context.startActivity(launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            open(context, launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } else {
             Toast.makeText(context, context.getString(R.string.unable_to_open_app), Toast.LENGTH_SHORT).show()
         }
@@ -149,7 +156,8 @@ object IntentUtil {
     fun copyToClipboard(context: Context, label: String, text: String) {
         val clipboardManager =
             context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboardManager.setPrimaryClip(ClipData.newPlainText(label, text))
+        // Some phones refuse a copy (work profile rules).
+        if (runCatching { clipboardManager.setPrimaryClip(ClipData.newPlainText(label, text)) }.isFailure) return
         Toast.makeText(context, context.getString(R.string.copied_to_clipboard), Toast.LENGTH_SHORT).show()
     }
 
@@ -166,7 +174,7 @@ object IntentUtil {
             putExtra(Intent.EXTRA_TEXT, text)
             type = "text/plain"
         }
-        context.startActivity(Intent.createChooser(shareIntent, chooserTitle))
+        open(context, Intent.createChooser(shareIntent, chooserTitle))
     }
 
     fun restartApp(context: Context) {

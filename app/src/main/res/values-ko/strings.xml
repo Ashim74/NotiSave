@@ -452,7 +452,6 @@
     <string name="history_empty_archived">중요한 알림이 없어요</string>
     <string name="history_empty_archived_hint">알림을 탭하고 중요 표시를 선택하면 여기에 보관돼요.</string>
     <string name="history_swipe_delete">삭제</string>
-    <string name="history_swipe_details">세부정보</string>
     <!-- One-time notice before the first in-app reply. -->
     <string name="reply_notice_title">새 기능: 여기서 답장하기</string>
     <string name="reply_notice_message">새로운 기능이라 일부 앱에서는 작동하지 않을 수 있어요. 사용해 본 후 채팅 앱을 열어 답장이 전송됐는지 확인하세요.</string>
@@ -498,7 +497,6 @@
     <string name="smart_alert_channel_description">삭제된 메시지가 복구되거나 키워드가 나타나면 알려 줘요</string>
 
     <!-- Premium: settings -->
-    <string name="pro_badge">PRO</string>
     <string name="settings_alerts_section">스마트 알림</string>
     <string name="settings_deleted_alerts">삭제된 메시지 알림</string>
     <string name="settings_keyword_alerts">키워드 알림</string>
@@ -862,4 +860,15 @@
     <string name="chat_clear">채팅 비우기</string>
     <string name="chat_clear_question">이 채팅을 비울까요?</string>
     <string name="chat_clear_text">메시지가 휴지통으로 이동합니다. %1$s에서는 아무것도 삭제되지 않습니다.</string>
+    <string name="chat_wallpaper">배경화면</string>
+    <string name="chat_wallpaper_none">없음</string>
+    <string name="chat_wallpaper_photo">내 사진</string>
+    <string name="chat_bubble_color">텍스트 색상</string>
+    <string name="chat_wallpaper_only_this">이 채팅에만</string>
+    <string name="chat_wallpaper_failed">이 사진을 열 수 없습니다</string>
+    <string name="photo_problem_text">삭제되었거나 손상되었을 수 있습니다. 다른 사진을 선택하세요.</string>
+    <string name="photo_problem_another">다른 사진 선택</string>
+    <string name="premium_sheet_benefit_wallpaper">채팅 배경화면, 텍스트 색상, 내 사진</string>
+    <string name="premium_sheet_benefit_widget">홈 화면 위젯</string>
+    <string name="premium_sheet_benefit_time_filter">시간대별 기록 필터</string>
 </resources>

@@ -2,7 +2,9 @@ package com.droidnova.notificationhistory.utils
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Build
 import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
 import java.io.File
@@ -23,20 +25,24 @@ object PhotoShare {
         packageName.isNotBlank() &&
             sendIntent(packageName, "image/jpeg").resolveActivity(context.packageManager) != null
 
-    /** Opens [packageName] with [photo]; false when it couldn't be read or the app won't open. */
-    suspend fun send(context: Context, photo: Uri, packageName: String): Boolean {
-        val type = context.contentResolver.getType(photo)?.takeIf { it.startsWith("image/") } ?: "image/jpeg"
+    enum class Result { OPENED, PHOTO_UNREADABLE, APP_NOT_OPENED }
+
+    /** Opens [packageName] with [photo]. */
+    suspend fun send(context: Context, photo: Uri, packageName: String): Result {
+        val type = runCatching { context.contentResolver.getType(photo) }.getOrNull()
+            ?.takeIf { it.startsWith("image/") } ?: "image/jpeg"
         // A copy of our own: access to a picked photo can't always be passed on to another app.
         val copy = withContext(Dispatchers.IO) {
             runCatching { copy(context, photo, type) }.onFailure(CrashReporter::record).getOrNull()
-        } ?: return false
-        return runCatching {
+        } ?: return Result.PHOTO_UNREADABLE
+        val opened = runCatching {
             context.startActivity(
                 sendIntent(packageName, type)
                     .putExtra(Intent.EXTRA_STREAM, copy)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             )
         }.isSuccess
+        return if (opened) Result.OPENED else Result.APP_NOT_OPENED
     }
 
     private fun sendIntent(packageName: String, type: String) =
@@ -50,8 +56,22 @@ object PhotoShare {
         val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(type) ?: "jpg"
         val file = File(dir, "$PREFIX$now.$extension")
         val input = checkNotNull(context.contentResolver.openInputStream(photo)) { "Photo can't be opened" }
-        input.use { source -> file.outputStream().use { source.copyTo(it) } }
+        try {
+            input.use { source -> file.outputStream().use { source.copyTo(it) } }
+            check(isPicture(file)) { "Not a readable picture" }
+        } catch (e: Exception) {
+            file.delete()
+            throw e
+        }
         return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+    }
+
+    /** False for an empty or damaged file. Android 8 can't read newer photo formats, so any content passes. */
+    private fun isPicture(file: File): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return file.length() > 0
+        val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.path, size)
+        return size.outWidth > 0 && size.outHeight > 0
     }
 
     private const val PREFIX = "photo_"

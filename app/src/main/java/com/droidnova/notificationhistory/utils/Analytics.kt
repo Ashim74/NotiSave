@@ -19,7 +19,7 @@ object Analytics {
     const val NOTIFICATION_UNARCHIVED = "notification_unarchived"
     const val NOTIFICATION_PINNED = "notification_pinned"
     const val NOTIFICATION_UNPINNED = "notification_unpinned"
-    /** A History row was swiped; param [PARAM_ACTION] (delete or details). */
+    /** A History row was swiped; param [PARAM_ACTION] (delete). */
     const val HISTORY_SWIPE = "history_swipe"
     const val INSIGHTS_OPEN = "insights_open"
     /** A free user opened a Pro range and saw the blurred, locked preview. */

@@ -1,12 +1,13 @@
 package com.droidnova.notificationhistory
 
+import com.droidnova.notificationhistory.utils.orFallback
+import com.droidnova.notificationhistory.utils.CrashSafeViewModel
+import com.droidnova.notificationhistory.utils.crashSafeScope
 import android.app.Application
 import android.content.Context
 import android.net.Uri
 import android.text.format.DateUtils
 import android.widget.Toast
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
 import com.droidnova.notificationhistory.core.apps.AppInfoCache
 import com.droidnova.notificationhistory.core.permission.NotificationAccessChecker
 import com.droidnova.notificationhistory.data.backup.BackupFormatException
@@ -40,6 +41,9 @@ import com.droidnova.notificationhistory.presentation.screens.notes.NoteStyle
 import com.droidnova.notificationhistory.presentation.screens.select_app.AppInfo
 import com.droidnova.notificationhistory.service.AutoReply
 import com.droidnova.notificationhistory.service.AutoReplyRepeat
+import com.droidnova.notificationhistory.data.model.ChatLook
+import com.droidnova.notificationhistory.data.model.ChatLooks
+import com.droidnova.notificationhistory.utils.WallpaperPhotos
 import com.droidnova.notificationhistory.service.AutoReplySettings
 import com.droidnova.notificationhistory.service.AutoReplyWhen
 import com.droidnova.notificationhistory.service.DeletionLog
@@ -84,7 +88,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class MainViewModel(application: Application) : AndroidViewModel(application) {
+class MainViewModel(application: Application) : CrashSafeViewModel(application) {
     private val dao = AppDatabase.getInstance(application).notificationDao()
     private val userPrefs = UserPreferences(application)
 
@@ -1171,7 +1175,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Ids of every active notification of [packageNames], also those no list has loaded yet. */
     suspend fun activeNotificationIds(packageNames: Set<String>): Set<Long> =
-        packageNames.chunked(TRASH_BATCH_SIZE).flatMapTo(HashSet()) { dao.activeIdsForPackages(it) }
+        orFallback(emptySet()) {
+            packageNames.chunked(TRASH_BATCH_SIZE).flatMapTo(HashSet()) { dao.activeIdsForPackages(it) }
+        }
 
     /** Moves every saved message of these chats to Trash. */
     fun clearConversations(conversationKeys: Set<String>) {
@@ -1182,10 +1188,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Ids of every active message of one chat, also those not loaded on screen yet. */
     suspend fun conversationMessageIds(conversationKey: String): Set<Long> =
-        dao.activeIdsForConversation(conversationKey).toSet()
+        orFallback(emptySet()) { dao.activeIdsForConversation(conversationKey).toSet() }
 
     /** Every chat of [packageName], also those not loaded in the list yet. */
-    suspend fun conversationKeys(packageName: String): Set<String> = dao.conversationKeys(packageName).toSet()
+    suspend fun conversationKeys(packageName: String): Set<String> =
+        orFallback(emptySet()) { dao.conversationKeys(packageName).toSet() }
 
     fun moveNotificationsToTrash(notificationIds: Set<Long>) {
         if (notificationIds.isEmpty()) return
@@ -1257,7 +1264,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         conversations.conversationDetail(conversationKey)
 
     suspend fun searchConversation(conversationKey: String, query: String): List<NotificationModel> =
-        conversations.searchMessages(conversationKey, query)
+        orFallback(emptyList()) { conversations.searchMessages(conversationKey, query) }
 
     fun loadOlderConversationMessages(conversationKey: String) =
         conversations.loadOlderMessages(conversationKey)
@@ -1410,6 +1417,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { userPrefs.toggleAutoReplyChosen(conversationKey, name) }
     }
 
+    /** Wallpaper and bubble color of the chats; null until loaded. */
+    val chatLooks: StateFlow<ChatLooks?> =
+        userPrefs.chatLooks.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Sets the look of all chats, or with [ownChat] of that chat only (null: like the others again). */
+    fun setChatLook(look: ChatLook?, ownChat: String?) {
+        viewModelScope.launch { saveChatLook(look, ownChat) }
+    }
+
+    /** Makes [photo] the wallpaper; [onFailed] runs when it can't be read. */
+    fun setChatPhoto(photo: Uri, look: ChatLook, ownChat: String?, onFailed: () -> Unit) {
+        viewModelScope.launch {
+            val file = WallpaperPhotos.save(getApplication(), photo)
+            if (file == null) onFailed() else saveChatLook(look.copy(wallpaper = ChatLook.PHOTO_PREFIX + file), ownChat)
+        }
+    }
+
+    private suspend fun saveChatLook(look: ChatLook?, ownChat: String?) {
+        if (ownChat != null) userPrefs.setOwnChatLook(ownChat, look) else userPrefs.setChatLook(look ?: ChatLook.DEFAULT)
+        WallpaperPhotos.deleteAllBut(getApplication(), userPrefs.chatLooks.first().photoFiles())
+    }
+
     /** Turns the auto reply on or off for one chat; [onDone] gets whether auto reply itself is on. */
     fun setAutoReplyFor(conversationKey: String, name: String, chosen: Boolean, onDone: (Boolean) -> Unit) {
         viewModelScope.launch { onDone(userPrefs.setAutoReplyFor(conversationKey, name, chosen)) }
@@ -1424,13 +1453,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * Who can be chosen for the auto reply, as conversationKey to name: those already chosen
      * (also when their messages are gone from History), then everyone who wrote, latest first.
      */
-    suspend fun autoReplyPeople(): List<Pair<String, String>> {
+    suspend fun autoReplyPeople(): List<Pair<String, String>> = orFallback(emptyList()) {
         val hidden = currentHiddenApps()
         val chosen = userPrefs.autoReply.first().chosen
             .filterKeys { it.substringBefore('|') !in hidden }.toList().sortedBy { it.second.lowercase() }
         val wrote = dao.oneToOneChats(AutoReply.ANSWERED_PACKAGES - hidden)
             .map { it.conversationKey to it.conversationName }
-        return (chosen + wrote).distinctBy { it.first }
+        (chosen + wrote).distinctBy { it.first }
     }
 
     /** Packages whose notifications are being saved; null until loaded. */
@@ -1645,7 +1674,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private companion object {
         /** Outlives the screen, so closing the app never drops a reply the user already sent. */
-        val replyScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val replyScope = crashSafeScope()
         /** How long a reply can be taken back before it goes out. */
         const val REPLY_UNDO_MS = 3_000L
         const val SEARCH_DEBOUNCE_MS = 300L

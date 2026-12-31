@@ -40,6 +40,10 @@ object DataStoreKeys {
     val AUTO_REPLY_TO = intPreferencesKey("auto_reply_until")
     /** One entry per chosen chat: its name, a line break, its conversationKey. */
     val AUTO_REPLY_CHOSEN = stringSetPreferencesKey("auto_reply_chosen")
+    /** The look (ChatLook) of all chats. */
+    val CHAT_LOOK = stringPreferencesKey("chat_look")
+    /** One entry per chat with its own look: the look, a line break, its conversationKey. */
+    val CHAT_LOOK_OWN = stringSetPreferencesKey("chat_look_own")
     /** The pointing-finger hint on Your keywords was followed (a keyword was opened). */
     val KEYWORD_TAP_HINT_DONE = booleanPreferencesKey("keyword_tap_hint_done")
     /** Positions (in keyword_suggestions) of ready-made words the user closed with ✕. */

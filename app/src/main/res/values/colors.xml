@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Matches LightColors.surface in Color.kt; values-night overrides with DarkColors.surface. -->
-    <color name="window_background">#FFF4FBFA</color>
+    <color name="window_background">#FFE2F0EF</color>
 
     <!-- Widget picker preview (previewLayout / previewImage); values-night has the dark set. -->
     <color name="widget_preview_bg">#FFF1F4F5</color>

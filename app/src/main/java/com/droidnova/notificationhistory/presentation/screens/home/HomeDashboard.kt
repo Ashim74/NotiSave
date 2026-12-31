@@ -64,7 +64,6 @@ import com.droidnova.notificationhistory.presentation.components.ButterflyPerche
 import com.droidnova.notificationhistory.presentation.components.CrownBadge
 import com.droidnova.notificationhistory.presentation.components.IconBadge
 import com.droidnova.notificationhistory.presentation.components.ListRow
-import com.droidnova.notificationhistory.presentation.components.ProBadge
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.PermMedia
 import androidx.compose.material.icons.outlined.Sell
@@ -189,7 +188,7 @@ internal fun HomeDashboard(
                     stringResource(R.string.home_deleted_none)
                 },
                 leading = { IconBadge(Icons.Outlined.DeleteForever, accent = AccentColors.Purple, size = 38.dp) },
-                trailing = if (isPremium) null else ({ ProBadge() }),
+                trailing = if (isPremium) null else ({ CrownBadge(size = 28.dp) }),
                 onClick = onDeletedMessages
             )
         }

@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.presentation.screens.lock
 
+import com.droidnova.notificationhistory.presentation.components.CrownBadge
 import android.widget.Toast
 import androidx.compose.material.icons.outlined.LockClock
 import androidx.compose.material.icons.outlined.Key
@@ -70,7 +71,6 @@ import com.droidnova.notificationhistory.presentation.components.ChoicePill
 import com.droidnova.notificationhistory.presentation.components.IconBadge
 import com.droidnova.notificationhistory.presentation.components.ListGroup
 import com.droidnova.notificationhistory.presentation.components.ListRow
-import com.droidnova.notificationhistory.presentation.components.ProBadge
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
 import com.droidnova.notificationhistory.presentation.components.appearIn
 import com.droidnova.notificationhistory.presentation.components.floating
@@ -236,7 +236,7 @@ private fun LockSettingsList(
                             },
                             onClick = { toggleBiometric(!config.biometricEnabled) },
                             trailing = {
-                                if (locked) ProBadge() else Switch(checked = config.biometricEnabled, onCheckedChange = null)
+                                if (locked) CrownBadge(size = 28.dp) else Switch(checked = config.biometricEnabled, onCheckedChange = null)
                             }
                         )
                     }

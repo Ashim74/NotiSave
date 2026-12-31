@@ -1,9 +1,8 @@
 package com.droidnova.notificationhistory.presentation.screens.lock
 
+import com.droidnova.notificationhistory.utils.CrashSafeViewModel
 import android.app.Application
 import android.os.Bundle
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
 import com.droidnova.notificationhistory.core.lock.AppLock
 import com.droidnova.notificationhistory.utils.Analytics
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,7 +32,7 @@ data class LockScreenState(
  * Unlock with the PIN (or fingerprint, if turned on). Forgot PIN: confirm the phone's screen lock
  * or enter the recovery code, then set a new PIN.
  */
-class LockScreenViewModel(application: Application) : AndroidViewModel(application) {
+class LockScreenViewModel(application: Application) : CrashSafeViewModel(application) {
 
     private val appLock = AppLock.get(application)
     private val repository = appLock.repository

@@ -452,7 +452,6 @@ Cari “Notification History” → Aktifkan akses.
     <string name="history_empty_archived">Tidak ada notifikasi penting</string>
     <string name="history_empty_archived_hint">Ketuk notifikasi dan pilih Tandai penting untuk menyimpannya di sini.</string>
     <string name="history_swipe_delete">Hapus</string>
-    <string name="history_swipe_details">Detail</string>
     <!-- One-time notice before the first in-app reply. -->
     <string name="reply_notice_title">Baru: balas dari sini</string>
     <string name="reply_notice_message">Ini fitur baru dan mungkin tidak berfungsi di semua aplikasi. Silakan coba, lalu buka aplikasi chat untuk memastikan balasan Anda terkirim.</string>
@@ -498,7 +497,6 @@ Cari “Notification History” → Aktifkan akses.
     <string name="smart_alert_channel_description">Peringatan saat pesan yang dihapus dipulihkan atau kata kunci muncul</string>
 
     <!-- Premium: settings -->
-    <string name="pro_badge">PRO</string>
     <string name="settings_alerts_section">Peringatan pintar</string>
     <string name="settings_deleted_alerts">Peringatan pesan dihapus</string>
     <string name="settings_keyword_alerts">Peringatan kata kunci</string>
@@ -866,4 +864,15 @@ Cari “Notification History” → Aktifkan akses.
     <string name="chat_clear">Bersihkan chat</string>
     <string name="chat_clear_question">Bersihkan chat ini?</string>
     <string name="chat_clear_text">Pesan dipindahkan ke Sampah. Tidak ada yang dihapus di %1$s.</string>
+    <string name="chat_wallpaper">Wallpaper</string>
+    <string name="chat_wallpaper_none">Tidak ada</string>
+    <string name="chat_wallpaper_photo">Foto Anda</string>
+    <string name="chat_bubble_color">Warna teks</string>
+    <string name="chat_wallpaper_only_this">Hanya untuk chat ini</string>
+    <string name="chat_wallpaper_failed">Foto ini tidak dapat dibuka</string>
+    <string name="photo_problem_text">Mungkin sudah dihapus atau rusak. Pilih foto lain.</string>
+    <string name="photo_problem_another">Pilih lain</string>
+    <string name="premium_sheet_benefit_wallpaper">Wallpaper chat, warna teks, dan foto Anda sendiri</string>
+    <string name="premium_sheet_benefit_widget">Widget layar utama</string>
+    <string name="premium_sheet_benefit_time_filter">Filter riwayat menurut jam</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.presentation.screens.auto_reply
 
+import com.droidnova.notificationhistory.presentation.components.CrownBadge
 import android.app.TimePickerDialog
 import android.text.format.DateFormat
 import androidx.annotation.StringRes
@@ -81,7 +82,6 @@ import com.droidnova.notificationhistory.data.model.TimeOfDayRange
 import com.droidnova.notificationhistory.presentation.components.AppCardDefaults
 import com.droidnova.notificationhistory.presentation.components.IconBadge
 import com.droidnova.notificationhistory.presentation.components.ListRow
-import com.droidnova.notificationhistory.presentation.components.ProBadge
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
 import com.droidnova.notificationhistory.presentation.dialogs.PremiumUpsell
 import com.droidnova.notificationhistory.presentation.screens.alerts.formatMinute
@@ -150,7 +150,7 @@ fun AutoReplyScreen(navController: NavController, mainViewModel: MainViewModel) 
                         modifier = Modifier.size(38.dp)
                     )
                 },
-                trailing = { if (isPremium) Switch(checked = settings.enabled, onCheckedChange = null) else ProBadge() },
+                trailing = { if (isPremium) Switch(checked = settings.enabled, onCheckedChange = null) else CrownBadge(size = 28.dp) },
                 onClick = {
                     if (!isPremium) {
                         showPremium = true

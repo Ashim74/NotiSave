@@ -458,7 +458,6 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="history_empty_archived">Keine wichtigen Benachrichtigungen</string>
     <string name="history_empty_archived_hint">Tippe auf eine Benachrichtigung und wähle Als wichtig markieren, um sie hier zu behalten.</string>
     <string name="history_swipe_delete">Löschen</string>
-    <string name="history_swipe_details">Details</string>
     <!-- One-time notice before the first in-app reply. -->
     <string name="reply_notice_title">Neu: Direkt hier antworten</string>
     <string name="reply_notice_message">Diese Funktion ist neu und funktioniert vielleicht nicht mit jeder App. Probiere sie aus und prüfe dann in der Chat-App, ob deine Antwort gesendet wurde.</string>
@@ -506,7 +505,6 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="smart_alert_channel_description">Hinweise, wenn eine gelöschte Nachricht wiederhergestellt wird oder ein Stichwort auftaucht</string>
 
     <!-- Premium: settings -->
-    <string name="pro_badge">PRO</string>
     <string name="settings_alerts_section">Smarte Hinweise</string>
     <string name="settings_deleted_alerts">Hinweise bei Löschung</string>
     <string name="settings_keyword_alerts">Stichwort-Hinweise</string>
@@ -888,4 +886,15 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="chat_clear">Chat leeren</string>
     <string name="chat_clear_question">Diesen Chat leeren?</string>
     <string name="chat_clear_text">Nachrichten kommen in den Papierkorb. In %1$s wird nichts gelöscht.</string>
+    <string name="chat_wallpaper">Hintergrund</string>
+    <string name="chat_wallpaper_none">Keiner</string>
+    <string name="chat_wallpaper_photo">Dein Foto</string>
+    <string name="chat_bubble_color">Textfarbe</string>
+    <string name="chat_wallpaper_only_this">Nur für diesen Chat</string>
+    <string name="chat_wallpaper_failed">Dieses Foto konnte nicht geöffnet werden</string>
+    <string name="photo_problem_text">Es wurde vielleicht gelöscht oder ist beschädigt. Wähle ein anderes Foto.</string>
+    <string name="photo_problem_another">Anderes wählen</string>
+    <string name="premium_sheet_benefit_wallpaper">Chat-Hintergründe, Textfarben und dein eigenes Foto</string>
+    <string name="premium_sheet_benefit_widget">Widget für den Startbildschirm</string>
+    <string name="premium_sheet_benefit_time_filter">Verlauf nach Uhrzeit filtern</string>
 </resources>

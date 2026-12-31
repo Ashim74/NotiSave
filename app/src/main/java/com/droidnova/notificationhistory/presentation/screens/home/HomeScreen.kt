@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.presentation.screens.home
 
+import com.droidnova.notificationhistory.presentation.components.CrownIcon
 import android.text.format.Formatter
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
@@ -9,7 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -314,7 +314,7 @@ private fun HomeTopBar(
             // Premium is one tap away, like the star in Secret Calculator's vault header
             if (!isPremium) {
                 HeaderButton(
-                    icon = Icons.Outlined.WorkspacePremium,
+                    icon = CrownIcon,
                     contentDescription = stringResource(R.string.premium_menu_remove_ads),
                     onClick = onRemoveAds
                 )
@@ -330,7 +330,7 @@ private fun HomeTopBar(
                     if (!isPremium) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.premium_menu_remove_ads)) },
-                            leadingIcon = { Icon(Icons.Outlined.WorkspacePremium, contentDescription = null) },
+                            leadingIcon = { Icon(CrownIcon, contentDescription = null) },
                             onClick = {
                                 showMenu = false
                                 onRemoveAds()

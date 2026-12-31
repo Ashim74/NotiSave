@@ -233,7 +233,18 @@ class NotificationListener : NotificationListenerService() {
         serviceScope.cancel()
     }
 
-    override fun onNotificationPosted(sbn: StatusBarNotification) {
+    /** Runs one system callback; another app's odd notification must never close this one. */
+    private inline fun guarded(callback: () -> Unit) {
+        try {
+            callback()
+        } catch (e: Exception) {
+            CrashReporter.record(e)
+        }
+    }
+
+    override fun onNotificationPosted(sbn: StatusBarNotification) = guarded { handlePosted(sbn) }
+
+    private fun handlePosted(sbn: StatusBarNotification) {
         val packageName = sbn.packageName ?: return
         // Our own alerts must never be captured or matched (see shouldCaptureNotification).
         if (packageName == applicationContext.packageName) return
@@ -778,7 +789,9 @@ class NotificationListener : NotificationListenerService() {
         sbn: StatusBarNotification,
         rankingMap: RankingMap,
         reason: Int
-    ) {
+    ) = guarded { handleRemoved(sbn, rankingMap, reason) }
+
+    private fun handleRemoved(sbn: StatusBarNotification, rankingMap: RankingMap, reason: Int) {
         NotificationProbe.removed(sbn, reason)
         val key = sbn.key
         val now = SystemClock.elapsedRealtime()

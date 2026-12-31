@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.presentation.dialogs
 
+import com.droidnova.notificationhistory.presentation.components.CrownIcon
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
@@ -37,10 +38,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FilterAlt
+import androidx.compose.material.icons.outlined.SpeakerNotesOff
+import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.outlined.AllInclusive
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Celebration
@@ -317,7 +320,7 @@ private fun HeroCrown(modifier: Modifier = Modifier) {
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                Icons.Filled.WorkspacePremium,
+                CrownIcon,
                 contentDescription = null,
                 tint = colors.onPrimary,
                 modifier = Modifier.fillMaxSize(0.6f)
@@ -569,7 +572,7 @@ private fun BreathingButton(text: String, enabled: Boolean, modifier: Modifier, 
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (enabled) {
-                Icon(Icons.Filled.WorkspacePremium, null, tint = colors.onPrimary, modifier = Modifier.size(22.dp))
+                Icon(CrownIcon, null, tint = colors.onPrimary, modifier = Modifier.size(22.dp))
             } else {
                 CircularProgressIndicator(Modifier.size(20.dp), color = colors.onPrimary, strokeWidth = 2.dp)
             }
@@ -596,13 +599,17 @@ private val premiumBenefits: List<Benefit> = listOf(
     Benefit(Icons.Outlined.PermMedia, R.string.premium_sheet_benefit_media, AccentColors.Blue, R.string.paywall_media_desc),
     Benefit(Icons.AutoMirrored.Outlined.Reply, R.string.auto_reply_title, AccentColors.Green),
     Benefit(Icons.Outlined.PictureAsPdf, R.string.premium_sheet_benefit_pdf, AccentColors.Rose),
+    Benefit(Icons.Outlined.Palette, R.string.premium_sheet_benefit_wallpaper, AccentColors.Purple),
     Benefit(Icons.Outlined.Schedule, R.string.premium_sheet_benefit_schedule, AccentColors.Amber),
     Benefit(Icons.AutoMirrored.Outlined.StickyNote2, R.string.premium_sheet_benefit_notes, AccentColors.Orange),
     Benefit(Icons.Outlined.AllInclusive, R.string.premium_sheet_benefit_forever, AccentColors.Teal, R.string.paywall_forever_desc),
     Benefit(Icons.Outlined.Block, R.string.premium_sheet_benefit_no_ads, AccentColors.Rose, R.string.paywall_no_ads_desc),
     Benefit(Icons.Outlined.CloudUpload, R.string.premium_sheet_benefit_backup, AccentColors.Blue),
     Benefit(Icons.Outlined.Sell, R.string.premium_sheet_benefit_keywords, AccentColors.Amber),
+    Benefit(Icons.Outlined.Widgets, R.string.premium_sheet_benefit_widget, AccentColors.Teal),
     Benefit(Icons.Outlined.VisibilityOff, R.string.premium_sheet_benefit_hidden, AccentColors.Rose),
+    Benefit(Icons.Outlined.SpeakerNotesOff, R.string.premium_sheet_benefit_block, AccentColors.Blue),
+    Benefit(Icons.Outlined.FilterAlt, R.string.premium_sheet_benefit_time_filter, AccentColors.Amber),
     Benefit(Icons.Outlined.Insights, R.string.premium_sheet_benefit_insights, AccentColors.Orange),
     Benefit(Icons.Outlined.Fingerprint, R.string.premium_sheet_benefit_fingerprint, AccentColors.Green),
     Benefit(Icons.Outlined.Palette, R.string.premium_sheet_benefit_themes, AccentColors.Purple),

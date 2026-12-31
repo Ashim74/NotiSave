@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.presentation.screens.deleted
 
+import com.droidnova.notificationhistory.presentation.components.CrownIcon
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
@@ -22,7 +23,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material3.IconButton
@@ -170,7 +170,7 @@ fun DeletedMessagesScreen(navController: NavController, mainViewModel: MainViewM
                             .padding(horizontal = Dimens.ScreenHorizontal, vertical = 10.dp)
                             .height(48.dp)
                     ) {
-                        Icon(Icons.Filled.WorkspacePremium, contentDescription = null)
+                        Icon(CrownIcon, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text(pluralStringResource(R.plurals.deleted_unlock_button, rows.size, rows.size))
                     }

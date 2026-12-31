@@ -1,5 +1,8 @@
 package com.droidnova.notificationhistory.presentation.screens.app_settings
 
+import com.droidnova.notificationhistory.utils.launchSafely
+import com.droidnova.notificationhistory.presentation.components.CrownBadge
+import com.droidnova.notificationhistory.presentation.components.CrownIcon
 import android.content.Context
 import com.droidnova.notificationhistory.BuildConfig
 import android.app.Activity
@@ -31,7 +34,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.DeleteForever
@@ -103,7 +105,6 @@ import com.droidnova.notificationhistory.presentation.components.ChoicePill
 import com.droidnova.notificationhistory.presentation.components.GradientBanner
 import com.droidnova.notificationhistory.presentation.components.IconBadge
 import com.droidnova.notificationhistory.presentation.components.ListRow
-import com.droidnova.notificationhistory.presentation.components.ProBadge
 import com.droidnova.notificationhistory.presentation.components.ScreenTopBar
 import com.droidnova.notificationhistory.presentation.components.SectionHeader
 import com.droidnova.notificationhistory.presentation.components.glassShine
@@ -294,7 +295,7 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                 item(key = "debug-premium") {
                     SettingsGroup("Debug", Modifier.appearIn(0)) {
                         SettingRow(
-                            icon = Icons.Filled.WorkspacePremium,
+                            icon = CrownIcon,
                             accent = AccentColors.Purple,
                             title = "Premium (debug)",
                             trailing = { Switch(checked = debugPremium, onCheckedChange = null) },
@@ -388,7 +389,7 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                 item(key = "premium") {
                     GradientBanner(
                         modifier = Modifier.appearIn(1),
-                        icon = Icons.Filled.WorkspacePremium,
+                        icon = CrownIcon,
                         title = stringResource(R.string.premium_sheet_title),
                         subtitle = stringResource(R.string.premium_sheet_subtitle),
                         onClick = onRemoveAds
@@ -494,21 +495,21 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                         title = stringResource(R.string.settings_backup),
                         value = busyValue,
                         locked = !isPremium,
-                        onClick = { if (isPremium) backupLauncher.launch(backupFileName(context, "json")) else onRemoveAds() }
+                        onClick = { if (isPremium) backupLauncher.launchSafely(context, backupFileName(context, "json")) else onRemoveAds() }
                     )
                     SettingRow(
                         icon = Icons.Outlined.SettingsBackupRestore,
                         accent = AccentColors.Green,
                         title = stringResource(R.string.settings_restore),
                         locked = !isPremium,
-                        onClick = { if (isPremium) restoreLauncher.launch(BACKUP_MIME_TYPES) else onRemoveAds() }
+                        onClick = { if (isPremium) restoreLauncher.launchSafely(context, BACKUP_MIME_TYPES) else onRemoveAds() }
                     )
                     SettingRow(
                         icon = Icons.Outlined.TableChart,
                         accent = AccentColors.Teal,
                         title = stringResource(R.string.settings_export_csv),
                         locked = !isPremium,
-                        onClick = { if (isPremium) csvLauncher.launch(backupFileName(context, "csv")) else onRemoveAds() }
+                        onClick = { if (isPremium) csvLauncher.launchSafely(context, backupFileName(context, "csv")) else onRemoveAds() }
                     )
                 }
             }
@@ -735,7 +736,7 @@ private fun SettingRow(
         shape = shape,
         containerColor = Color.Transparent,
         leading = { IconBadge(icon, accent = accent, modifier = Modifier.size(38.dp)) },
-        trailing = if (locked) ({ ProBadge() }) else trailing,
+        trailing = if (locked) ({ CrownBadge(size = 28.dp) }) else trailing,
         onClick = onClick,
         showChevron = showChevron ?: (onClick != null && !locked && trailing == null)
     )

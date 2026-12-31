@@ -79,7 +79,7 @@ internal fun NoteEditorSheet(
     ModalBottomSheet(
         onDismissRequest = { if (keepOnClose(note, edited)) onSave(edited) else onDismiss() },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column(
             modifier = Modifier

@@ -1,8 +1,7 @@
 package com.droidnova.notificationhistory.presentation.screens.home
 
+import com.droidnova.notificationhistory.utils.CrashSafeViewModel
 import android.app.Application
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
 import com.droidnova.notificationhistory.data.datastore.UserPreferences
 import com.droidnova.notificationhistory.data.db.AppDatabase
 import com.droidnova.notificationhistory.utils.CrashReporter
@@ -30,7 +29,7 @@ data class HomeTodaySummary(
  * [com.droidnova.notificationhistory.MainViewModel] so the shared ViewModel stops growing.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-class HomeViewModel(application: Application) : AndroidViewModel(application) {
+class HomeViewModel(application: Application) : CrashSafeViewModel(application) {
 
     private val dao = AppDatabase.getInstance(application).notificationDao()
     private val prefs = UserPreferences(application)

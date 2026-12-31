@@ -1,6 +1,10 @@
 package com.droidnova.notificationhistory.presentation.screens.conversations
 
+import com.droidnova.notificationhistory.utils.launchSafely
 import android.widget.Toast
+import androidx.compose.material.icons.outlined.Wallpaper
+import com.droidnova.notificationhistory.data.model.BubbleColor
+import com.droidnova.notificationhistory.data.model.ChatLook
 import com.droidnova.notificationhistory.data.model.senderLabel
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.semantics.selected
@@ -76,7 +80,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.semantics.Role
 import com.droidnova.notificationhistory.presentation.components.CrownBadge
-import com.droidnova.notificationhistory.presentation.components.ProBadge
 import com.droidnova.notificationhistory.presentation.dialogs.PremiumUpsell
 import androidx.navigation.NavController
 import com.droidnova.notificationhistory.MainViewModel
@@ -341,6 +344,7 @@ private fun LoadingMoreIndicator() {
 }
 
 private const val PDF_TYPE = "application/pdf"
+private val IMAGES_ONLY = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
 
 /** Waits for a pause in typing before searching. */
 private const val SEARCH_DELAY_MS = 200L
@@ -354,6 +358,7 @@ private fun ChatMenu(
     /** Whether this person gets the auto reply; null where there is none (groups, other apps). */
     autoReplyOn: Boolean?,
     onAutoReply: () -> Unit,
+    onWallpaper: () -> Unit,
     onClear: () -> Unit
 ) {
     var open by remember { mutableStateOf(false) }
@@ -370,7 +375,7 @@ private fun ChatMenu(
             }
         )
 
-    val proBadge: (@Composable () -> Unit)? = if (isPremium) null else ({ ProBadge() })
+    val crown: (@Composable () -> Unit)? = if (isPremium) null else ({ CrownBadge(size = 28.dp) })
     Box {
         IconButton(onClick = { open = true }) {
             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.content_description_menu))
@@ -381,7 +386,7 @@ private fun ChatMenu(
                 Item(
                     R.string.chat_auto_reply,
                     Icons.AutoMirrored.Outlined.Reply,
-                    trailing = proBadge ?: {
+                    trailing = crown ?: {
                         Text(
                             stringResource(if (autoReplyOn) R.string.settings_value_on else R.string.settings_value_off),
                             color = if (autoReplyOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
@@ -390,7 +395,8 @@ private fun ChatMenu(
                     onClick = onAutoReply
                 )
             }
-            Item(R.string.chat_pdf_save, Icons.Outlined.PictureAsPdf, trailing = proBadge, onClick = onSavePdf)
+            Item(R.string.chat_pdf_save, Icons.Outlined.PictureAsPdf, trailing = crown, onClick = onSavePdf)
+            Item(R.string.chat_wallpaper, Icons.Outlined.Wallpaper, onClick = onWallpaper)
             Item(R.string.chat_clear, Icons.Outlined.DeleteOutline, onClick = onClear)
         }
     }
@@ -476,14 +482,25 @@ fun ConversationDetailScreen(
     var photoAppPackage by rememberSaveable { mutableStateOf("") }
     // A quick double tap must not open two pickers and send the photo twice.
     var pickingPhoto by remember { mutableStateOf(false) }
+    var photoProblem by rememberSaveable { mutableStateOf<PhotoUse?>(null) }
     val scope = rememberCoroutineScope()
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { photo ->
         pickingPhoto = false
         if (photo == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val opened = PhotoShare.send(context, photo, photoAppPackage)
-            val message = if (opened) R.string.photo_choose_chat else R.string.photo_send_failed
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            when (PhotoShare.send(context, photo, photoAppPackage)) {
+                PhotoShare.Result.OPENED ->
+                    Toast.makeText(context, R.string.photo_choose_chat, Toast.LENGTH_LONG).show()
+                PhotoShare.Result.PHOTO_UNREADABLE -> photoProblem = PhotoUse.SEND
+                PhotoShare.Result.APP_NOT_OPENED ->
+                    Toast.makeText(context, R.string.photo_send_failed, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+    val pickPhotoToSend = {
+        if (!pickingPhoto) {
+            photoAppPackage = state.packageName
+            pickingPhoto = photoPicker.launchSafely(context, IMAGES_ONLY)
         }
     }
     // Null while the search field is closed.
@@ -530,6 +547,16 @@ fun ConversationDetailScreen(
             if (result.isSuccess) IntentUtil.viewDocument(context, uri, PDF_TYPE)
         }
     }
+    var choosingWallpaper by rememberSaveable { mutableStateOf(false) }
+    val chatLooks by mainViewModel.chatLooks.collectAsStateWithLifecycle()
+    val look = chatLooks?.of(conversationKey, isPremium) ?: ChatLook()
+    // The chat's key while it has its own look, so changes stay with it.
+    val ownChat = conversationKey.takeIf { chatLooks?.hasOwn(it, isPremium) == true }
+    val wallpaperPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { photo ->
+        if (photo != null) {
+            mainViewModel.setChatPhoto(photo, look, ownChat) { photoProblem = PhotoUse.WALLPAPER }
+        }
+    }
     val canSendPhoto = remember(state.packageName) { PhotoShare.canSendTo(context, state.packageName) }
     val newestIncomingId = state.messages.firstOrNull { it.title != outgoingTitle }?.id
 
@@ -541,6 +568,7 @@ fun ConversationDetailScreen(
                 conversationTitle = state.title,
                 isOutgoing = row.notification.title == outgoingTitle,
                 selected = row.notification.id in selectedIds,
+                bubble = look.bubbleColor,
                 onClick = {
                     if (selectedIds.isEmpty()) selectedNotification = row.notification else toggleSelected(row.notification.id)
                 },
@@ -572,171 +600,172 @@ fun ConversationDetailScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            Column {
-                if (selectedIds.isNotEmpty()) SelectionTopBar(
-                    count = selectedIds.size,
-                    onCancel = { selectedIds = emptySet() },
-                    onSelectAll = {
-                        val results = found
-                        if (results != null) {
-                            selectedIds = results.filterIsInstance<TimelineRow.Message>().mapTo(HashSet()) { it.notification.id }
-                        } else {
-                            scope.launch { selectedIds = mainViewModel.conversationMessageIds(conversationKey) }
-                        }
-                    },
-                    onDelete = { askDeleteSelected = true }
-                ) else ScreenTopBar(
-                    title = state.title,
-                    subtitle = state.appName.takeIf { it.isNotBlank() },
-                    onBack = { if (searchQuery != null) searchQuery = null else navController.popBackStack() },
-                    actions = {
-                        AppIconTile(
-                            packageName = state.packageName.ifBlank { null },
-                            contentDescription = null,
-                            size = 36.dp
-                        )
-                        if (state.messages.isEmpty()) {
-                            Spacer(Modifier.width(12.dp))
-                        } else {
-                            ChatMenu(
-                                isPremium = isPremium,
-                                onSearch = { if (searchQuery == null) searchQuery = "" },
-                                onSavePdf = {
-                                    if (!isPremium) {
-                                        showPremium = true
-                                    } else {
-                                        runCatching { pdfSaver.launch(ChatPdf.fileName(state.title)) }.onFailure {
-                                            Toast.makeText(context, R.string.transfer_failed, Toast.LENGTH_LONG).show()
+    // Notes such as "No search results" stay on the plain background, where they can be read.
+    val showWallpaper = look.wallpaper.isNotEmpty() && rows.isNotEmpty() && found?.isEmpty() != true
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // Behind the whole screen, so it doesn't move when the keyboard opens.
+        if (showWallpaper) ChatBackground(look)
+        Scaffold(
+            topBar = {
+                Column {
+                    if (selectedIds.isNotEmpty()) SelectionTopBar(
+                        count = selectedIds.size,
+                        onCancel = { selectedIds = emptySet() },
+                        onSelectAll = {
+                            val results = found
+                            if (results != null) {
+                                selectedIds = results.filterIsInstance<TimelineRow.Message>().mapTo(HashSet()) { it.notification.id }
+                            } else {
+                                scope.launch { selectedIds = mainViewModel.conversationMessageIds(conversationKey) }
+                            }
+                        },
+                        onDelete = { askDeleteSelected = true }
+                    ) else ScreenTopBar(
+                        title = state.title,
+                        subtitle = state.appName.takeIf { it.isNotBlank() },
+                        onBack = { if (searchQuery != null) searchQuery = null else navController.popBackStack() },
+                        actions = {
+                            AppIconTile(
+                                packageName = state.packageName.ifBlank { null },
+                                contentDescription = null,
+                                size = 36.dp
+                            )
+                            if (state.messages.isEmpty()) {
+                                Spacer(Modifier.width(12.dp))
+                            } else {
+                                ChatMenu(
+                                    isPremium = isPremium,
+                                    onSearch = { if (searchQuery == null) searchQuery = "" },
+                                    onSavePdf = {
+                                        if (!isPremium) {
+                                            showPremium = true
+                                        } else {
+                                            runCatching { pdfSaver.launch(ChatPdf.fileName(state.title)) }.onFailure {
+                                                Toast.makeText(context, R.string.transfer_failed, Toast.LENGTH_LONG).show()
+                                            }
                                         }
-                                    }
+                                    },
+                                    autoReplyOn = autoReplyOn.takeIf { canAutoReply },
+                                    onAutoReply = { if (isPremium) toggleAutoReply() else showPremium = true },
+                                    onWallpaper = { choosingWallpaper = true },
+                                    onClear = { askClear = true }
+                                )
+                            }
+                        }
+                    )
+                    searchQuery?.let { query ->
+                        InlineSearchField(
+                            query = query,
+                            hint = R.string.chat_search_hint,
+                            focusRequester = searchFocus,
+                            onQueryChange = { searchQuery = it },
+                            onClear = { searchQuery = "" }
+                        )
+                        LaunchedEffect(Unit) { searchFocus.requestFocus() }
+                    }
+                }
+            },
+            bottomBar = {
+                if (searchQuery != null) {
+                    // Results need the room; replying waits until the search is closed.
+                    Spacer(Modifier.imePadding().navigationBarsPadding())
+                } else if (replyUnlocked) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.background)
+                            .imePadding()
+                            .navigationBarsPadding()
+                    ) {
+                        if (pendingReply != null) {
+                            PendingReplyRow(
+                                text = pendingReply.text,
+                                onUndo = {
+                                    mainViewModel.undoConversationReply(conversationKey)?.let(restoreTyped)
+                                }
+                            )
+                        } else if (canReply) {
+                            QuickReplyRow(
+                                replies = quickReplies,
+                                onReplyLater = newestIncomingId?.let { id ->
+                                    { text -> sendReply(PendingReply(text, typed = false, remindId = id)) }
                                 },
-                                autoReplyOn = autoReplyOn.takeIf { canAutoReply },
-                                onAutoReply = { if (isPremium) toggleAutoReply() else showPremium = true },
-                                onClear = { askClear = true }
+                                onReply = { sendReply(PendingReply(it, typed = false)) },
+                                onEdit = { editingQuickReplies = true }
                             )
                         }
-                    }
-                )
-                searchQuery?.let { query ->
-                    InlineSearchField(
-                        query = query,
-                        hint = R.string.chat_search_hint,
-                        focusRequester = searchFocus,
-                        onQueryChange = { searchQuery = it },
-                        onClear = { searchQuery = "" }
-                    )
-                    LaunchedEffect(Unit) { searchFocus.requestFocus() }
-                }
-            }
-        },
-        bottomBar = {
-            if (searchQuery != null) {
-                // Results need the room; replying waits until the search is closed.
-                Spacer(Modifier.imePadding().navigationBarsPadding())
-            } else if (replyUnlocked) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.background)
-                        .imePadding()
-                        .navigationBarsPadding()
-                ) {
-                    if (pendingReply != null) {
-                        PendingReplyRow(
-                            text = pendingReply.text,
-                            onUndo = {
-                                mainViewModel.undoConversationReply(conversationKey)?.let(restoreTyped)
-                            }
-                        )
-                    } else if (canReply) {
-                        QuickReplyRow(
-                            replies = quickReplies,
-                            onReplyLater = newestIncomingId?.let { id ->
-                                { text -> sendReply(PendingReply(text, typed = false, remindId = id)) }
+                        scheduled?.let { message ->
+                            ScheduledRow(
+                                text = message.text,
+                                time = formatReminderTime(context, message.at),
+                                onCancel = {
+                                    ScheduledMessages.cancel(context, conversationKey)?.let {
+                                        restoreTyped(PendingReply(it.text, typed = true))
+                                    }
+                                }
+                            )
+                        }
+                        ReplyBar(
+                            text = replyText,
+                            onTextChange = { replyText = it },
+                            enabled = canReply,
+                            isSending = pendingReply != null,
+                            onSend = { sendReply(PendingReply(replyText.trim(), typed = true)) },
+                            // One waiting message per chat; the row above takes it back.
+                            onSchedule = if (scheduled == null && state.packageName.isNotBlank()) {
+                                { if (ScheduledMessages.canAdd(context, isPremium)) pickingTime = true else showPremium = true }
+                            } else {
+                                null
                             },
-                            onReply = { sendReply(PendingReply(it, typed = false)) },
-                            onEdit = { editingQuickReplies = true }
-                        )
-                    }
-                    scheduled?.let { message ->
-                        ScheduledRow(
-                            text = message.text,
-                            time = formatReminderTime(context, message.at),
-                            onCancel = {
-                                ScheduledMessages.cancel(context, conversationKey)?.let {
-                                    restoreTyped(PendingReply(it.text, typed = true))
-                                }
+                            onPhoto = if (canSendPhoto) {
+                                pickPhotoToSend
+                            } else {
+                                null
                             }
                         )
                     }
-                    ReplyBar(
-                        text = replyText,
-                        onTextChange = { replyText = it },
-                        enabled = canReply,
-                        isSending = pendingReply != null,
-                        onSend = { sendReply(PendingReply(replyText.trim(), typed = true)) },
-                        // One waiting message per chat; the row above takes it back.
-                        onSchedule = if (scheduled == null && state.packageName.isNotBlank()) {
-                            { if (ScheduledMessages.canAdd(context, isPremium)) pickingTime = true else showPremium = true }
-                        } else {
-                            null
-                        },
-                        onPhoto = if (canSendPhoto) {
-                            {
-                                if (!pickingPhoto) {
-                                    pickingPhoto = true
-                                    photoAppPackage = state.packageName
-                                    photoPicker.launch(
-                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                    )
-                                }
-                            }
-                        } else {
-                            null
+                } else {
+                    LockedReplyBar(
+                        onClick = {
+                            logReplyLocked(context, REPLY_SOURCE_CHAT)
+                            showPremium = true
                         }
                     )
                 }
-            } else {
-                LockedReplyBar(
-                    onClick = {
-                        logReplyLocked(context, REPLY_SOURCE_CHAT)
-                        showPremium = true
+            },
+            containerColor = if (showWallpaper) Color.Transparent else MaterialTheme.colorScheme.background,
+            // Named, as a transparent container would turn the text black.
+            contentColor = MaterialTheme.colorScheme.onBackground,
+            contentWindowInsets = WindowInsets(bottom = 4.dp)
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .fillMaxSize()
+            ) {
+                when {
+                    !state.hasLoaded -> HistoryLoadingState(Modifier.fillMaxSize())
+                    rows.isEmpty() -> HistoryEmptyState(
+                        message = stringResource(R.string.conversation_empty_messages),
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    found?.isEmpty() == true -> HistoryEmptyState(
+                        message = stringResource(R.string.history_empty_search),
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    found != null -> LazyColumn(modifier = Modifier.fillMaxSize(), reverseLayout = true) {
+                        items(found.orEmpty(), key = { it.key }, contentType = { it::class }) { row -> timelineRow(row) }
                     }
-                )
-            }
-        },
-        containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets(bottom = 4.dp)
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
-        ) {
-            when {
-                !state.hasLoaded -> HistoryLoadingState(Modifier.fillMaxSize())
-                rows.isEmpty() -> HistoryEmptyState(
-                    message = stringResource(R.string.conversation_empty_messages),
-                    modifier = Modifier.fillMaxSize()
-                )
-                found?.isEmpty() == true -> HistoryEmptyState(
-                    message = stringResource(R.string.history_empty_search),
-                    modifier = Modifier.fillMaxSize()
-                )
-                found != null -> LazyColumn(modifier = Modifier.fillMaxSize(), reverseLayout = true) {
-                    items(found.orEmpty(), key = { it.key }, contentType = { it::class }) { row -> timelineRow(row) }
-                }
-                else -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    state = listState,
-                    reverseLayout = true
-                ) {
-                    items(rows, key = { it.key }, contentType = { it::class }) { row -> timelineRow(row) }
-                    if (state.isLoadingMore) {
-                        item(key = "timeline-loading") {
-                            LoadingMoreIndicator()
+                    else -> LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        state = listState,
+                        reverseLayout = true
+                    ) {
+                        items(rows, key = { it.key }, contentType = { it::class }) { row -> timelineRow(row) }
+                        if (state.isLoadingMore) {
+                            item(key = "timeline-loading") {
+                                LoadingMoreIndicator()
+                            }
                         }
                     }
                 }
@@ -762,6 +791,32 @@ fun ConversationDetailScreen(
                 }
             },
             onDismiss = { pickingTime = false }
+        )
+    }
+
+    if (choosingWallpaper) {
+        ChatWallpaperSheet(
+            look = look,
+            onlyThisChat = ownChat != null,
+            isPremium = isPremium,
+            onLook = { mainViewModel.setChatLook(it, ownChat) },
+            onPickPhoto = { wallpaperPicker.launchSafely(context, IMAGES_ONLY) },
+            onOnlyThisChat = { only -> mainViewModel.setChatLook(look.takeIf { only }, conversationKey) },
+            onPremium = {
+                choosingWallpaper = false
+                showPremium = true
+            },
+            onDismiss = { choosingWallpaper = false }
+        )
+    }
+
+    photoProblem?.let { use ->
+        PhotoProblemDialog(
+            onChooseAnother = {
+                photoProblem = null
+                if (use == PhotoUse.SEND) pickPhotoToSend() else wallpaperPicker.launchSafely(context, IMAGES_ONLY)
+            },
+            onDismiss = { photoProblem = null }
         )
     }
 
@@ -901,6 +956,8 @@ private fun TimelineMessage(
     conversationTitle: String,
     isOutgoing: Boolean,
     selected: Boolean,
+    /** The user's color for received messages; null = the app's own. */
+    bubble: BubbleColor?,
     onClick: () -> Unit,
     onLongClick: () -> Unit
 ) {
@@ -918,7 +975,7 @@ private fun TimelineMessage(
     } else {
         RoundedCornerShape(topStart = 6.dp, topEnd = 20.dp, bottomEnd = 20.dp, bottomStart = 20.dp)
     }
-    val bubbleColor = if (isOutgoing) MaterialTheme.colorScheme.primaryContainer else tintedCardColor()
+    val bubbleColor = if (isOutgoing) MaterialTheme.colorScheme.primaryContainer else bubble?.color() ?: tintedCardColor()
     // Deleted messages look like any other here; only the Deleted messages screen marks them.
     Row(
         modifier = Modifier
@@ -1094,7 +1151,6 @@ private fun LockedReplyBar(onClick: () -> Unit) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        ProBadge()
     }
 }
 

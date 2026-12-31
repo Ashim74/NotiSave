@@ -1,5 +1,7 @@
 package com.droidnova.notificationhistory.service
 
+import com.droidnova.notificationhistory.utils.MAX_TITLE_LENGTH
+import com.droidnova.notificationhistory.utils.limitedTo
 import android.app.Notification
 import android.os.Build
 import android.os.Bundle
@@ -9,7 +11,7 @@ internal object NotificationContentExtractor {
     fun extract(notification: Notification): ExtractedNotificationContent {
         val extras = runCatching { notification.extras }.getOrNull()
         val conversationTitle =
-            sanitizeNotificationText(extras.safeText(Notification.EXTRA_CONVERSATION_TITLE))
+            sanitizeNotificationText(extras.safeText(Notification.EXTRA_CONVERSATION_TITLE)).limitedTo(MAX_TITLE_LENGTH)
         val title = chooseMeaningfulTitle(
             conversationTitle = conversationTitle,
             title = extras.safeText(Notification.EXTRA_TITLE),
@@ -50,7 +52,7 @@ internal object NotificationContentExtractor {
             val text = sanitizeNotificationText(message.text)
             if (text.isEmpty()) return@mapNotNull null
             ExtractedMessage(
-                sender = sanitizeNotificationText(sender),
+                sender = sanitizeNotificationText(sender).limitedTo(MAX_TITLE_LENGTH),
                 text = text,
                 timestamp = message.timestamp
             )

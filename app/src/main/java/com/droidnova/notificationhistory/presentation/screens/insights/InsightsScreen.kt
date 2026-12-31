@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.presentation.screens.insights
 
+import com.droidnova.notificationhistory.presentation.components.CrownIcon
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -48,13 +49,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import android.os.Build
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
-import com.droidnova.notificationhistory.presentation.components.ProBadge
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -285,13 +284,12 @@ private fun LockedPreview(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Lock,
+                    imageVector = CrownIcon,
                     contentDescription = null,
                     tint = colors.onPrimaryContainer,
                     modifier = Modifier.size(28.dp)
                 )
             }
-            ProBadge()
             Text(
                 text = stringResource(R.string.insights_locked_title),
                 style = MaterialTheme.typography.titleMedium,

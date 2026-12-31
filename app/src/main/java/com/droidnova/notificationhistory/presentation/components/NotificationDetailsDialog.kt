@@ -9,7 +9,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
@@ -235,7 +234,7 @@ private fun OriginalMessage(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                imageVector = if (isPremium) Icons.Outlined.History else Icons.Filled.Lock,
+                imageVector = if (isPremium) Icons.Outlined.History else CrownIcon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(16.dp)
