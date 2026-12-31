@@ -39,13 +39,11 @@ class AutoReplyTest {
     }
 
     @Test
-    fun freePlanAnswersOnePersonAndKeepsTheChosenHours() {
-        val two = on.copy(chosen = mapOf("chat" to "Rahul", "zoe" to "Zoe"), answerWhen = AutoReplyWhen.SET_TIME)
-        assertTrue(two.forPlan(premium = true) == two)
-        val free = two.forPlan(premium = false)
-        assertTrue(free.allows("chat"))
-        assertFalse(free.allows("zoe"))
-        assertTrue(free.answerWhen == AutoReplyWhen.SET_TIME)
+    fun onlyPremiumAnswersAndTheSettingsStay() {
+        assertTrue(on.forPlan(premium = true) == on)
+        val free = on.forPlan(premium = false)
+        assertFalse(answers(settings = free))
+        assertTrue(free.chosen == on.chosen)
     }
 
     @Test

@@ -1,6 +1,21 @@
 package com.droidnova.notificationhistory.presentation.screens.conversations
 
 import android.widget.Toast
+import com.droidnova.notificationhistory.data.model.senderLabel
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.semantics.selected
+import com.droidnova.notificationhistory.presentation.components.SelectionTopBar
+import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
+import androidx.compose.material.icons.automirrored.outlined.Reply
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.droidnova.notificationhistory.presentation.navigation.Screens
+import com.droidnova.notificationhistory.presentation.screens.history.InlineSearchField
+import kotlinx.coroutines.delay
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -99,9 +114,14 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconButton
+import com.droidnova.notificationhistory.data.backup.ChatPdf
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -126,6 +146,9 @@ fun ConversationListContent(
     searchQuery: String,
     hasActiveFilters: Boolean,
     onConversationClick: (ConversationModel) -> Unit,
+    /** Chats chosen by long press; while there are any, a tap chooses too. */
+    selectedKeys: Set<String>,
+    onToggleSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
     onClearSearch: (() -> Unit)? = null,
     onClearFilters: (() -> Unit)? = null
@@ -187,7 +210,12 @@ fun ConversationListContent(
                 ConversationRow(
                     modifier = Modifier.animateItem(),
                     conversation = conversation,
-                    onClick = { onConversationClick(conversation) },
+                    onClick = {
+                        if (selectedKeys.isEmpty()) onConversationClick(conversation)
+                        else onToggleSelected(conversation.conversationKey)
+                    },
+                    onLongClick = { onToggleSelected(conversation.conversationKey) },
+                    selected = conversation.conversationKey in selectedKeys,
                     shape = groupedShape(index, conversations.size)
                 )
             }
@@ -205,6 +233,8 @@ fun ConversationListContent(
 private fun ConversationRow(
     conversation: ConversationModel,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    selected: Boolean,
     shape: Shape,
     modifier: Modifier = Modifier
 ) {
@@ -219,9 +249,15 @@ private fun ConversationRow(
             .padding(horizontal = Dimens.ScreenHorizontal, vertical = GroupRowGap / 2)
             .pressScale(interaction, 0.98f)
             .clip(shape)
-            .clickable(interactionSource = interaction, indication = ripple(), onClick = onClick),
+            .combinedClickable(
+                interactionSource = interaction,
+                indication = ripple(),
+                onLongClick = onLongClick,
+                onClick = onClick
+            )
+            .semantics { this.selected = selected },
         shape = shape,
-        color = AppCardDefaults.containerColor()
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else AppCardDefaults.containerColor()
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
@@ -302,6 +338,62 @@ private fun LoadingMoreIndicator() {
             .clip(RoundedCornerShape(50)),
         trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
     )
+}
+
+private const val PDF_TYPE = "application/pdf"
+
+/** Waits for a pause in typing before searching. */
+private const val SEARCH_DELAY_MS = 200L
+
+/** The chat's three-dot menu. */
+@Composable
+private fun ChatMenu(
+    isPremium: Boolean,
+    onSearch: () -> Unit,
+    onSavePdf: () -> Unit,
+    /** Whether this person gets the auto reply; null where there is none (groups, other apps). */
+    autoReplyOn: Boolean?,
+    onAutoReply: () -> Unit,
+    onClear: () -> Unit
+) {
+    var open by remember { mutableStateOf(false) }
+
+    @Composable
+    fun Item(@StringRes label: Int, icon: ImageVector, trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit) =
+        DropdownMenuItem(
+            text = { Text(stringResource(label)) },
+            leadingIcon = { Icon(icon, contentDescription = null) },
+            trailingIcon = trailing,
+            onClick = {
+                open = false
+                onClick()
+            }
+        )
+
+    val proBadge: (@Composable () -> Unit)? = if (isPremium) null else ({ ProBadge() })
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.content_description_menu))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            Item(R.string.content_description_search, Icons.Outlined.Search, onClick = onSearch)
+            if (autoReplyOn != null) {
+                Item(
+                    R.string.chat_auto_reply,
+                    Icons.AutoMirrored.Outlined.Reply,
+                    trailing = proBadge ?: {
+                        Text(
+                            stringResource(if (autoReplyOn) R.string.settings_value_on else R.string.settings_value_off),
+                            color = if (autoReplyOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
+                    onClick = onAutoReply
+                )
+            }
+            Item(R.string.chat_pdf_save, Icons.Outlined.PictureAsPdf, trailing = proBadge, onClick = onSavePdf)
+            Item(R.string.chat_clear, Icons.Outlined.DeleteOutline, onClick = onClear)
+        }
+    }
 }
 
 private sealed interface TimelineRow {
@@ -394,8 +486,68 @@ fun ConversationDetailScreen(
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
         }
     }
+    // Null while the search field is closed.
+    var searchQuery by rememberSaveable(conversationKey) { mutableStateOf<String?>(null) }
+    val searchFocus = remember { FocusRequester() }
+    val found by produceState<List<TimelineRow>?>(null, searchQuery, state.messages) {
+        val query = searchQuery?.trim().orEmpty()
+        if (query.isEmpty()) {
+            value = null
+        } else {
+            delay(SEARCH_DELAY_MS)
+            value = buildTimelineRows(mainViewModel.searchConversation(conversationKey, query), zoneId)
+        }
+    }
+    BackHandler(enabled = searchQuery != null) { searchQuery = null }
+    // Messages chosen by long press; while there are any, a tap chooses too.
+    var selectedIds by remember(conversationKey) { mutableStateOf(emptySet<Long>()) }
+    var askDeleteSelected by remember { mutableStateOf(false) }
+    val toggleSelected = { id: Long -> selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id }
+    BackHandler(enabled = selectedIds.isNotEmpty()) { selectedIds = emptySet() }
+    var askClear by rememberSaveable { mutableStateOf(false) }
+    val autoReply by mainViewModel.autoReply.collectAsStateWithLifecycle()
+    val canAutoReply by produceState(false, conversationKey) { value = mainViewModel.canAutoReply(conversationKey) }
+    val autoReplyOn = isPremium && autoReply?.let { it.enabled && it.allows(conversationKey) } == true
+    val toggleAutoReply = {
+        val turnOn = !autoReplyOn
+        val name = state.title
+        mainViewModel.setAutoReplyFor(conversationKey, name, turnOn) { enabled ->
+            if (turnOn && !enabled) {
+                // Off, with other people chosen: the user turns it on there, seeing who gets it.
+                navController.navigate(Screens.AutoReply.route)
+            } else {
+                val message = if (turnOn) R.string.chat_auto_reply_on else R.string.chat_auto_reply_off
+                Toast.makeText(context, context.getString(message, name), Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    val pdfSaver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(PDF_TYPE)) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        mainViewModel.exportChatPdf(uri, conversationKey, outgoingTitle) { result ->
+            val message = if (result.isSuccess) R.string.chat_pdf_saved else R.string.transfer_failed
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            // Shown right away when the phone has something to show it with.
+            if (result.isSuccess) IntentUtil.viewDocument(context, uri, PDF_TYPE)
+        }
+    }
     val canSendPhoto = remember(state.packageName) { PhotoShare.canSendTo(context, state.packageName) }
     val newestIncomingId = state.messages.firstOrNull { it.title != outgoingTitle }?.id
+
+    val timelineRow: @Composable (TimelineRow) -> Unit = { row ->
+        when (row) {
+            is TimelineRow.DateHeader -> TimelineDateHeader(row.date)
+            is TimelineRow.Message -> TimelineMessage(
+                notification = row.notification,
+                conversationTitle = state.title,
+                isOutgoing = row.notification.title == outgoingTitle,
+                selected = row.notification.id in selectedIds,
+                onClick = {
+                    if (selectedIds.isEmpty()) selectedNotification = row.notification else toggleSelected(row.notification.id)
+                },
+                onLongClick = { toggleSelected(row.notification.id) }
+            )
+        }
+    }
 
     val canLoadOlder = !state.endReached && !state.isLoadingMore
     val currentCanLoadOlder by rememberUpdatedState(canLoadOlder)
@@ -422,22 +574,68 @@ fun ConversationDetailScreen(
 
     Scaffold(
         topBar = {
-            ScreenTopBar(
-                title = state.title,
-                subtitle = state.appName.takeIf { it.isNotBlank() },
-                onBack = { navController.popBackStack() },
-                actions = {
-                    AppIconTile(
-                        packageName = state.packageName.ifBlank { null },
-                        contentDescription = null,
-                        size = 36.dp
+            Column {
+                if (selectedIds.isNotEmpty()) SelectionTopBar(
+                    count = selectedIds.size,
+                    onCancel = { selectedIds = emptySet() },
+                    onSelectAll = {
+                        val results = found
+                        if (results != null) {
+                            selectedIds = results.filterIsInstance<TimelineRow.Message>().mapTo(HashSet()) { it.notification.id }
+                        } else {
+                            scope.launch { selectedIds = mainViewModel.conversationMessageIds(conversationKey) }
+                        }
+                    },
+                    onDelete = { askDeleteSelected = true }
+                ) else ScreenTopBar(
+                    title = state.title,
+                    subtitle = state.appName.takeIf { it.isNotBlank() },
+                    onBack = { if (searchQuery != null) searchQuery = null else navController.popBackStack() },
+                    actions = {
+                        AppIconTile(
+                            packageName = state.packageName.ifBlank { null },
+                            contentDescription = null,
+                            size = 36.dp
+                        )
+                        if (state.messages.isEmpty()) {
+                            Spacer(Modifier.width(12.dp))
+                        } else {
+                            ChatMenu(
+                                isPremium = isPremium,
+                                onSearch = { if (searchQuery == null) searchQuery = "" },
+                                onSavePdf = {
+                                    if (!isPremium) {
+                                        showPremium = true
+                                    } else {
+                                        runCatching { pdfSaver.launch(ChatPdf.fileName(state.title)) }.onFailure {
+                                            Toast.makeText(context, R.string.transfer_failed, Toast.LENGTH_LONG).show()
+                                        }
+                                    }
+                                },
+                                autoReplyOn = autoReplyOn.takeIf { canAutoReply },
+                                onAutoReply = { if (isPremium) toggleAutoReply() else showPremium = true },
+                                onClear = { askClear = true }
+                            )
+                        }
+                    }
+                )
+                searchQuery?.let { query ->
+                    InlineSearchField(
+                        query = query,
+                        hint = R.string.chat_search_hint,
+                        focusRequester = searchFocus,
+                        onQueryChange = { searchQuery = it },
+                        onClear = { searchQuery = "" }
                     )
-                    Spacer(Modifier.width(12.dp))
+                    LaunchedEffect(Unit) { searchFocus.requestFocus() }
                 }
-            )
+            }
         },
         bottomBar = {
-            if (replyUnlocked) {
+            if (searchQuery != null) {
+                // Results need the room; replying waits until the search is closed.
+                Spacer(Modifier.imePadding().navigationBarsPadding())
+            } else if (replyUnlocked) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -523,22 +721,19 @@ fun ConversationDetailScreen(
                     message = stringResource(R.string.conversation_empty_messages),
                     modifier = Modifier.fillMaxSize()
                 )
+                found?.isEmpty() == true -> HistoryEmptyState(
+                    message = stringResource(R.string.history_empty_search),
+                    modifier = Modifier.fillMaxSize()
+                )
+                found != null -> LazyColumn(modifier = Modifier.fillMaxSize(), reverseLayout = true) {
+                    items(found.orEmpty(), key = { it.key }, contentType = { it::class }) { row -> timelineRow(row) }
+                }
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     state = listState,
                     reverseLayout = true
                 ) {
-                    items(rows, key = { it.key }, contentType = { it::class }) { row ->
-                        when (row) {
-                            is TimelineRow.DateHeader -> TimelineDateHeader(row.date)
-                            is TimelineRow.Message -> TimelineMessage(
-                                notification = row.notification,
-                                conversationTitle = state.title,
-                                isOutgoing = row.notification.title == outgoingTitle,
-                                onClick = { selectedNotification = row.notification }
-                            )
-                        }
-                    }
+                    items(rows, key = { it.key }, contentType = { it::class }) { row -> timelineRow(row) }
                     if (state.isLoadingMore) {
                         item(key = "timeline-loading") {
                             LoadingMoreIndicator()
@@ -567,6 +762,32 @@ fun ConversationDetailScreen(
                 }
             },
             onDismiss = { pickingTime = false }
+        )
+    }
+
+    if (askDeleteSelected && selectedIds.isNotEmpty()) {
+        DeleteConfirmationDialog(
+            message = stringResource(R.string.chat_clear_text, state.appName),
+            onConfirm = {
+                mainViewModel.moveNotificationsToTrash(selectedIds)
+                selectedIds = emptySet()
+                askDeleteSelected = false
+            },
+            onDismiss = { askDeleteSelected = false }
+        )
+    }
+
+    if (askClear) {
+        DeleteConfirmationDialog(
+            title = stringResource(R.string.chat_clear_question),
+            message = stringResource(R.string.chat_clear_text, state.appName),
+            onConfirm = {
+                askClear = false
+                mainViewModel.clearConversations(setOf(conversationKey))
+                Toast.makeText(context, R.string.keyword_match_trashed, Toast.LENGTH_SHORT).show()
+                navController.popBackStack()
+            },
+            onDismiss = { askClear = false }
         )
     }
 
@@ -679,17 +900,16 @@ private fun TimelineMessage(
     notification: NotificationModel,
     conversationTitle: String,
     isOutgoing: Boolean,
-    onClick: () -> Unit
+    selected: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
 ) {
     val time = remember(notification.receivedAtEpoch) {
         Instant.ofEpochMilli(notification.receivedAtEpoch)
             .atZone(ZoneId.systemDefault())
             .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
     }
-    // Only show the saved title when it adds information beyond the conversation name.
-    val subtitle = notification.title.takeIf {
-        !isOutgoing && it.isNotBlank() && !it.startsWith(conversationTitle, ignoreCase = true)
-    }
+    val subtitle = if (isOutgoing) null else senderLabel(notification.title, conversationTitle)
     // A chat bubble: as wide as its text needs, sender on top, time tucked in the corner.
     // Replies sent from here sit on the right with the corner mirrored, like a messaging app.
     val interaction = remember { MutableInteractionSource() }
@@ -703,6 +923,7 @@ private fun TimelineMessage(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.22f) else Color.Transparent)
             .padding(horizontal = Dimens.ScreenHorizontal, vertical = 3.dp)
             .appearIn(0),
         horizontalArrangement = if (isOutgoing) Arrangement.End else Arrangement.Start
@@ -713,7 +934,13 @@ private fun TimelineMessage(
                 .pressScale(interaction, 0.97f)
                 .clip(bubbleShape)
                 .background(bubbleColor)
-                .clickable(interactionSource = interaction, indication = ripple(), onClick = onClick)
+                .combinedClickable(
+                    interactionSource = interaction,
+                    indication = ripple(),
+                    onLongClick = onLongClick,
+                    onClick = onClick
+                )
+                .semantics { this.selected = selected }
                 .padding(horizontal = 12.dp, vertical = 7.dp)
         ) {
             if (subtitle != null) {

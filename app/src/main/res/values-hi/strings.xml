@@ -432,11 +432,6 @@
     <string name="set_perm_step_3">Notification History ढूंढें</string>
     <string name="set_perm_step_4">इसे चालू करें</string>
     <string name="ads_label">विज्ञापन</string>
-    <string name="ads_rewarded_or">या</string>
-    <string name="ads_rewarded_button">एक विज्ञापन देखें · 24 घंटे बिना विज्ञापन</string>
-    <string name="ads_rewarded_loading">विज्ञापन तैयार हो रहा है…</string>
-    <string name="ads_ad_free_until">%1$s तक बिना विज्ञापन</string>
-    <string name="ads_rewarded_earned">अगले 24 घंटे तक कोई विज्ञापन नहीं</string>
     <string name="deleted_title">मिटाए गए मैसेज</string>
     <string name="deleted_intro">लोगों के मिटाए मैसेज यहां दिखते हैं।</string>
     <string name="deleted_empty_title">अभी कोई मिटाया गया मैसेज नहीं</string>
@@ -662,7 +657,6 @@
     <string name="keyword_delete_all_title">सभी मैसेज डिलीट करें?</string>
     <string name="keyword_delete_all">सभी डिलीट करें</string>
     <string name="premium_sheet_benefit_keywords">अनलिमिटेड कीवर्ड अलर्ट, ऐप फ़िल्टर और शांत समय</string>
-    <string name="premium_sheet_benefit_auto_reply">ज़्यादा लोगों को ऑटो रिप्लाई, आपके चुने समय पर</string>
     <string name="premium_sheet_benefit_schedule">ज़्यादा मैसेज शेड्यूल करें</string>
     <string name="premium_sheet_benefit_notes">अनलिमिटेड स्टिकी नोट्स और ख़ास पेपर</string>
     <string name="keyword_free_limit">फ़्री प्लान: 1 कीवर्ड। ज़्यादा के लिए Premium लें।</string>
@@ -765,6 +759,11 @@
     <string name="auto_reply_saved">सेव हो गया</string>
     <string name="auto_reply_save_whatsapp">WhatsApp के मैसेज सेव करें</string>
     <string name="menu_send_suggestions">अपने सुझाव भेजें</string>
+    <string name="auto_reply_how_title">यह कैसे काम करता है</string>
+    <string name="auto_reply_how_1">इसे चालू करें और चुनें कि किसे मिले।</string>
+    <string name="auto_reply_how_2">वे आपको WhatsApp पर मैसेज करते हैं।</string>
+    <string name="auto_reply_how_3">5 सेकंड बाद आपका मैसेज चला जाता है, अगर आपने चैट नहीं खोली या जवाब नहीं दिया।</string>
+    <string name="auto_reply_how_4">उसी व्यक्ति को दोबारा तभी मिलता है जब आपकी सेटिंग इजाज़त दे।</string>
     <string name="auto_reply_who_title">किसे जाए</string>
     <string name="auto_reply_choose">लोग चुनें</string>
     <string name="auto_reply_when_title">रिप्लाई कब जाए</string>
@@ -806,4 +805,14 @@
     <string name="note_write_own">खुद लिखें</string>
     <string name="note_pick_hint">किसी मैसेज पर टैप करें, फिर “स्टिकी नोट बनाएं”</string>
     <string name="note_tip">इस मैसेज को नोट बनाकर संभाल लें 👇</string>
+    <string name="chat_pdf_save">PDF में सेव करें</string>
+    <string name="chat_pdf_saved">PDF सेव हो गई</string>
+    <string name="premium_sheet_benefit_pdf">चैट को PDF में सेव करें</string>
+    <string name="chat_search_hint">इस चैट में खोजें</string>
+    <string name="chat_auto_reply">ऑटो रिप्लाई</string>
+    <string name="chat_auto_reply_on">%1$s के लिए ऑटो रिप्लाई चालू है</string>
+    <string name="chat_auto_reply_off">%1$s के लिए ऑटो रिप्लाई बंद है</string>
+    <string name="chat_clear">चैट साफ़ करें</string>
+    <string name="chat_clear_question">यह चैट साफ़ करें?</string>
+    <string name="chat_clear_text">मैसेज ट्रैश में जाएंगे। %1$s में कुछ डिलीट नहीं होगा।</string>
 </resources>

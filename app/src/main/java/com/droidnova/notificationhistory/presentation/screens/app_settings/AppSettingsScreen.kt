@@ -242,10 +242,11 @@ fun AppSettingsScreen(mainViewModel: MainViewModel, navController: NavController
                         accent = AccentColors.Green,
                         title = stringResource(R.string.auto_reply_title),
                         shiny = true,
-                        value = stringResource(
+                        locked = !isPremium,
+                        value = if (!isPremium) null else stringResource(
                             if (autoReply?.enabled == true) R.string.settings_value_on else R.string.settings_value_off
                         ),
-                        onClick = { navController.navigate(Screens.AutoReply.route) }
+                        onClick = { if (isPremium) navController.navigate(Screens.AutoReply.route) else onRemoveAds() }
                     )
                     SettingRow(
                         icon = Icons.Outlined.DeleteForever,

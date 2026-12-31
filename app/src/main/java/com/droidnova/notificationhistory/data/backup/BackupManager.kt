@@ -58,6 +58,25 @@ class BackupManager(private val context: Context) {
         count
     }
 
+    /**
+     * Writes one chat as a PDF to [uri]; returns how many messages it holds. [ownName] is the name
+     * stored on the user's own replies.
+     */
+    suspend fun exportChatPdf(uri: Uri, conversationKey: String, ownName: String): Int = withContext(Dispatchers.IO) {
+        val rows = ArrayList<NotificationEntity>()
+        do {
+            val oldest = rows.lastOrNull()
+            val page = dao.getConversationMessagesPage(conversationKey, oldest?.receivedAt, oldest?.id, CHUNK)
+            rows += page
+        } while (page.size == CHUNK)
+        val newest = rows.firstOrNull() ?: throw IOException("No messages in the chat")
+        val appName = AppInfoCache.label(context.packageManager, newest.packageName)
+        val title = rows.firstNotNullOfOrNull { it.conversationName?.ifBlank { null } }
+            ?: newest.title.ifBlank { appName }
+        openForWrite(uri).use { ChatPdf(context, title, appName, ownName).write(rows.asReversed(), it) }
+        rows.size
+    }
+
     /** Writes a full JSON backup to [uri]; returns how many notifications it holds. */
     suspend fun backup(uri: Uri): Int = withContext(Dispatchers.IO) {
         val stream = openForWrite(uri)

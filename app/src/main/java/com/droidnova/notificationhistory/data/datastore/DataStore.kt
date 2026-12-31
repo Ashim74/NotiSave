@@ -221,6 +221,25 @@ class UserPreferences(private val context: Context) {
         }
     }
 
+    /**
+     * Adds one chat to the chosen ones or takes it out. Adding also turns auto reply on, but not
+     * when it is off with other people chosen: they would start getting it too. Returns whether
+     * auto reply is on.
+     */
+    suspend fun setAutoReplyFor(conversationKey: String, name: String, chosen: Boolean): Boolean {
+        val after = context.dataStore.edit { prefs ->
+            val others = prefs[DataStoreKeys.AUTO_REPLY_CHOSEN].orEmpty()
+                .filterTo(HashSet()) { it.substringAfter('\n') != conversationKey }
+            if (chosen && others.isEmpty() && prefs[DataStoreKeys.AUTO_REPLY_ENABLED] != true) {
+                prefs[DataStoreKeys.AUTO_REPLY_ENABLED] = true
+                prefs[DataStoreKeys.AUTO_REPLY_ON_SINCE] = System.currentTimeMillis()
+            }
+            prefs[DataStoreKeys.AUTO_REPLY_CHOSEN] =
+                if (chosen) others + "${name.replace('\n', ' ')}\n$conversationKey" else others
+        }
+        return after[DataStoreKeys.AUTO_REPLY_ENABLED] ?: false
+    }
+
     val keywordTapHintDone: Flow<Boolean> = context.dataStore.data.map { prefs ->
         prefs[DataStoreKeys.KEYWORD_TAP_HINT_DONE] ?: false
     }

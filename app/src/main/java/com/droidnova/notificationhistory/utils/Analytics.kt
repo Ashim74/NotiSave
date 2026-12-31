@@ -46,8 +46,6 @@ object Analytics {
     const val APP_LOCK_CHANGED = "app_lock_changed"
     const val APP_LOCK_RECOVERED = "app_lock_recovered"
     const val REVIEW_PROMPTED = "review_prompted"
-    const val REWARDED_SHOWN = "rewarded_ad_shown"
-    const val REWARDED_EARNED = "rewarded_ad_free_earned"
     const val APP_LOCK_LOCKOUT = "app_lock_lockout"
     /** The user said a message in Deleted messages was never deleted; param [PARAM_GUESS]. */
     const val DELETED_MARKED_WRONG = "deleted_marked_wrong"

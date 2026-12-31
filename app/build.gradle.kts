@@ -23,8 +23,8 @@ android     {
         applicationId = "com.droidnova.notificationhistory"
         minSdk = 26
         targetSdk = 36
-        versionCode = 41
-        versionName = "1.41"
+        versionCode = 43
+        versionName = "1.43"
 
         buildConfigField("String", "PLAY_STORE_LICENSE_KEY", "\"${project.findProperty("PLAY_STORE_LICENSE_KEY")}\"")
 
@@ -39,9 +39,8 @@ android     {
                 "BANNER_AD_UNIT_ID",
                 "\"ca-app-pub-3940256099942544/2014213617\""
             )
-            // Google's public test units for native and rewarded ads.
+            // Google's public test unit for native ads.
             buildConfigField("String", "NATIVE_AD_UNIT_ID", "\"ca-app-pub-3940256099942544/2247696110\"")
-            buildConfigField("String", "REWARDED_AD_UNIT_ID", "\"ca-app-pub-3940256099942544/5224354917\"")
         }
         release {
             isMinifyEnabled = true
@@ -55,9 +54,8 @@ android     {
                 "BANNER_AD_UNIT_ID",
                 "\"ca-app-pub-4788231589271799/5044263835\""
             )
-            // Live native advanced (History list) and rewarded (24 h ad-free) units.
+            // Live native advanced (History list) unit.
             buildConfigField("String", "NATIVE_AD_UNIT_ID", "\"ca-app-pub-4788231589271799/3362293337\"")
-            buildConfigField("String", "REWARDED_AD_UNIT_ID", "\"ca-app-pub-4788231589271799/4104615081\"")
         }
     }
     compileOptions {

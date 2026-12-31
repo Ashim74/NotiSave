@@ -476,13 +476,8 @@
     <string name="set_perm_step_2">알림 액세스 열기</string>
     <string name="set_perm_step_3">Notification History 찾기</string>
     <string name="set_perm_step_4">사용 설정</string>
-    <!-- Ads: native ad label and the rewarded "24 h ad-free" offer -->
+    <!-- Ads: native ad label -->
     <string name="ads_label">광고</string>
-    <string name="ads_rewarded_or">또는</string>
-    <string name="ads_rewarded_button">광고 보기 · 24시간 광고 없음</string>
-    <string name="ads_rewarded_loading">광고 준비 중…</string>
-    <string name="ads_ad_free_until">%1$s까지 광고 없음</string>
-    <string name="ads_rewarded_earned">앞으로 24시간 동안 광고가 표시되지 않아요</string>
 
     <!-- Premium: deleted-message recovery -->
     <string name="deleted_title">삭제된 메시지</string>
@@ -713,7 +708,6 @@
     <string name="keyword_delete_all_title">모든 메시지를 삭제할까요?</string>
     <string name="keyword_delete_all">모두 삭제</string>
     <string name="premium_sheet_benefit_keywords">무제한 키워드 알림, 앱 필터, 조용한 시간</string>
-    <string name="premium_sheet_benefit_auto_reply">더 많은 사람에게 설정한 시간에 자동 답장</string>
     <string name="premium_sheet_benefit_schedule">더 많은 메시지 예약</string>
     <string name="premium_sheet_benefit_notes">무제한 스티커 메모와 특별한 종이</string>
     <string name="keyword_free_limit">무료: 키워드 1개. 더 쓰려면 Premium.</string>
@@ -812,6 +806,11 @@
     <string name="auto_reply_saved">저장됨</string>
     <string name="auto_reply_save_whatsapp">WhatsApp 메시지 저장</string>
     <string name="menu_send_suggestions">의견 보내기</string>
+    <string name="auto_reply_how_title">작동 방식</string>
+    <string name="auto_reply_how_1">켜고 받을 사람을 선택하세요.</string>
+    <string name="auto_reply_how_2">상대방이 WhatsApp으로 메시지를 보냅니다.</string>
+    <string name="auto_reply_how_3">채팅을 열거나 답장하지 않았다면 5초 후 메시지가 전송됩니다.</string>
+    <string name="auto_reply_how_4">같은 사람에게는 설정에서 허용할 때만 다시 전송됩니다.</string>
     <string name="auto_reply_who_title">받는 사람</string>
     <string name="auto_reply_choose">사람 선택</string>
     <string name="auto_reply_when_title">답장 시간</string>
@@ -853,4 +852,14 @@
     <string name="note_write_own">직접 쓰기</string>
     <string name="note_pick_hint">메시지를 탭한 다음 ‘스티커 메모 만들기’를 선택하세요</string>
     <string name="note_tip">이 메시지를 메모로 보관하세요 👇</string>
+    <string name="chat_pdf_save">PDF로 저장</string>
+    <string name="chat_pdf_saved">PDF가 저장되었습니다</string>
+    <string name="premium_sheet_benefit_pdf">채팅을 PDF로 저장</string>
+    <string name="chat_search_hint">이 채팅에서 검색</string>
+    <string name="chat_auto_reply">자동 답장</string>
+    <string name="chat_auto_reply_on">%1$s 자동 답장이 켜졌습니다</string>
+    <string name="chat_auto_reply_off">%1$s 자동 답장이 꺼졌습니다</string>
+    <string name="chat_clear">채팅 비우기</string>
+    <string name="chat_clear_question">이 채팅을 비울까요?</string>
+    <string name="chat_clear_text">메시지가 휴지통으로 이동합니다. %1$s에서는 아무것도 삭제되지 않습니다.</string>
 </resources>

@@ -472,13 +472,8 @@
     <string name="set_perm_step_2">［通知へのアクセス］を開く</string>
     <string name="set_perm_step_3">Notification History を探す</string>
     <string name="set_perm_step_4">オンにする</string>
-    <!-- Ads: native ad label and the rewarded "24 h ad-free" offer -->
+    <!-- Ads: native ad label -->
     <string name="ads_label">広告</string>
-    <string name="ads_rewarded_or">または</string>
-    <string name="ads_rewarded_button">広告を見る · 24 時間広告なし</string>
-    <string name="ads_rewarded_loading">広告を準備しています…</string>
-    <string name="ads_ad_free_until">%1$s まで広告なし</string>
-    <string name="ads_rewarded_earned">今から 24 時間は広告が表示されません</string>
 
     <!-- Premium: deleted-message recovery -->
     <string name="deleted_title">削除されたメッセージ</string>
@@ -709,7 +704,6 @@
     <string name="keyword_delete_all_title">すべてのメッセージを削除しますか？</string>
     <string name="keyword_delete_all">すべて削除</string>
     <string name="premium_sheet_benefit_keywords">キーワード通知が無制限、アプリ絞り込み、通知を鳴らさない時間</string>
-    <string name="premium_sheet_benefit_auto_reply">もっと多くの人に、設定した時間に自動返信</string>
     <string name="premium_sheet_benefit_schedule">もっと多くのメッセージを予約</string>
     <string name="premium_sheet_benefit_notes">付箋が無制限、特別な用紙も</string>
     <string name="keyword_free_limit">無料プラン: キーワード1個まで。もっと使うにはPremium。</string>
@@ -808,6 +802,11 @@
     <string name="auto_reply_saved">保存しました</string>
     <string name="auto_reply_save_whatsapp">WhatsAppのメッセージを保存</string>
     <string name="menu_send_suggestions">ご提案を送る</string>
+    <string name="auto_reply_how_title">しくみ</string>
+    <string name="auto_reply_how_1">オンにして、送る相手を選びます。</string>
+    <string name="auto_reply_how_2">相手から WhatsApp でメッセージが届きます。</string>
+    <string name="auto_reply_how_3">チャットを開かず返信もしていなければ、5 秒後にメッセージが送信されます。</string>
+    <string name="auto_reply_how_4">同じ相手には、設定した条件を満たしたときだけ再び送信されます。</string>
     <string name="auto_reply_who_title">送る相手</string>
     <string name="auto_reply_choose">相手を選ぶ</string>
     <string name="auto_reply_when_title">返信するタイミング</string>
@@ -849,4 +848,14 @@
     <string name="note_write_own">自分で書く</string>
     <string name="note_pick_hint">メッセージをタップして「付箋を作成」を選択</string>
     <string name="note_tip">このメッセージをメモとして残せます 👇</string>
+    <string name="chat_pdf_save">PDF として保存</string>
+    <string name="chat_pdf_saved">PDF を保存しました</string>
+    <string name="premium_sheet_benefit_pdf">チャットを PDF で保存</string>
+    <string name="chat_search_hint">このチャットを検索</string>
+    <string name="chat_auto_reply">自動返信</string>
+    <string name="chat_auto_reply_on">%1$s への自動返信はオンです</string>
+    <string name="chat_auto_reply_off">%1$s への自動返信はオフです</string>
+    <string name="chat_clear">チャットを消去</string>
+    <string name="chat_clear_question">このチャットを消去しますか？</string>
+    <string name="chat_clear_text">メッセージはゴミ箱に移動します。%1$s では何も削除されません。</string>
 </resources>

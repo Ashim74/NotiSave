@@ -490,13 +490,8 @@
     <string name="set_perm_step_2">Відкрийте «Доступ до сповіщень»</string>
     <string name="set_perm_step_3">Знайдіть Notification History</string>
     <string name="set_perm_step_4">Увімкніть його</string>
-    <!-- Ads: native ad label and the rewarded "24 h ad-free" offer -->
+    <!-- Ads: native ad label -->
     <string name="ads_label">Реклама</string>
-    <string name="ads_rewarded_or">або</string>
-    <string name="ads_rewarded_button">Перегляньте рекламу · 24 год без реклами</string>
-    <string name="ads_rewarded_loading">Готуємо рекламу…</string>
-    <string name="ads_ad_free_until">Без реклами до %1$s</string>
-    <string name="ads_rewarded_earned">Без реклами наступні 24 години</string>
 
     <!-- Premium: deleted-message recovery -->
     <string name="deleted_title">Видалені повідомлення</string>
@@ -772,7 +767,6 @@
     <string name="keyword_delete_all_title">Видалити всі повідомлення?</string>
     <string name="keyword_delete_all">Видалити всі</string>
     <string name="premium_sheet_benefit_keywords">Необмежені сповіщення за словами, фільтр застосунків і тихі години</string>
-    <string name="premium_sheet_benefit_auto_reply">Автовідповідь більшій кількості людей у заданий час</string>
     <string name="premium_sheet_benefit_schedule">Більше запланованих повідомлень</string>
     <string name="premium_sheet_benefit_notes">Безлімітні стікери та особливий папір</string>
     <string name="keyword_free_limit">Безкоштовно: 1 ключове слово. Більше — у Premium.</string>
@@ -883,6 +877,11 @@
     <string name="auto_reply_saved">Збережено</string>
     <string name="auto_reply_save_whatsapp">Зберігати повідомлення WhatsApp</string>
     <string name="menu_send_suggestions">Надіслати пропозиції</string>
+    <string name="auto_reply_how_title">Як це працює</string>
+    <string name="auto_reply_how_1">Увімкніть і виберіть, кому відповідати.</string>
+    <string name="auto_reply_how_2">Вам пишуть у WhatsApp.</string>
+    <string name="auto_reply_how_3">Через 5 секунд ваше повідомлення надішлеться, якщо ви не відкрили чат і не відповіли.</string>
+    <string name="auto_reply_how_4">Та сама людина отримає його знову, лише коли це дозволять ваші налаштування.</string>
     <string name="auto_reply_who_title">Хто отримає</string>
     <string name="auto_reply_choose">Вибрати людей</string>
     <string name="auto_reply_when_title">Коли відповідати</string>
@@ -924,4 +923,14 @@
     <string name="note_write_own">Написати самостійно</string>
     <string name="note_pick_hint">Торкніться повідомлення, потім «Зробити стікер»</string>
     <string name="note_tip">Збережіть це повідомлення як стікер 👇</string>
+    <string name="chat_pdf_save">Зберегти як PDF</string>
+    <string name="chat_pdf_saved">PDF збережено</string>
+    <string name="premium_sheet_benefit_pdf">Зберегти чат як PDF</string>
+    <string name="chat_search_hint">Пошук у цьому чаті</string>
+    <string name="chat_auto_reply">Автовідповідь</string>
+    <string name="chat_auto_reply_on">Автовідповідь увімкнено: %1$s</string>
+    <string name="chat_auto_reply_off">Автовідповідь вимкнено: %1$s</string>
+    <string name="chat_clear">Очистити чат</string>
+    <string name="chat_clear_question">Очистити цей чат?</string>
+    <string name="chat_clear_text">Повідомлення потраплять у кошик. У %1$s нічого не видалиться.</string>
 </resources>

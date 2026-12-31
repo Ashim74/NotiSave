@@ -512,6 +512,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun exportCsv(uri: Uri, onDone: (Result<Int>) -> Unit) = transfer({ exportCsv(uri) }, onDone)
 
+    fun exportChatPdf(uri: Uri, conversationKey: String, ownName: String, onDone: (Result<Int>) -> Unit) =
+        transfer({ exportChatPdf(uri, conversationKey, ownName) }, onDone)
+
     fun backup(uri: Uri, onDone: (Result<Int>) -> Unit) = transfer({ backup(uri) }, onDone)
 
     fun restore(uri: Uri, onDone: (Result<Int>) -> Unit) = transfer({ restore(uri) }) { result ->
@@ -1170,6 +1173,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun activeNotificationIds(packageNames: Set<String>): Set<Long> =
         packageNames.chunked(TRASH_BATCH_SIZE).flatMapTo(HashSet()) { dao.activeIdsForPackages(it) }
 
+    /** Moves every saved message of these chats to Trash. */
+    fun clearConversations(conversationKeys: Set<String>) {
+        viewModelScope.launch {
+            moveNotificationsToTrash(conversationKeys.flatMapTo(HashSet()) { dao.activeIdsForConversation(it) })
+        }
+    }
+
+    /** Ids of every active message of one chat, also those not loaded on screen yet. */
+    suspend fun conversationMessageIds(conversationKey: String): Set<Long> =
+        dao.activeIdsForConversation(conversationKey).toSet()
+
+    /** Every chat of [packageName], also those not loaded in the list yet. */
+    suspend fun conversationKeys(packageName: String): Set<String> = dao.conversationKeys(packageName).toSet()
+
     fun moveNotificationsToTrash(notificationIds: Set<Long>) {
         if (notificationIds.isEmpty()) return
         removeTrashedNotificationsFromActiveUi(notificationIds)
@@ -1238,6 +1255,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun conversationDetailState(conversationKey: String): StateFlow<ConversationDetailUiState> =
         conversations.conversationDetail(conversationKey)
+
+    suspend fun searchConversation(conversationKey: String, query: String): List<NotificationModel> =
+        conversations.searchMessages(conversationKey, query)
 
     fun loadOlderConversationMessages(conversationKey: String) =
         conversations.loadOlderMessages(conversationKey)
@@ -1389,6 +1409,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun toggleAutoReplyChosen(conversationKey: String, name: String) {
         viewModelScope.launch { userPrefs.toggleAutoReplyChosen(conversationKey, name) }
     }
+
+    /** Turns the auto reply on or off for one chat; [onDone] gets whether auto reply itself is on. */
+    fun setAutoReplyFor(conversationKey: String, name: String, chosen: Boolean, onDone: (Boolean) -> Unit) {
+        viewModelScope.launch { onDone(userPrefs.setAutoReplyFor(conversationKey, name, chosen)) }
+    }
+
+    /** Auto reply answers one-to-one WhatsApp chats only. */
+    suspend fun canAutoReply(conversationKey: String): Boolean =
+        conversationKey.substringBefore('|') in AutoReply.ANSWERED_PACKAGES &&
+            autoReplyPeople().any { it.first == conversationKey }
 
     /**
      * Who can be chosen for the auto reply, as conversationKey to name: those already chosen

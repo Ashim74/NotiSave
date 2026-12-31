@@ -484,13 +484,8 @@
     <string name="set_perm_step_2">Abre Acceso a notificaciones</string>
     <string name="set_perm_step_3">Busca Notification History</string>
     <string name="set_perm_step_4">Actívalo</string>
-    <!-- Ads: native ad label and the rewarded "24 h ad-free" offer -->
+    <!-- Ads: native ad label -->
     <string name="ads_label">Anuncio</string>
-    <string name="ads_rewarded_or">o</string>
-    <string name="ads_rewarded_button">Mira un anuncio · 24 h sin anuncios</string>
-    <string name="ads_rewarded_loading">Preparando un anuncio…</string>
-    <string name="ads_ad_free_until">Sin anuncios hasta %1$s</string>
-    <string name="ads_rewarded_earned">Sin anuncios durante las próximas 24 horas</string>
 
     <!-- Premium: deleted-message recovery -->
     <string name="deleted_title">Mensajes eliminados</string>
@@ -752,7 +747,6 @@
     <string name="keyword_delete_all_title">¿Eliminar todos los mensajes?</string>
     <string name="keyword_delete_all">Eliminar todo</string>
     <string name="premium_sheet_benefit_keywords">Alertas de palabras ilimitadas, filtros de apps y horas de silencio</string>
-    <string name="premium_sheet_benefit_auto_reply">Respuesta automática a más personas, en tu horario</string>
     <string name="premium_sheet_benefit_schedule">Programar más mensajes</string>
     <string name="premium_sheet_benefit_notes">Notas adhesivas ilimitadas y papeles especiales</string>
     <string name="keyword_free_limit">Plan gratis: 1 palabra clave. Hazte Premium para más.</string>
@@ -856,6 +850,11 @@
     <string name="auto_reply_saved">Guardado</string>
     <string name="auto_reply_save_whatsapp">Guardar mensajes de WhatsApp</string>
     <string name="menu_send_suggestions">Enviar sugerencias</string>
+    <string name="auto_reply_how_title">Cómo funciona</string>
+    <string name="auto_reply_how_1">Actívalo y elige quién lo recibe.</string>
+    <string name="auto_reply_how_2">Te escriben por WhatsApp.</string>
+    <string name="auto_reply_how_3">A los 5 segundos se envía tu mensaje, si no has abierto el chat ni respondido.</string>
+    <string name="auto_reply_how_4">La misma persona lo recibe otra vez solo cuando tus ajustes lo permiten.</string>
     <string name="auto_reply_who_title">Quién la recibe</string>
     <string name="auto_reply_choose">Elegir personas</string>
     <string name="auto_reply_when_title">Cuándo responder</string>
@@ -897,4 +896,14 @@
     <string name="note_write_own">Escribir la mía</string>
     <string name="note_pick_hint">Toca un mensaje y luego «Crear nota adhesiva»</string>
     <string name="note_tip">Guarda este mensaje como nota 👇</string>
+    <string name="chat_pdf_save">Guardar como PDF</string>
+    <string name="chat_pdf_saved">PDF guardado</string>
+    <string name="premium_sheet_benefit_pdf">Guardar un chat como PDF</string>
+    <string name="chat_search_hint">Buscar en este chat</string>
+    <string name="chat_auto_reply">Respuesta automática</string>
+    <string name="chat_auto_reply_on">Respuesta automática activada para %1$s</string>
+    <string name="chat_auto_reply_off">Respuesta automática desactivada para %1$s</string>
+    <string name="chat_clear">Vaciar chat</string>
+    <string name="chat_clear_question">¿Vaciar este chat?</string>
+    <string name="chat_clear_text">Los mensajes van a la papelera. No se borra nada en %1$s.</string>
 </resources>

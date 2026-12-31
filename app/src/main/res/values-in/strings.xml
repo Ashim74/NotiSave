@@ -476,13 +476,8 @@ Cari “Notification History” → Aktifkan akses.
     <string name="set_perm_step_2">Buka Akses notifikasi</string>
     <string name="set_perm_step_3">Cari Notification History</string>
     <string name="set_perm_step_4">Aktifkan</string>
-    <!-- Ads: native ad label and the rewarded "24 h ad-free" offer -->
+    <!-- Ads: native ad label -->
     <string name="ads_label">Iklan</string>
-    <string name="ads_rewarded_or">atau</string>
-    <string name="ads_rewarded_button">Tonton iklan · 24 jam bebas iklan</string>
-    <string name="ads_rewarded_loading">Menyiapkan iklan…</string>
-    <string name="ads_ad_free_until">Bebas iklan hingga %1$s</string>
-    <string name="ads_rewarded_earned">Tanpa iklan selama 24 jam ke depan</string>
 
     <!-- Premium: deleted-message recovery -->
     <string name="deleted_title">Pesan yang dihapus</string>
@@ -714,7 +709,6 @@ Cari “Notification History” → Aktifkan akses.
     <string name="keyword_delete_all_title">Hapus semua pesan?</string>
     <string name="keyword_delete_all">Hapus semua</string>
     <string name="premium_sheet_benefit_keywords">Peringatan kata kunci tanpa batas, filter aplikasi, dan jam tenang</string>
-    <string name="premium_sheet_benefit_auto_reply">Balas otomatis ke lebih banyak orang, di jam pilihan Anda</string>
     <string name="premium_sheet_benefit_schedule">Jadwalkan lebih banyak pesan</string>
     <string name="premium_sheet_benefit_notes">Catatan tempel tanpa batas dan kertas khusus</string>
     <string name="keyword_free_limit">Gratis: 1 kata kunci. Ambil Premium untuk lebih.</string>
@@ -816,6 +810,11 @@ Cari “Notification History” → Aktifkan akses.
     <string name="auto_reply_saved">Tersimpan</string>
     <string name="auto_reply_save_whatsapp">Simpan pesan WhatsApp</string>
     <string name="menu_send_suggestions">Kirim saran Anda</string>
+    <string name="auto_reply_how_title">Cara kerjanya</string>
+    <string name="auto_reply_how_1">Aktifkan dan pilih siapa yang menerimanya.</string>
+    <string name="auto_reply_how_2">Mereka mengirim pesan ke Anda di WhatsApp.</string>
+    <string name="auto_reply_how_3">Setelah 5 detik pesan Anda dikirim, jika Anda belum membuka chat atau membalas.</string>
+    <string name="auto_reply_how_4">Orang yang sama menerimanya lagi hanya jika pengaturan Anda mengizinkan.</string>
     <string name="auto_reply_who_title">Siapa yang mendapatkannya</string>
     <string name="auto_reply_choose">Pilih orang</string>
     <string name="auto_reply_when_title">Kapan membalas</string>
@@ -857,4 +856,14 @@ Cari “Notification History” → Aktifkan akses.
     <string name="note_write_own">Tulis sendiri</string>
     <string name="note_pick_hint">Ketuk pesan, lalu “Buat catatan tempel”</string>
     <string name="note_tip">Simpan pesan ini sebagai catatan 👇</string>
+    <string name="chat_pdf_save">Simpan sebagai PDF</string>
+    <string name="chat_pdf_saved">PDF disimpan</string>
+    <string name="premium_sheet_benefit_pdf">Simpan chat sebagai PDF</string>
+    <string name="chat_search_hint">Cari di chat ini</string>
+    <string name="chat_auto_reply">Balas otomatis</string>
+    <string name="chat_auto_reply_on">Balas otomatis aktif untuk %1$s</string>
+    <string name="chat_auto_reply_off">Balas otomatis nonaktif untuk %1$s</string>
+    <string name="chat_clear">Bersihkan chat</string>
+    <string name="chat_clear_question">Bersihkan chat ini?</string>
+    <string name="chat_clear_text">Pesan dipindahkan ke Sampah. Tidak ada yang dihapus di %1$s.</string>
 </resources>

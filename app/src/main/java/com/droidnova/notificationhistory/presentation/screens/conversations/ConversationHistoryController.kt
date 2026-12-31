@@ -300,6 +300,15 @@ internal class ConversationHistoryController(
         }
     }
 
+    /** The chat's messages containing [query], newest first, also those not loaded on screen yet. */
+    suspend fun searchMessages(conversationKey: String, query: String): List<NotificationModel> =
+        withContext(Dispatchers.IO) {
+            val pm = context.packageManager
+            dao.searchConversation(conversationKey, escapeLike(query), SEARCH_LIMIT).map { entity ->
+                convertEntityToModel(entity, AppInfoCache.label(pm, entity.packageName))
+            }
+        }
+
     private class MessagesPage(
         val messages: List<NotificationModel>,
         val newestConversationName: String?
@@ -362,5 +371,9 @@ internal class ConversationHistoryController(
 
     private companion object {
         const val TAG = "ConversationHistory"
+        const val SEARCH_LIMIT = 500
     }
 }
+
+/** Makes LIKE's own signs in [text] plain characters, so "50%" finds just that. */
+internal fun escapeLike(text: String): String = text.replace(Regex("[\\\\%_]")) { "\\" + it.value }

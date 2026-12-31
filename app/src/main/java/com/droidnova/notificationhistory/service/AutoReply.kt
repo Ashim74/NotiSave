@@ -14,9 +14,6 @@ enum class AutoReplyRepeat { AFTER_HOUR, AFTER_DAY, NEVER }
 /** When auto reply answers at all; a message that arrives at another time gets no reply. */
 enum class AutoReplyWhen { ALWAYS, PHONE_LOCKED, SET_TIME }
 
-/** People a free user can choose; more, and other times than Always, need Premium. */
-const val FREE_AUTO_REPLY_PEOPLE = 1
-
 /** WhatsApp auto reply: off until the user turns it on. A blank [message] means the ready-made one. */
 data class AutoReplySettings(
     val enabled: Boolean = false,
@@ -30,13 +27,8 @@ data class AutoReplySettings(
     /** When auto reply was last turned on; [AutoReplyRepeat.NEVER] starts over from here. */
     val onSince: Long = 0
 ) {
-    /**
-     * What the user's plan allows: free, only [FREE_AUTO_REPLY_PEOPLE] of the chosen are answered.
-     * The chosen hours stay in force, so a lapsed Premium never replies at an unwanted time.
-     */
-    fun forPlan(premium: Boolean): AutoReplySettings =
-        if (premium || chosen.size <= FREE_AUTO_REPLY_PEOPLE) this
-        else copy(chosen = chosen.toSortedMap().entries.take(FREE_AUTO_REPLY_PEOPLE).associate { it.key to it.value })
+    /** Auto reply is Premium only: without it nothing is sent, and the settings stay for later. */
+    fun forPlan(premium: Boolean): AutoReplySettings = if (premium) this else copy(enabled = false)
 
     fun allows(conversationKey: String): Boolean = conversationKey in chosen
 

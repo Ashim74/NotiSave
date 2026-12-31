@@ -1,9 +1,7 @@
 package com.droidnova.notificationhistory.presentation.dialogs
 
-import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -54,10 +52,9 @@ import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PermMedia
-import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Sell
-import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -68,7 +65,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -114,8 +110,6 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import com.droidnova.notificationhistory.R
 import com.droidnova.notificationhistory.ads.findActivity
-import com.droidnova.notificationhistory.ads.rememberAdFreeUntil
-import com.droidnova.notificationhistory.ads.rememberRewardedAdFree
 import com.droidnova.notificationhistory.billing.LocalPremiumBillingManager
 import com.droidnova.notificationhistory.billing.PlanMath
 import com.droidnova.notificationhistory.billing.PlanPeriod
@@ -124,7 +118,6 @@ import com.droidnova.notificationhistory.presentation.components.IconBadge
 import com.droidnova.notificationhistory.presentation.components.floating
 import com.droidnova.notificationhistory.presentation.components.rememberSoftHaptic
 import com.droidnova.notificationhistory.presentation.ui.theme.AccentColors
-import java.util.Date
 import kotlinx.coroutines.delay
 
 /**
@@ -281,8 +274,6 @@ fun PremiumPurchaseBottomSheet(onDismiss: () -> Unit) {
                                     color = colors.onSurfaceVariant
                                 )
                             }
-                            Spacer(Modifier.height(12.dp))
-                            RewardedAdFreeOption()
                         }
                     }
                     BuyBar(selected, isLoading = isFetchingPrice || isPurchaseInProgress, unavailable) {
@@ -588,75 +579,6 @@ private fun BreathingButton(text: String, enabled: Boolean, modifier: Modifier, 
     }
 }
 
-/**
- * The free alternative to buying: watch one rewarded ad for 24 hours without ads. While a
- * period is running it shows until when instead. Hidden when ads can't be requested.
- */
-@Composable
-private fun RewardedAdFreeOption() {
-    val context = LocalContext.current
-    val colors = MaterialTheme.colorScheme
-    val earnedMessage = stringResource(R.string.ads_rewarded_earned)
-    val rewarded = rememberRewardedAdFree(
-        onEarned = { Toast.makeText(context, earnedMessage, Toast.LENGTH_LONG).show() }
-    )
-    val adFreeUntil = rememberAdFreeUntil()
-    if (!rewarded.available && adFreeUntil == null) return
-
-    AnimatedContent(targetState = adFreeUntil, label = "adFree") { until ->
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            if (until != null) {
-                // Already ad-free: say until when, as a small teal pill
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(colors.primaryContainer.copy(alpha = 0.6f))
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Outlined.Timer, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.size(8.dp))
-                    Text(
-                        text = stringResource(
-                            R.string.ads_ad_free_until,
-                            DateFormat.getTimeFormat(context).format(Date(until))
-                        ),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = colors.onPrimaryContainer
-                    )
-                }
-            } else {
-                Text(
-                    text = stringResource(R.string.ads_rewarded_or),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.onSurfaceVariant
-                )
-                OutlinedButton(
-                    onClick = { context.findActivity()?.let(rewarded::show) },
-                    enabled = rewarded.isReady,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                ) {
-                    if (rewarded.isReady) {
-                        Icon(Icons.Outlined.PlayCircle, contentDescription = null, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.size(8.dp))
-                        Text(stringResource(R.string.ads_rewarded_button), fontWeight = FontWeight.SemiBold)
-                    } else {
-                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                        Spacer(Modifier.size(8.dp))
-                        Text(stringResource(R.string.ads_rewarded_loading))
-                    }
-                }
-            }
-        }
-    }
-}
-
 private const val PRICE_WAIT_MS = 2500L
 
 /** The benefits with a [detail] line are the main reasons to buy; the rest wait behind "See all". */
@@ -672,7 +594,8 @@ private val premiumBenefits: List<Benefit> = listOf(
     Benefit(Icons.Outlined.DeleteForever, R.string.premium_sheet_benefit_deleted, AccentColors.Purple, R.string.paywall_deleted_desc),
     Benefit(Icons.Outlined.EditNote, R.string.premium_sheet_benefit_edited, AccentColors.Orange, R.string.paywall_edited_desc),
     Benefit(Icons.Outlined.PermMedia, R.string.premium_sheet_benefit_media, AccentColors.Blue, R.string.paywall_media_desc),
-    Benefit(Icons.AutoMirrored.Outlined.Reply, R.string.premium_sheet_benefit_auto_reply, AccentColors.Green),
+    Benefit(Icons.AutoMirrored.Outlined.Reply, R.string.auto_reply_title, AccentColors.Green),
+    Benefit(Icons.Outlined.PictureAsPdf, R.string.premium_sheet_benefit_pdf, AccentColors.Rose),
     Benefit(Icons.Outlined.Schedule, R.string.premium_sheet_benefit_schedule, AccentColors.Amber),
     Benefit(Icons.AutoMirrored.Outlined.StickyNote2, R.string.premium_sheet_benefit_notes, AccentColors.Orange),
     Benefit(Icons.Outlined.AllInclusive, R.string.premium_sheet_benefit_forever, AccentColors.Teal, R.string.paywall_forever_desc),

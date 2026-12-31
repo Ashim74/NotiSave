@@ -279,6 +279,30 @@ interface NotificationDao {
     )
     suspend fun moveNotificationsToTrash(notificationIds: List<Long>, trashedAt: Long): Int
 
+    /** Every active (not trashed) row of one chat, for clearing it. */
+    @Query("SELECT id FROM apps WHERE conversationKey = :conversationKey AND isTrashed = 0")
+    suspend fun activeIdsForConversation(conversationKey: String): List<Long>
+
+    /** Every chat of [packageName] with an active message, also those no list has loaded yet. */
+    @Query(
+        "SELECT DISTINCT conversationKey FROM apps " +
+            "WHERE packageName = :packageName AND isTrashed = 0 AND conversationKey IS NOT NULL"
+    )
+    suspend fun conversationKeys(packageName: String): List<String>
+
+    /** One chat's active messages containing [text] (its %, _ and \ escaped with \), newest first. */
+    @Query(
+        """
+        SELECT * FROM apps
+        WHERE conversationKey = :conversationKey
+          AND isTrashed = 0
+          AND message LIKE '%' || :text || '%' ESCAPE '\'
+        ORDER BY receivedAt DESC, id DESC
+        LIMIT :limit
+        """
+    )
+    suspend fun searchConversation(conversationKey: String, text: String, limit: Int): List<NotificationEntity>
+
     /** Every active (not trashed) row of [packageNames], for deleting whole apps from History. */
     @Query("SELECT id FROM apps WHERE packageName IN (:packageNames) AND isTrashed = 0")
     suspend fun activeIdsForPackages(packageNames: List<String>): List<Long>

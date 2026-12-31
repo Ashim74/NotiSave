@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.People
@@ -91,7 +92,6 @@ import com.droidnova.notificationhistory.service.AutoReply
 import com.droidnova.notificationhistory.service.AutoReplyRepeat
 import com.droidnova.notificationhistory.service.AutoReplySettings
 import com.droidnova.notificationhistory.service.AutoReplyWhen
-import com.droidnova.notificationhistory.service.FREE_AUTO_REPLY_PEOPLE
 import com.droidnova.notificationhistory.utils.about_utils.IntentUtil
 
 /** WhatsApp auto reply: a switch, the message, and three rows (who gets it, when, and when again). */
@@ -120,7 +120,7 @@ fun AutoReplyScreen(navController: NavController, mainViewModel: MainViewModel) 
             ScreenTopBar(
                 title = stringResource(R.string.auto_reply_title),
                 onBack = { navController.popBackStack() },
-                actions = { SuggestionMenu() }
+                actions = { AutoReplyMenu() }
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -150,8 +150,12 @@ fun AutoReplyScreen(navController: NavController, mainViewModel: MainViewModel) 
                         modifier = Modifier.size(38.dp)
                     )
                 },
-                trailing = { Switch(checked = settings.enabled, onCheckedChange = null) },
+                trailing = { if (isPremium) Switch(checked = settings.enabled, onCheckedChange = null) else ProBadge() },
                 onClick = {
+                    if (!isPremium) {
+                        showPremium = true
+                        return@ListRow
+                    }
                     mainViewModel.setAutoReplyEnabled(!settings.enabled)
                     // Nothing is sent until someone is chosen.
                     if (!settings.enabled && settings.chosen.isEmpty()) choosingWho = true
@@ -265,25 +269,13 @@ fun AutoReplyScreen(navController: NavController, mainViewModel: MainViewModel) 
             WhoSheet(
                 chosen = settings.chosen.keys,
                 load = mainViewModel::autoReplyPeople,
-                onToggle = { key, name ->
-                    if (isPremium || key in settings.chosen || settings.chosen.size < FREE_AUTO_REPLY_PEOPLE) {
-                        mainViewModel.toggleAutoReplyChosen(key, name)
-                    } else {
-                        choosingWho = false
-                        showPremium = true
-                    }
-                },
+                onToggle = mainViewModel::toggleAutoReplyChosen,
                 onDismiss = { choosingWho = false }
             )
         }
         if (choosingWhen) {
             WhenSheet(
                 settings = settings,
-                isPremium = isPremium,
-                onPremium = {
-                    choosingWhen = false
-                    showPremium = true
-                },
                 onSelect = mainViewModel::setAutoReplyWhen,
                 onHours = mainViewModel::setAutoReplyHours,
                 onDismiss = { choosingWhen = false }
@@ -324,8 +316,6 @@ private fun AutoReplyWhen.label(): Int = when (this) {
 @Composable
 private fun WhenSheet(
     settings: AutoReplySettings,
-    isPremium: Boolean,
-    onPremium: () -> Unit,
     onSelect: (AutoReplyWhen) -> Unit,
     onHours: (TimeOfDayRange) -> Unit,
     onDismiss: () -> Unit
@@ -346,17 +336,12 @@ private fun WhenSheet(
     ) {
         SheetTitle(R.string.auto_reply_when_title)
         AutoReplyWhen.entries.forEach { option ->
-            val locked = option != AutoReplyWhen.ALWAYS && !isPremium
-            Choice(option.label(), selected = option == settings.answerWhen, locked = locked) {
-                if (locked) {
-                    onPremium()
-                } else {
-                    onSelect(option)
-                    if (option != AutoReplyWhen.SET_TIME) onDismiss()
-                }
+            Choice(option.label(), selected = option == settings.answerWhen) {
+                onSelect(option)
+                if (option != AutoReplyWhen.SET_TIME) onDismiss()
             }
         }
-        if (settings.answerWhen == AutoReplyWhen.SET_TIME && isPremium) {
+        if (settings.answerWhen == AutoReplyWhen.SET_TIME) {
             Row(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -384,11 +369,12 @@ private fun WhenSheet(
     }
 }
 
-/** Opens an email to our support address, with the device details filled in. */
+/** Suggestions by email to our support address (device details filled in), and how auto reply works. */
 @Composable
-private fun SuggestionMenu() {
+private fun AutoReplyMenu() {
     val context = LocalContext.current
     var open by remember { mutableStateOf(false) }
+    var showHow by rememberSaveable { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.content_description_menu))
@@ -402,6 +388,51 @@ private fun SuggestionMenu() {
                     IntentUtil.sendSupportMail(context, isBug = false)
                 }
             )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.auto_reply_how_title)) },
+                leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+                onClick = {
+                    open = false
+                    showHow = true
+                }
+            )
+        }
+    }
+    if (showHow) HowItWorksSheet(onDismiss = { showHow = false })
+}
+
+private val HOW_STEPS = listOf(
+    R.string.auto_reply_how_1,
+    R.string.auto_reply_how_2,
+    R.string.auto_reply_how_3,
+    R.string.auto_reply_how_4
+)
+
+/** When the message goes out, in four numbered steps. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HowItWorksSheet(onDismiss: () -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            SheetTitle(R.string.auto_reply_how_title)
+            HOW_STEPS.forEachIndexed { index, step ->
+                Row(
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Text(
+                        "${index + 1}.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(stringResource(step), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
@@ -417,7 +448,7 @@ private fun SheetTitle(@StringRes title: Int) {
 }
 
 @Composable
-private fun Choice(@StringRes label: Int, selected: Boolean, locked: Boolean = false, onClick: () -> Unit) {
+private fun Choice(@StringRes label: Int, selected: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -428,7 +459,6 @@ private fun Choice(@StringRes label: Int, selected: Boolean, locked: Boolean = f
     ) {
         RadioButton(selected = selected, onClick = null)
         Text(stringResource(label), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        if (locked) ProBadge()
     }
 }
 

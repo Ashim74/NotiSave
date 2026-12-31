@@ -490,13 +490,8 @@ Find “Notification History” → Turn ON access.
     <string name="set_perm_step_2">Open Notification access</string>
     <string name="set_perm_step_3">Find Notification History</string>
     <string name="set_perm_step_4">Turn it on</string>
-    <!-- Ads: native ad label and the rewarded "24 h ad-free" offer -->
+    <!-- Ads: native ad label -->
     <string name="ads_label">Ad</string>
-    <string name="ads_rewarded_or">or</string>
-    <string name="ads_rewarded_button">Watch an ad · 24 h ad-free</string>
-    <string name="ads_rewarded_loading">Getting an ad ready…</string>
-    <string name="ads_ad_free_until">Ad-free until %1$s</string>
-    <string name="ads_rewarded_earned">No ads for the next 24 hours</string>
 
     <!-- Premium: deleted-message recovery -->
     <string name="deleted_title">Deleted messages</string>
@@ -745,7 +740,6 @@ Find “Notification History” → Turn ON access.
     <string name="keyword_delete_all_title">Delete all messages?</string>
     <string name="keyword_delete_all">Delete all</string>
     <string name="premium_sheet_benefit_keywords">Unlimited keyword alerts, app filters and quiet hours</string>
-    <string name="premium_sheet_benefit_auto_reply">Auto reply to more people, at the times you set</string>
     <string name="premium_sheet_benefit_schedule">Schedule more messages</string>
     <string name="premium_sheet_benefit_notes">Unlimited sticky notes and special papers</string>
     <string name="keyword_free_limit">Free plan: 1 keyword. Get Premium for more.</string>
@@ -850,6 +844,11 @@ Find “Notification History” → Turn ON access.
     <string name="auto_reply_saved">Saved</string>
     <string name="auto_reply_save_whatsapp">Save WhatsApp messages</string>
     <string name="menu_send_suggestions">Send your suggestions</string>
+    <string name="auto_reply_how_title">How it works</string>
+    <string name="auto_reply_how_1">Turn it on and choose who gets it.</string>
+    <string name="auto_reply_how_2">They message you on WhatsApp.</string>
+    <string name="auto_reply_how_3">After 5 seconds your message is sent, if you haven\'t opened the chat or replied.</string>
+    <string name="auto_reply_how_4">The same person gets it again only when your settings allow it.</string>
     <string name="auto_reply_who_title">Who gets it</string>
     <string name="auto_reply_choose">Choose people</string>
     <string name="auto_reply_when_title">When to reply</string>
@@ -891,4 +890,14 @@ Find “Notification History” → Turn ON access.
     <string name="note_write_own">Write my own</string>
     <string name="note_pick_hint">Tap a message, then Make sticky note</string>
     <string name="note_tip">Keep this message safe as a note 👇</string>
+    <string name="chat_pdf_save">Save as PDF</string>
+    <string name="chat_pdf_saved">PDF saved</string>
+    <string name="premium_sheet_benefit_pdf">Save a chat as PDF</string>
+    <string name="chat_search_hint">Search this chat</string>
+    <string name="chat_auto_reply">Auto reply</string>
+    <string name="chat_auto_reply_on">Auto reply is on for %1$s</string>
+    <string name="chat_auto_reply_off">Auto reply is off for %1$s</string>
+    <string name="chat_clear">Clear chat</string>
+    <string name="chat_clear_question">Clear this chat?</string>
+    <string name="chat_clear_text">Messages move to Trash. Nothing is deleted in %1$s.</string>
 </resources>

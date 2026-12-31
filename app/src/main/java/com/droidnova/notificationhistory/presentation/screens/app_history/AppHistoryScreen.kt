@@ -58,6 +58,8 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -172,10 +174,26 @@ fun AppHistoryScreen(
         selectedIds = selectedIds.filterTo(HashSet()) { it in loadedIds }
     }
     BackHandler(enabled = isSelecting) { selectedIds = emptySet() }
+    // The same on the Chats tab, for whole chats.
+    var selectedChats by remember { mutableStateOf(emptySet<String>()) }
+    var showClearChatsConfirm by remember { mutableStateOf(false) }
+    BackHandler(enabled = selectedChats.isNotEmpty()) { selectedChats = emptySet() }
+    val scope = rememberCoroutineScope()
 
     Scaffold(
         topBar = {
-            if (isSelecting) SelectionTopBar(
+            if (selectedChats.isNotEmpty()) SelectionTopBar(
+                count = selectedChats.size,
+                onCancel = { selectedChats = emptySet() },
+                onSelectAll = {
+                    if (searchQuery.isBlank()) {
+                        scope.launch { selectedChats = mainViewModel.conversationKeys(packageName) }
+                    } else {
+                        selectedChats = appChats.mapTo(HashSet()) { it.conversationKey }
+                    }
+                },
+                onDelete = { showClearChatsConfirm = true }
+            ) else if (isSelecting) SelectionTopBar(
                 count = selectedIds.size,
                 onCancel = { selectedIds = emptySet() },
                 onSelectAll = { selectedIds = notifications.mapTo(HashSet()) { it.id } },
@@ -309,6 +327,7 @@ fun AppHistoryScreen(
                     onSelected = {
                         tab = AppTab.entries[it]
                         selectedIds = emptySet()
+                        selectedChats = emptySet()
                     }
                 )
             }
@@ -321,6 +340,10 @@ fun AppHistoryScreen(
                         navController.navigate(
                             Screens.ConversationDetail.createRoute(conversation.conversationKey)
                         )
+                    },
+                    selectedKeys = selectedChats,
+                    onToggleSelected = { key ->
+                        selectedChats = if (key in selectedChats) selectedChats - key else selectedChats + key
                     },
                     modifier = Modifier.weight(1f),
                     onClearSearch = {
@@ -403,6 +426,18 @@ fun AppHistoryScreen(
             notification = notification,
             onDismiss = { showDetailsDialog = null },
             mainViewModel = mainViewModel
+        )
+    }
+
+    if (showClearChatsConfirm && selectedChats.isNotEmpty()) {
+        DeleteConfirmationDialog(
+            message = stringResource(R.string.chat_clear_text, title),
+            onConfirm = {
+                mainViewModel.clearConversations(selectedChats)
+                selectedChats = emptySet()
+                showClearChatsConfirm = false
+            },
+            onDismiss = { showClearChatsConfirm = false }
         )
     }
 

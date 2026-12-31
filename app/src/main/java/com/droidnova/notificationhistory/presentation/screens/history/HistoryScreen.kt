@@ -889,7 +889,7 @@ private fun HistoryTabsAndFilters(
 
 /** The search field, opened inline under the title by the search button. */
 @Composable
-private fun InlineSearchField(
+internal fun InlineSearchField(
     query: String,
     @StringRes hint: Int,
     focusRequester: FocusRequester,
@@ -915,7 +915,7 @@ private fun InlineSearchField(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = Dimens.ScreenHorizontal, end = Dimens.ScreenHorizontal, top = 10.dp)
-            .height(52.dp)
+            .height(56.dp)
             .border(1.dp, colors.outlineVariant, RoundedCornerShape(50))
             .focusRequester(focusRequester),
         singleLine = true,

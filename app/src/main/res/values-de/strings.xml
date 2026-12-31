@@ -482,13 +482,8 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="set_perm_step_2">Öffne „Benachrichtigungszugriff“</string>
     <string name="set_perm_step_3">Suche „Notification History“</string>
     <string name="set_perm_step_4">Schalte es ein</string>
-    <!-- Ads: native ad label and the rewarded "24 h ad-free" offer -->
+    <!-- Ads: native ad label -->
     <string name="ads_label">Anzeige</string>
-    <string name="ads_rewarded_or">oder</string>
-    <string name="ads_rewarded_button">Werbung ansehen · 24 Std. werbefrei</string>
-    <string name="ads_rewarded_loading">Werbung wird geladen…</string>
-    <string name="ads_ad_free_until">Werbefrei bis %1$s</string>
-    <string name="ads_rewarded_earned">Keine Werbung für die nächsten 24 Stunden</string>
 
     <!-- Premium: deleted-message recovery -->
     <string name="deleted_title">Gelöschte Nachrichten</string>
@@ -735,7 +730,6 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="keyword_delete_all_title">Alle Nachrichten löschen?</string>
     <string name="keyword_delete_all">Alle löschen</string>
     <string name="premium_sheet_benefit_keywords">Unbegrenzte Stichwort-Hinweise, App-Filter und Ruhezeiten</string>
-    <string name="premium_sheet_benefit_auto_reply">Automatisch mehr Personen antworten, zu deinen Zeiten</string>
     <string name="premium_sheet_benefit_schedule">Mehr Nachrichten planen</string>
     <string name="premium_sheet_benefit_notes">Unbegrenzte Haftnotizen und besondere Papiere</string>
     <string name="keyword_free_limit">Gratis: 1 Stichwort. Mehr mit Premium.</string>
@@ -838,6 +832,11 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="auto_reply_saved">Gespeichert</string>
     <string name="auto_reply_save_whatsapp">WhatsApp-Nachrichten speichern</string>
     <string name="menu_send_suggestions">Vorschläge senden</string>
+    <string name="auto_reply_how_title">So funktioniert es</string>
+    <string name="auto_reply_how_1">Schalte es ein und wähle, wer es bekommt.</string>
+    <string name="auto_reply_how_2">Die Person schreibt dir auf WhatsApp.</string>
+    <string name="auto_reply_how_3">Nach 5 Sekunden wird deine Nachricht gesendet, wenn du den Chat nicht geöffnet und nicht geantwortet hast.</string>
+    <string name="auto_reply_how_4">Dieselbe Person bekommt sie erst wieder, wenn deine Einstellungen es erlauben.</string>
     <string name="auto_reply_who_title">Wer sie bekommt</string>
     <string name="auto_reply_choose">Personen auswählen</string>
     <string name="auto_reply_when_title">Wann antworten</string>
@@ -879,4 +878,14 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="note_write_own">Selbst schreiben</string>
     <string name="note_pick_hint">Tippe auf eine Nachricht, dann „Haftnotiz erstellen“</string>
     <string name="note_tip">Diese Nachricht als Notiz aufbewahren 👇</string>
+    <string name="chat_pdf_save">Als PDF speichern</string>
+    <string name="chat_pdf_saved">PDF gespeichert</string>
+    <string name="premium_sheet_benefit_pdf">Chat als PDF speichern</string>
+    <string name="chat_search_hint">In diesem Chat suchen</string>
+    <string name="chat_auto_reply">Automatische Antwort</string>
+    <string name="chat_auto_reply_on">Automatische Antwort für %1$s ist an</string>
+    <string name="chat_auto_reply_off">Automatische Antwort für %1$s ist aus</string>
+    <string name="chat_clear">Chat leeren</string>
+    <string name="chat_clear_question">Diesen Chat leeren?</string>
+    <string name="chat_clear_text">Nachrichten kommen in den Papierkorb. In %1$s wird nichts gelöscht.</string>
 </resources>

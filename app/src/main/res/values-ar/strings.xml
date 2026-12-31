@@ -456,11 +456,6 @@
     <string name="set_perm_step_3">ابحث عن Notification History</string>
     <string name="set_perm_step_4">فعّله</string>
     <string name="ads_label">إعلان</string>
-    <string name="ads_rewarded_or">أو</string>
-    <string name="ads_rewarded_button">شاهد إعلانًا · 24 ساعة بدون إعلانات</string>
-    <string name="ads_rewarded_loading">جارٍ تجهيز الإعلان…</string>
-    <string name="ads_ad_free_until">بدون إعلانات حتى %1$s</string>
-    <string name="ads_rewarded_earned">لا إعلانات خلال الـ 24 ساعة القادمة</string>
     <string name="deleted_title">الرسائل المحذوفة</string>
     <string name="deleted_intro">الرسائل التي يحذفها الآخرون تظهر هنا.</string>
     <string name="deleted_empty_title">لا توجد رسائل محذوفة بعد</string>
@@ -746,7 +741,6 @@
     <string name="keyword_delete_all_title">حذف كل الرسائل؟</string>
     <string name="keyword_delete_all">حذف الكل</string>
     <string name="premium_sheet_benefit_keywords">تنبيهات كلمات غير محدودة وفلاتر التطبيقات وساعات الهدوء</string>
-    <string name="premium_sheet_benefit_auto_reply">رد تلقائي على المزيد من الأشخاص في الأوقات التي تحددها</string>
     <string name="premium_sheet_benefit_schedule">جدولة المزيد من الرسائل</string>
     <string name="premium_sheet_benefit_notes">ملاحظات لاصقة بلا حدود وأوراق مميزة</string>
     <string name="keyword_free_limit">الخطة المجانية: كلمة مفتاحية واحدة. احصل على Premium للمزيد.</string>
@@ -865,6 +859,11 @@
     <string name="auto_reply_saved">تم الحفظ</string>
     <string name="auto_reply_save_whatsapp">حفظ رسائل واتساب</string>
     <string name="menu_send_suggestions">أرسل اقتراحاتك</string>
+    <string name="auto_reply_how_title">كيف يعمل</string>
+    <string name="auto_reply_how_1">شغّله واختر من يصله الرد.</string>
+    <string name="auto_reply_how_2">يراسلك الشخص على WhatsApp.</string>
+    <string name="auto_reply_how_3">بعد 5 ثوانٍ تُرسل رسالتك إذا لم تفتح المحادثة ولم ترد.</string>
+    <string name="auto_reply_how_4">يصل الرد إلى الشخص نفسه مرة أخرى فقط عندما تسمح إعداداتك بذلك.</string>
     <string name="auto_reply_who_title">من يصله الرد</string>
     <string name="auto_reply_choose">اختر الأشخاص</string>
     <string name="auto_reply_when_title">وقت الرد</string>
@@ -906,4 +905,14 @@
     <string name="note_write_own">كتابة ملاحظة بنفسي</string>
     <string name="note_pick_hint">اضغط على رسالة ثم «إنشاء ملاحظة لاصقة»</string>
     <string name="note_tip">احتفظ بهذه الرسالة كملاحظة 👇</string>
+    <string name="chat_pdf_save">حفظ بصيغة PDF</string>
+    <string name="chat_pdf_saved">تم حفظ ملف PDF</string>
+    <string name="premium_sheet_benefit_pdf">حفظ محادثة بصيغة PDF</string>
+    <string name="chat_search_hint">ابحث في هذه المحادثة</string>
+    <string name="chat_auto_reply">رد تلقائي</string>
+    <string name="chat_auto_reply_on">الرد التلقائي مفعّل لـ %1$s</string>
+    <string name="chat_auto_reply_off">الرد التلقائي متوقف لـ %1$s</string>
+    <string name="chat_clear">مسح المحادثة</string>
+    <string name="chat_clear_question">هل تريد مسح هذه المحادثة؟</string>
+    <string name="chat_clear_text">تنتقل الرسائل إلى المهملات. لن يُحذف شيء في %1$s.</string>
 </resources>
