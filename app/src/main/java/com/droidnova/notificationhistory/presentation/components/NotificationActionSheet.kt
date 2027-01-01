@@ -112,6 +112,7 @@ fun NotificationActionSheet(
         if (onReply != null) {
             add(SheetTile(Icons.AutoMirrored.Outlined.Reply, stringResource(R.string.hist_action_reply), onReply, primary = true, premiumLocked = replyLocked))
         }
+        add(SheetTile(Icons.Outlined.Info, stringResource(R.string.hist_action_details), onViewDetails))
         add(SheetTile(Icons.AutoMirrored.Outlined.OpenInNew, stringResource(R.string.hist_action_open), onOpenApp))
         add(SheetTile(Icons.Outlined.ContentCopy, stringResource(R.string.content_description_copy), onCopy))
         add(SheetTile(Icons.Outlined.Share, stringResource(R.string.content_description_share), onShare))
@@ -142,7 +143,6 @@ fun NotificationActionSheet(
         if (onShareImage != null) {
             add(SheetTile(Icons.Outlined.Image, stringResource(R.string.hist_action_image), onShareImage))
         }
-        add(SheetTile(Icons.Outlined.Info, stringResource(R.string.hist_action_details), onViewDetails))
     }
     ModalBottomSheet(
         onDismissRequest = onDismiss,

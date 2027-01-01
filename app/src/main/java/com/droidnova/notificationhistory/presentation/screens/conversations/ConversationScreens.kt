@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.presentation.screens.conversations
 
+import androidx.compose.foundation.layout.statusBarsPadding
 import com.droidnova.notificationhistory.utils.launchSafely
 import android.widget.Toast
 import androidx.compose.material.icons.outlined.Wallpaper
@@ -596,11 +597,12 @@ fun ConversationDetailScreen(
     val showWallpaper = look.wallpaper.isNotEmpty() && rows.isNotEmpty() && found?.isEmpty() != true
     val barColor = if (showWallpaper) Color.Transparent else MaterialTheme.colorScheme.background
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        // Behind the whole screen, bars included; it doesn't move when the keyboard opens.
-        if (showWallpaper) ChatBackground(look)
+        // Behind the title and the reply bar too, but not the phone's own status bar and buttons. It doesn't
+        // move when the keyboard opens.
+        if (showWallpaper) ChatBackground(look, Modifier.statusBarsPadding())
         Scaffold(
             topBar = {
-                Column(if (showWallpaper) Modifier.background(look.titleFade()) else Modifier) {
+                Column(Modifier.statusBarsPadding().then(if (showWallpaper) Modifier.background(look.titleFade()) else Modifier)) {
                     if (selectedIds.isNotEmpty()) SelectionTopBar(
                         count = selectedIds.size,
                         onCancel = { selectedIds = emptySet() },
