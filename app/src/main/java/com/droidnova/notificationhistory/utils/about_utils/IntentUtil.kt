@@ -22,6 +22,11 @@ object IntentUtil {
         }
     }
 
+    /** Opens a web address from a message, in its own app (YouTube, Maps) when that is installed. */
+    fun openLink(context: Context, url: String) {
+        open(context, Intent(Intent.ACTION_VIEW, url.toUri()))
+    }
+
     fun openRateUs(context: Context) {
         openPlayStore(context, context.packageName)
     }

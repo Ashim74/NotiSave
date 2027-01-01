@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.clickable
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,8 +51,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.droidnova.notificationhistory.R
 import com.droidnova.notificationhistory.utils.MessageCard
+import com.droidnova.notificationhistory.utils.MessageLinks
+import com.droidnova.notificationhistory.utils.about_utils.IntentUtil
 import com.droidnova.notificationhistory.data.model.NotificationModel
-import java.util.regex.Pattern
 
 @Composable
 fun NotificationDetailsDialog(
@@ -75,15 +74,6 @@ fun NotificationDetailsDialog(
     val isPremium = mainViewModel?.isPremium?.collectAsState()?.value ?: false
     var showPremium by remember { mutableStateOf(false) }
 
-    val urlPattern = remember {
-        Pattern.compile(
-            "(https?://|www\\.)" +
-                    "[-a-zA-Z0-9+&@#/%?=~_:]+" +
-                    "(\\.[-a-zA-Z0-9+&@#/%?=~_:]+)*" +
-                    "([-a-zA-Z0-9+&@#/%?=~_]*)?"
-        )
-    }
-
     // Professional, softer blue (less harsh than Color.Blue)
     val primaryColor = MaterialTheme.colorScheme.primary
     val onSurfaceColor = MaterialTheme.colorScheme.onSurface
@@ -102,18 +92,11 @@ fun NotificationDetailsDialog(
         buildAnnotatedString {
             append(notification.text)
 
-            val matcher = urlPattern.matcher(notification.text)
-            while (matcher.find()) {
-                val raw = matcher.group()
-                val url = if (raw.startsWith("www.", ignoreCase = true)) "https://$raw" else raw
+            MessageLinks.find(notification.text).forEach { link ->
                 addLink(
-                    LinkAnnotation.Url(url, linkStyles) {
-                        runCatching {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                        }
-                    },
-                    start = matcher.start(),
-                    end = matcher.end()
+                    LinkAnnotation.Url(link.url, linkStyles) { IntentUtil.openLink(context, link.url) },
+                    start = link.start,
+                    end = link.end
                 )
             }
         }

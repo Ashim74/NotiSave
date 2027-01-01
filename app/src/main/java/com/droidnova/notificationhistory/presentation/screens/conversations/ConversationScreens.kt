@@ -121,6 +121,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.PictureAsPdf
+import com.droidnova.notificationhistory.presentation.components.LinkedText
 import com.droidnova.notificationhistory.presentation.components.StepsSheet
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.DropdownMenu
@@ -561,6 +562,7 @@ fun ConversationDetailScreen(
                 conversationTitle = state.title,
                 isOutgoing = row.notification.title == outgoingTitle,
                 selected = row.notification.id in selectedIds,
+                linksOpen = selectedIds.isEmpty(),
                 bubble = look.bubbleColor,
                 onClick = {
                     if (selectedIds.isEmpty()) selectedNotification = row.notification else toggleSelected(row.notification.id)
@@ -950,6 +952,8 @@ private fun TimelineMessage(
     conversationTitle: String,
     isOutgoing: Boolean,
     selected: Boolean,
+    /** False while messages are being selected: a tap then selects, also on a link. */
+    linksOpen: Boolean,
     /** The user's color for received messages; null = the app's own. */
     bubble: BubbleColor?,
     onClick: () -> Unit,
@@ -1005,8 +1009,11 @@ private fun TimelineMessage(
                 )
             }
             MessageMedia(notification, Modifier.padding(top = 2.dp, bottom = 4.dp))
-            Text(
+            LinkedText(
                 text = notification.text.ifBlank { notification.title },
+                linksOpen = linksOpen,
+                onClick = onClick,
+                onLongClick = onLongClick,
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (isOutgoing) MaterialTheme.colorScheme.onPrimaryContainer else Color.Unspecified
             )
