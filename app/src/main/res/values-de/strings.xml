@@ -319,7 +319,7 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <!-- Sender shown on replies sent from the conversation screen; also marks them as outgoing. -->
     <string name="conversation_reply_you">Du</string>
     <string name="conversation_reply_hint">Antworten</string>
-    <string name="conversation_reply_unavailable">Antworte hier, sobald eine neue Nachricht eingeht</string>
+    <string name="conversation_reply_unavailable">Warte auf neue Nachricht</string>
     <string name="conversation_reply_premium">Mit Premium direkt hier antworten</string>
     <string name="premium_feature_badge">Premium-Funktion</string>
     <string name="conversation_reply_send">Antwort senden</string>

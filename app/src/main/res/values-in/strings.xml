@@ -316,7 +316,7 @@ Cari “Notification History” → Aktifkan akses.
     <!-- Sender shown on replies sent from the conversation screen; also marks them as outgoing. -->
     <string name="conversation_reply_you">Anda</string>
     <string name="conversation_reply_hint">Balas</string>
-    <string name="conversation_reply_unavailable">Balas di sini setelah ada pesan baru</string>
+    <string name="conversation_reply_unavailable">Tunggu pesan baru</string>
     <string name="conversation_reply_premium">Balas dari sini dengan Premium</string>
     <string name="premium_feature_badge">Fitur Premium</string>
     <string name="conversation_reply_send">Kirim balasan</string>

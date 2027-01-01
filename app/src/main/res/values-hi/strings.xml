@@ -280,7 +280,7 @@
     <string name="conversation_empty_messages">इस बातचीत में कोई मैसेज नहीं है।</string>
     <string name="conversation_reply_you">आप</string>
     <string name="conversation_reply_hint">जवाब दें</string>
-    <string name="conversation_reply_unavailable">नया मैसेज आने पर यहां से जवाब दें</string>
+    <string name="conversation_reply_unavailable">नए मैसेज का इंतज़ार करें</string>
     <string name="conversation_reply_premium">प्रीमियम के साथ यहीं से जवाब दें</string>
     <string name="premium_feature_badge">प्रीमियम सुविधा</string>
     <string name="conversation_reply_send">जवाब भेजें</string>

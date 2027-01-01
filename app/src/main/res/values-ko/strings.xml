@@ -316,7 +316,7 @@
     <!-- Sender shown on replies sent from the conversation screen; also marks them as outgoing. -->
     <string name="conversation_reply_you">나</string>
     <string name="conversation_reply_hint">답장</string>
-    <string name="conversation_reply_unavailable">새 메시지가 도착하면 여기서 답장할 수 있어요</string>
+    <string name="conversation_reply_unavailable">새 메시지를 기다리세요</string>
     <string name="conversation_reply_premium">프리미엄으로 여기서 답장하세요</string>
     <string name="premium_feature_badge">프리미엄 기능</string>
     <string name="conversation_reply_send">답장 보내기</string>

@@ -318,7 +318,7 @@
     <!-- Sender shown on replies sent from the conversation screen; also marks them as outgoing. -->
     <string name="conversation_reply_you">Você</string>
     <string name="conversation_reply_hint">Responder</string>
-    <string name="conversation_reply_unavailable">Responda aqui quando chegar uma nova mensagem</string>
+    <string name="conversation_reply_unavailable">Aguarde nova mensagem</string>
     <string name="conversation_reply_premium">Responda daqui com o Premium</string>
     <string name="premium_feature_badge">Recurso Premium</string>
     <string name="conversation_reply_send">Enviar resposta</string>

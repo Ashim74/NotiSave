@@ -312,7 +312,7 @@
     <!-- Sender shown on replies sent from the conversation screen; also marks them as outgoing. -->
     <string name="conversation_reply_you">自分</string>
     <string name="conversation_reply_hint">返信</string>
-    <string name="conversation_reply_unavailable">新しいメッセージが届くとここから返信できます</string>
+    <string name="conversation_reply_unavailable">新着メッセージ待ち</string>
     <string name="conversation_reply_premium">Premium ならここから返信できます</string>
     <string name="premium_feature_badge">Premium 機能</string>
     <string name="conversation_reply_send">返信を送信</string>

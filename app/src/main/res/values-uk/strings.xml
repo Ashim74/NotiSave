@@ -321,7 +321,7 @@
     <!-- Sender shown on replies sent from the conversation screen; also marks them as outgoing. -->
     <string name="conversation_reply_you">Ви</string>
     <string name="conversation_reply_hint">Відповісти</string>
-    <string name="conversation_reply_unavailable">Відповісти тут можна, коли надійде нове повідомлення</string>
+    <string name="conversation_reply_unavailable">Чекайте на повідомлення</string>
     <string name="conversation_reply_premium">Відповідайте звідси з Premium</string>
     <string name="premium_feature_badge">Функція Premium</string>
     <string name="conversation_reply_send">Надіслати відповідь</string>

@@ -322,7 +322,7 @@ Trouvez « Notification History » → Activez l\'accès.
     <!-- Sender shown on replies sent from the conversation screen; also marks them as outgoing. -->
     <string name="conversation_reply_you">Vous</string>
     <string name="conversation_reply_hint">Répondre</string>
-    <string name="conversation_reply_unavailable">Répondez ici dès qu\'un nouveau message arrive</string>
+    <string name="conversation_reply_unavailable">Attendez un message</string>
     <string name="conversation_reply_premium">Répondez d\'ici avec Premium</string>
     <string name="premium_feature_badge">Fonctionnalité Premium</string>
     <string name="conversation_reply_send">Envoyer la réponse</string>

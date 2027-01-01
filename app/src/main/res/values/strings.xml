@@ -326,7 +326,7 @@ Find “Notification History” → Turn ON access.
     <!-- Sender shown on replies sent from the conversation screen; also marks them as outgoing. -->
     <string name="conversation_reply_you">You</string>
     <string name="conversation_reply_hint">Reply</string>
-    <string name="conversation_reply_unavailable">Reply here once a new message arrives</string>
+    <string name="conversation_reply_unavailable">Wait for a new message</string>
     <string name="conversation_reply_premium">Reply from here with Premium</string>
     <string name="premium_feature_badge">Premium feature</string>
     <string name="conversation_reply_send">Send reply</string>

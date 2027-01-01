@@ -292,7 +292,7 @@
     <string name="conversation_empty_messages">لا توجد رسائل في هذه المحادثة.</string>
     <string name="conversation_reply_you">أنت</string>
     <string name="conversation_reply_hint">رد</string>
-    <string name="conversation_reply_unavailable">يمكنك الرد من هنا عند وصول رسالة جديدة</string>
+    <string name="conversation_reply_unavailable">انتظر رسالة جديدة</string>
     <string name="conversation_reply_premium">رد من هنا مع Premium</string>
     <string name="premium_feature_badge">ميزة Premium</string>
     <string name="conversation_reply_send">إرسال الرد</string>

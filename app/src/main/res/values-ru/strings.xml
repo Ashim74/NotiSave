@@ -325,7 +325,7 @@
     <!-- Sender shown on replies sent from the conversation screen; also marks them as outgoing. -->
     <string name="conversation_reply_you">Вы</string>
     <string name="conversation_reply_hint">Ответить</string>
-    <string name="conversation_reply_unavailable">Ответить можно будет после нового сообщения</string>
+    <string name="conversation_reply_unavailable">Ждите новое сообщение</string>
     <string name="conversation_reply_premium">Отвечайте прямо отсюда с Premium</string>
     <string name="premium_feature_badge">Функция Premium</string>
     <string name="conversation_reply_send">Отправить ответ</string>
