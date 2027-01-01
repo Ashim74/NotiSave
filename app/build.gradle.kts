@@ -31,6 +31,11 @@ android     {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    bundle {
+        // The language picker needs every language on the phone; Play would install only the phone's own.
+        language { enableSplit = false }
+    }
+
     buildTypes {
         debug {
             // Google's public test unit for collapsible banners; never serves live ads.

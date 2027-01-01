@@ -75,9 +75,11 @@ class MainActivity : FragmentActivity() {
         if (launchAction == LaunchAction.Reconnect) Analytics.log(Analytics.RECONNECT_TAPPED)
         if (savedInstanceState == null) LaunchAction.notificationId(intent)?.let(viewModel::openFromAlert)
         applyEdgeToEdge(darkTheme = null)
+        // Play's billing library keeps its callbacks for a while, so they must not hold this activity.
+        val model = viewModel
         billingManager = PremiumBillingManager(
             context = applicationContext,
-            onPremiumStatusChanged = { isPremium -> viewModel.setPremiumPurchased(isPremium) },
+            onPremiumStatusChanged = { isPremium -> model.setPremiumPurchased(isPremium) },
             onError = { message -> Log.w("Billing", message) }
         )
         viewModel.incrementLaunchCount()

@@ -460,7 +460,7 @@ fun AppHistoryScreen(
     if (showDeleteConfirmDialog != null) {
         DeleteConfirmationDialog(
             onConfirm = {
-                mainViewModel.moveNotificationToTrash(showDeleteConfirmDialog!!)
+                showDeleteConfirmDialog?.let(mainViewModel::moveNotificationToTrash)
                 showDeleteConfirmDialog = null
             },
             onDismiss = { showDeleteConfirmDialog = null }
