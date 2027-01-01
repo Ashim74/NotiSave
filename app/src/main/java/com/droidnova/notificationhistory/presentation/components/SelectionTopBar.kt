@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.presentation.components
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -29,7 +30,9 @@ fun SelectionTopBar(
     onCancel: () -> Unit,
     onSelectAll: () -> Unit,
     onDelete: () -> Unit,
-    extraActions: @Composable RowScope.() -> Unit = {}
+    extraActions: @Composable RowScope.() -> Unit = {},
+    /** Transparent where a picture shows behind the bar. */
+    containerColor: Color = MaterialTheme.colorScheme.background
 ) {
     TopAppBar(
         title = {
@@ -56,6 +59,6 @@ fun SelectionTopBar(
                 modifier = Modifier.padding(end = 8.dp)
             )
         },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = containerColor)
     )
 }

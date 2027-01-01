@@ -838,9 +838,6 @@
         <item>Ahora no puedo hablar</item>
         <item>¡Gracias!</item>
     </string-array>
-    <string name="photo_send">Enviar foto</string>
-    <string name="photo_choose_chat">Elige el chat y envía</string>
-    <string name="photo_send_failed">No se pudo enviar la foto</string>
     <string name="auto_reply_title">Respuesta automática de WhatsApp</string>
     <string name="auto_reply_switch">Responder automáticamente</string>
     <string name="auto_reply_default">Ahora no puedo hablar. Te respondo pronto.</string>
@@ -848,6 +845,11 @@
     <string name="auto_reply_saved">Guardado</string>
     <string name="auto_reply_save_whatsapp">Guardar mensajes de WhatsApp</string>
     <string name="menu_send_suggestions">Enviar sugerencias</string>
+    <string name="menu_help">Ayuda</string>
+    <string name="chat_help_1">Puedes responder o programar un mensaje aquí mientras la notificación del chat siga visible.</string>
+    <string name="chat_help_2">Un mensaje programado se envía solo únicamente si no has abierto el chat ni borrado su notificación.</string>
+    <string name="chat_help_3">Si abriste el chat antes, te recordaremos a la hora elegida que lo envíes tú.</string>
+    <string name="chat_help_4">Cuando llegue un mensaje nuevo, podrás volver a responder aquí.</string>
     <string name="auto_reply_how_title">Cómo funciona</string>
     <string name="auto_reply_how_1">Actívalo y elige quién lo recibe.</string>
     <string name="auto_reply_how_2">Te escriben por WhatsApp.</string>
@@ -868,7 +870,6 @@
 
     <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
     <string name="schedule_message">Programar mensaje</string>
-    <string name="schedule_hint">Escribe un mensaje para programarlo</string>
     <string name="schedule_info">Tu mensaje se envía solo a la hora elegida. Si lees el chat antes, te recordaremos que lo envíes.</string>
     <string name="schedule_row">Programado, %1$s: %2$s</string>
     <string name="schedule_cancel">Cancelar mensaje programado</string>

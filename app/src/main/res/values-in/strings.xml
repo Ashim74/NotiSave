@@ -798,9 +798,6 @@ Cari “Notification History” → Aktifkan akses.
         <item>Sekarang belum bisa bicara</item>
         <item>Terima kasih!</item>
     </string-array>
-    <string name="photo_send">Kirim foto</string>
-    <string name="photo_choose_chat">Pilih chat, lalu kirim</string>
-    <string name="photo_send_failed">Foto tidak dapat dikirim</string>
     <string name="auto_reply_title">Balas otomatis WhatsApp</string>
     <string name="auto_reply_switch">Balas secara otomatis</string>
     <string name="auto_reply_default">Saya sedang sibuk. Nanti saya balas.</string>
@@ -808,6 +805,11 @@ Cari “Notification History” → Aktifkan akses.
     <string name="auto_reply_saved">Tersimpan</string>
     <string name="auto_reply_save_whatsapp">Simpan pesan WhatsApp</string>
     <string name="menu_send_suggestions">Kirim saran Anda</string>
+    <string name="menu_help">Bantuan</string>
+    <string name="chat_help_1">Anda bisa membalas atau menjadwalkan pesan di sini selama notifikasi chat masih tampil.</string>
+    <string name="chat_help_2">Pesan terjadwal terkirim sendiri hanya jika Anda belum membuka chat atau menghapus notifikasinya.</string>
+    <string name="chat_help_3">Jika Anda membuka chat lebih dulu, kami akan mengingatkan Anda pada waktu yang dipilih untuk mengirimnya sendiri.</string>
+    <string name="chat_help_4">Saat ada pesan baru, Anda bisa membalas di sini lagi.</string>
     <string name="auto_reply_how_title">Cara kerjanya</string>
     <string name="auto_reply_how_1">Aktifkan dan pilih siapa yang menerimanya.</string>
     <string name="auto_reply_how_2">Mereka mengirim pesan ke Anda di WhatsApp.</string>
@@ -828,7 +830,6 @@ Cari “Notification History” → Aktifkan akses.
 
     <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
     <string name="schedule_message">Jadwalkan pesan</string>
-    <string name="schedule_hint">Tulis pesan untuk dijadwalkan</string>
     <string name="schedule_info">Pesan Anda terkirim sendiri pada waktu yang dipilih. Jika Anda membaca chat sebelum itu, kami akan mengingatkan Anda untuk mengirimnya.</string>
     <string name="schedule_row">Terjadwal, %1$s: %2$s</string>
     <string name="schedule_cancel">Batalkan pesan terjadwal</string>

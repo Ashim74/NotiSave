@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.presentation.components
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
@@ -36,7 +37,9 @@ fun ScreenTopBar(
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     /** Drawn before the title, such as Bello on Home. */
-    leading: (@Composable () -> Unit)? = null
+    leading: (@Composable () -> Unit)? = null,
+    /** Transparent where a picture shows behind the bar. */
+    containerColor: Color = MaterialTheme.colorScheme.background
 ) {
     TopAppBar(
         title = {
@@ -87,8 +90,8 @@ fun ScreenTopBar(
         },
         actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background,
-            scrolledContainerColor = MaterialTheme.colorScheme.background
+            containerColor = containerColor,
+            scrolledContainerColor = containerColor
         )
     )
 }

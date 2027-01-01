@@ -1,5 +1,10 @@
 package com.droidnova.notificationhistory.presentation.screens.conversations
 
+import com.droidnova.notificationhistory.presentation.components.tintedCardColor
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -78,6 +83,8 @@ internal fun QuickReplyRow(
     onReply: (String) -> Unit,
     onEdit: () -> Unit
 ) {
+    // Filled, as the chat's wallpaper shows behind them.
+    val chipColors = AssistChipDefaults.assistChipColors(containerColor = tintedCardColor())
     // Not a LazyRow: it would keep its place when "later" appears in front, and hide it.
     Row(
         modifier = Modifier
@@ -90,6 +97,7 @@ internal fun QuickReplyRow(
             val text = stringResource(R.string.quick_reply_later)
             AssistChip(
                 onClick = { onReplyLater(text) },
+                colors = chipColors,
                 label = { ChipText(text) },
                 leadingIcon = {
                     Icon(
@@ -101,10 +109,11 @@ internal fun QuickReplyRow(
             )
         }
         replies.forEach { reply ->
-            AssistChip(onClick = { onReply(reply) }, label = { ChipText(reply) })
+            AssistChip(onClick = { onReply(reply) }, colors = chipColors, label = { ChipText(reply) })
         }
         AssistChip(
             onClick = onEdit,
+            colors = chipColors,
             label = { ChipText(stringResource(R.string.quick_reply_edit)) },
             leadingIcon = {
                 Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -118,14 +127,22 @@ private fun ChipText(text: String) {
     Text(text, modifier = Modifier.widthIn(max = 220.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
+/** A filled pill, so the text can be read over any wallpaper. */
+@Composable
+private fun Modifier.onWallpaper(): Modifier = this
+    .padding(horizontal = Dimens.ScreenHorizontal, vertical = 4.dp)
+    .clip(RoundedCornerShape(24.dp))
+    .background(tintedCardColor())
+
 /** Takes the quick replies' place while a reply can still be taken back. */
 @Composable
 internal fun PendingReplyRow(text: String, onUndo: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .onWallpaper()
             .heightIn(min = 48.dp)
-            .padding(start = Dimens.ScreenHorizontal + 4.dp, end = Dimens.ScreenHorizontal),
+            .padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -150,7 +167,8 @@ internal fun ScheduledRow(text: String, time: String, onCancel: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = Dimens.ScreenHorizontal + 4.dp, end = Dimens.ScreenHorizontal),
+            .onWallpaper()
+            .padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(

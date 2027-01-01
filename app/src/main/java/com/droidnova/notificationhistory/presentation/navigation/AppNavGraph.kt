@@ -278,15 +278,19 @@ private fun MainShell(mainViewModel: MainViewModel, launchAction: LaunchAction) 
         )
     }
 
+    val showAds = rememberShowAds(isPremium)
+    // A chat's wallpaper reaches the bottom edge, and the chat pads its own reply bar. Not with an ad
+    // below it: the ad must stay above the system buttons.
+    val chatToEdge = currentRoute == Screens.ConversationDetail.route && (!showAds || adBannerHeight == 0.dp)
     Column(
         // The NavigationBar pads itself for the gesture bar; without it the column must.
-        modifier = if (showTabBar) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars)
+        modifier = if (showTabBar || chatToEdge) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars)
     ) {
         Box(
             modifier = Modifier
                 .weight(1f)
                 // Screens below sit above the bar/banner, so they must not pad for the inset again.
-                .consumeWindowInsets(WindowInsets.navigationBars)
+                .then(if (chatToEdge) Modifier else Modifier.consumeWindowInsets(WindowInsets.navigationBars))
                 .consumeWindowInsets(PaddingValues(bottom = adBannerHeight))
         ) {
             NavHost(
@@ -409,7 +413,7 @@ private fun MainShell(mainViewModel: MainViewModel, launchAction: LaunchAction) 
             }
         }
         // Hidden for premium users and during an ad-free period earned from a rewarded ad
-        if (rememberShowAds(isPremium)) {
+        if (showAds) {
             CollapsibleAdBanner(onHeightChange = { adBannerHeight = it })
         }
         if (showTabBar) {

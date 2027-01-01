@@ -842,9 +842,6 @@ Trouvez « Notification History » → Activez l\'accès.
         <item>Je ne peux pas parler maintenant</item>
         <item>Merci !</item>
     </string-array>
-    <string name="photo_send">Envoyer une photo</string>
-    <string name="photo_choose_chat">Choisissez la discussion, puis envoyez</string>
-    <string name="photo_send_failed">Impossible d\'envoyer la photo</string>
     <string name="auto_reply_title">Réponse automatique WhatsApp</string>
     <string name="auto_reply_switch">Répondre automatiquement</string>
     <string name="auto_reply_default">Je ne suis pas disponible. Je réponds bientôt.</string>
@@ -852,6 +849,11 @@ Trouvez « Notification History » → Activez l\'accès.
     <string name="auto_reply_saved">Enregistré</string>
     <string name="auto_reply_save_whatsapp">Enregistrer les messages WhatsApp</string>
     <string name="menu_send_suggestions">Envoyer vos suggestions</string>
+    <string name="menu_help">Aide</string>
+    <string name="chat_help_1">Vous pouvez répondre ou programmer un message ici tant que la notification de la discussion est affichée.</string>
+    <string name="chat_help_2">Un message programmé part tout seul uniquement si vous n\'avez ni ouvert la discussion ni effacé sa notification.</string>
+    <string name="chat_help_3">Si vous avez ouvert la discussion avant, nous vous rappellerons à l\'heure choisie de l\'envoyer vous-même.</string>
+    <string name="chat_help_4">Quand un nouveau message arrive, vous pouvez à nouveau répondre ici.</string>
     <string name="auto_reply_how_title">Comment ça marche</string>
     <string name="auto_reply_how_1">Activez-le et choisissez qui le reçoit.</string>
     <string name="auto_reply_how_2">La personne vous écrit sur WhatsApp.</string>
@@ -872,7 +874,6 @@ Trouvez « Notification History » → Activez l\'accès.
 
     <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
     <string name="schedule_message">Programmer un message</string>
-    <string name="schedule_hint">Écrivez un message à programmer</string>
     <string name="schedule_info">Votre message part tout seul à l\'heure choisie. Si vous lisez la discussion avant, nous vous rappellerons de l\'envoyer.</string>
     <string name="schedule_row">Programmé, %1$s : %2$s</string>
     <string name="schedule_cancel">Annuler le message programmé</string>

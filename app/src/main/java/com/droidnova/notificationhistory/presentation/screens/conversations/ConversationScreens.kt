@@ -105,7 +105,6 @@ import com.droidnova.notificationhistory.service.ScheduledMessage
 import com.droidnova.notificationhistory.service.ScheduledMessages
 import com.droidnova.notificationhistory.utils.about_utils.IntentUtil
 import com.droidnova.notificationhistory.utils.MessageCard
-import com.droidnova.notificationhistory.utils.PhotoShare
 import com.droidnova.notificationhistory.utils.toReadableShareText
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -118,8 +117,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.PictureAsPdf
+import com.droidnova.notificationhistory.presentation.components.StepsSheet
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -349,6 +350,14 @@ private val IMAGES_ONLY = PickVisualMediaRequest(ActivityResultContracts.PickVis
 /** Waits for a pause in typing before searching. */
 private const val SEARCH_DELAY_MS = 200L
 
+/** Why a reply or a scheduled message can or can't be sent from here. */
+private val HELP_STEPS = listOf(
+    R.string.chat_help_1,
+    R.string.chat_help_2,
+    R.string.chat_help_3,
+    R.string.chat_help_4
+)
+
 /** The chat's three-dot menu. */
 @Composable
 private fun ChatMenu(
@@ -361,7 +370,9 @@ private fun ChatMenu(
     onWallpaper: () -> Unit,
     onClear: () -> Unit
 ) {
+    val context = LocalContext.current
     var open by remember { mutableStateOf(false) }
+    var showHelp by rememberSaveable { mutableStateOf(false) }
 
     @Composable
     fun Item(@StringRes label: Int, icon: ImageVector, trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit) =
@@ -398,8 +409,13 @@ private fun ChatMenu(
             Item(R.string.chat_pdf_save, Icons.Outlined.PictureAsPdf, trailing = crown, onClick = onSavePdf)
             Item(R.string.chat_wallpaper, Icons.Outlined.Wallpaper, onClick = onWallpaper)
             Item(R.string.chat_clear, Icons.Outlined.DeleteOutline, onClick = onClear)
+            Item(R.string.menu_help, Icons.AutoMirrored.Outlined.HelpOutline) { showHelp = true }
+            Item(R.string.menu_send_suggestions, Icons.Outlined.Lightbulb) {
+                IntentUtil.sendSupportMail(context, isBug = false)
+            }
         }
     }
+    if (showHelp) StepsSheet(R.string.menu_help, HELP_STEPS, onDismiss = { showHelp = false })
 }
 
 private sealed interface TimelineRow {
@@ -478,31 +494,8 @@ fun ConversationDetailScreen(
         mainViewModel.queueConversationReply(conversationKey, reply) { restoreTyped(reply) }
         if (reply.typed) replyText = ""
     }
-    // Saved, as the app may be closed while the photo picker is open.
-    var photoAppPackage by rememberSaveable { mutableStateOf("") }
-    // A quick double tap must not open two pickers and send the photo twice.
-    var pickingPhoto by remember { mutableStateOf(false) }
-    var photoProblem by rememberSaveable { mutableStateOf<PhotoUse?>(null) }
+    var wallpaperProblem by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { photo ->
-        pickingPhoto = false
-        if (photo == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            when (PhotoShare.send(context, photo, photoAppPackage)) {
-                PhotoShare.Result.OPENED ->
-                    Toast.makeText(context, R.string.photo_choose_chat, Toast.LENGTH_LONG).show()
-                PhotoShare.Result.PHOTO_UNREADABLE -> photoProblem = PhotoUse.SEND
-                PhotoShare.Result.APP_NOT_OPENED ->
-                    Toast.makeText(context, R.string.photo_send_failed, Toast.LENGTH_LONG).show()
-            }
-        }
-    }
-    val pickPhotoToSend = {
-        if (!pickingPhoto) {
-            photoAppPackage = state.packageName
-            pickingPhoto = photoPicker.launchSafely(context, IMAGES_ONLY)
-        }
-    }
     // Null while the search field is closed.
     var searchQuery by rememberSaveable(conversationKey) { mutableStateOf<String?>(null) }
     val searchFocus = remember { FocusRequester() }
@@ -554,10 +547,9 @@ fun ConversationDetailScreen(
     val ownChat = conversationKey.takeIf { chatLooks?.hasOwn(it, isPremium) == true }
     val wallpaperPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { photo ->
         if (photo != null) {
-            mainViewModel.setChatPhoto(photo, look, ownChat) { photoProblem = PhotoUse.WALLPAPER }
+            mainViewModel.setChatPhoto(photo, look, ownChat) { wallpaperProblem = true }
         }
     }
-    val canSendPhoto = remember(state.packageName) { PhotoShare.canSendTo(context, state.packageName) }
     val newestIncomingId = state.messages.firstOrNull { it.title != outgoingTitle }?.id
 
     val timelineRow: @Composable (TimelineRow) -> Unit = { row ->
@@ -602,12 +594,13 @@ fun ConversationDetailScreen(
 
     // Notes such as "No search results" stay on the plain background, where they can be read.
     val showWallpaper = look.wallpaper.isNotEmpty() && rows.isNotEmpty() && found?.isEmpty() != true
+    val barColor = if (showWallpaper) Color.Transparent else MaterialTheme.colorScheme.background
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        // Behind the whole screen, so it doesn't move when the keyboard opens.
+        // Behind the whole screen, bars included; it doesn't move when the keyboard opens.
         if (showWallpaper) ChatBackground(look)
         Scaffold(
             topBar = {
-                Column {
+                Column(if (showWallpaper) Modifier.background(look.titleFade()) else Modifier) {
                     if (selectedIds.isNotEmpty()) SelectionTopBar(
                         count = selectedIds.size,
                         onCancel = { selectedIds = emptySet() },
@@ -619,10 +612,12 @@ fun ConversationDetailScreen(
                                 scope.launch { selectedIds = mainViewModel.conversationMessageIds(conversationKey) }
                             }
                         },
-                        onDelete = { askDeleteSelected = true }
+                        onDelete = { askDeleteSelected = true },
+                        containerColor = barColor
                     ) else ScreenTopBar(
                         title = state.title,
                         subtitle = state.appName.takeIf { it.isNotBlank() },
+                        containerColor = barColor,
                         onBack = { if (searchQuery != null) searchQuery = null else navController.popBackStack() },
                         actions = {
                             AppIconTile(
@@ -673,7 +668,7 @@ fun ConversationDetailScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.background)
+                            .background(barColor)
                             .imePadding()
                             .navigationBarsPadding()
                     ) {
@@ -711,14 +706,10 @@ fun ConversationDetailScreen(
                             enabled = canReply,
                             isSending = pendingReply != null,
                             onSend = { sendReply(PendingReply(replyText.trim(), typed = true)) },
-                            // One waiting message per chat; the row above takes it back.
-                            onSchedule = if (scheduled == null && state.packageName.isNotBlank()) {
+                            // Once the chat is read there is no notification to send through, so it could not go
+                            // by itself. One waiting message per chat; the row above takes it back.
+                            onSchedule = if (canReply && scheduled == null && state.packageName.isNotBlank()) {
                                 { if (ScheduledMessages.canAdd(context, isPremium)) pickingTime = true else showPremium = true }
-                            } else {
-                                null
-                            },
-                            onPhoto = if (canSendPhoto) {
-                                pickPhotoToSend
                             } else {
                                 null
                             }
@@ -726,6 +717,7 @@ fun ConversationDetailScreen(
                     }
                 } else {
                     LockedReplyBar(
+                        containerColor = barColor,
                         onClick = {
                             logReplyLocked(context, REPLY_SOURCE_CHAT)
                             showPremium = true
@@ -733,7 +725,7 @@ fun ConversationDetailScreen(
                     )
                 }
             },
-            containerColor = if (showWallpaper) Color.Transparent else MaterialTheme.colorScheme.background,
+            containerColor = barColor,
             // Named, as a transparent container would turn the text black.
             contentColor = MaterialTheme.colorScheme.onBackground,
             contentWindowInsets = WindowInsets(bottom = 4.dp)
@@ -810,13 +802,13 @@ fun ConversationDetailScreen(
         )
     }
 
-    photoProblem?.let { use ->
+    if (wallpaperProblem) {
         PhotoProblemDialog(
             onChooseAnother = {
-                photoProblem = null
-                if (use == PhotoUse.SEND) pickPhotoToSend() else wallpaperPicker.launchSafely(context, IMAGES_ONLY)
+                wallpaperProblem = false
+                wallpaperPicker.launchSafely(context, IMAGES_ONLY)
             },
-            onDismiss = { photoProblem = null }
+            onDismiss = { wallpaperProblem = false }
         )
     }
 
@@ -1036,7 +1028,7 @@ private fun TimelineMessage(
 
 /**
  * Types a reply that goes out through the chat notification's own "Reply" action. While no such
- * notification is shown there is nothing to send through, and the text can only be scheduled.
+ * notification is shown there is nothing to send through: no reply and no scheduling.
  */
 @Composable
 private fun ReplyBar(
@@ -1045,10 +1037,8 @@ private fun ReplyBar(
     enabled: Boolean,
     isSending: Boolean,
     onSend: () -> Unit,
-    /** Null while a message is already waiting in this chat. */
-    onSchedule: (() -> Unit)?,
-    /** Works without a live notification too; null hides the button (the app takes no photos). */
-    onPhoto: (() -> Unit)?
+    /** Null while nothing can be sent, or a message is already waiting in this chat. */
+    onSchedule: (() -> Unit)?
 ) {
     val canSend = enabled && !isSending && text.isNotBlank()
     TextField(
@@ -1057,19 +1047,15 @@ private fun ReplyBar(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = Dimens.ScreenHorizontal, vertical = 8.dp),
-        enabled = enabled || onSchedule != null,
+        enabled = enabled,
         maxLines = 4,
         shape = RoundedCornerShape(24.dp),
         placeholder = {
             Text(
                 text = stringResource(
-                    when {
-                        enabled -> R.string.conversation_reply_hint
-                        onSchedule != null -> R.string.schedule_hint
-                        else -> R.string.conversation_reply_unavailable
-                    }
+                    if (enabled) R.string.conversation_reply_hint else R.string.conversation_reply_unavailable
                 ),
-                maxLines = 1,
+                maxLines = if (enabled) 1 else 2,
                 overflow = TextOverflow.Ellipsis
             )
         },
@@ -1086,17 +1072,6 @@ private fun ReplyBar(
             unfocusedIndicatorColor = Color.Transparent,
             disabledIndicatorColor = Color.Transparent,
         ),
-        leadingIcon = onPhoto?.let {
-            {
-                IconButton(onClick = it) {
-                    Icon(
-                        Icons.Outlined.Image,
-                        contentDescription = stringResource(R.string.photo_send),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-        },
         trailingIcon = {
             Row {
                 if (onSchedule != null) {
@@ -1128,11 +1103,11 @@ private fun ReplyBar(
  * crown that opens the Premium sheet instead of a text field.
  */
 @Composable
-private fun LockedReplyBar(onClick: () -> Unit) {
+private fun LockedReplyBar(containerColor: Color, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
+            .background(containerColor)
             .navigationBarsPadding()
             .padding(horizontal = Dimens.ScreenHorizontal, vertical = 8.dp)
             .clip(RoundedCornerShape(24.dp))

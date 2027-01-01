@@ -832,9 +832,6 @@ Find “Notification History” → Turn ON access.
         <item>Can\'t talk right now</item>
         <item>Thank you!</item>
     </string-array>
-    <string name="photo_send">Send photo</string>
-    <string name="photo_choose_chat">Choose the chat, then send</string>
-    <string name="photo_send_failed">Couldn\'t send the photo</string>
     <string name="auto_reply_title">WhatsApp auto reply</string>
     <string name="auto_reply_switch">Reply automatically</string>
     <string name="auto_reply_default">I\'m busy right now. I\'ll reply soon.</string>
@@ -842,6 +839,11 @@ Find “Notification History” → Turn ON access.
     <string name="auto_reply_saved">Saved</string>
     <string name="auto_reply_save_whatsapp">Save WhatsApp messages</string>
     <string name="menu_send_suggestions">Send your suggestions</string>
+    <string name="menu_help">Help</string>
+    <string name="chat_help_1">You can reply or schedule a message here while the chat\'s notification is still showing.</string>
+    <string name="chat_help_2">A scheduled message is sent by itself only if you haven\'t opened the chat or cleared its notification.</string>
+    <string name="chat_help_3">If you opened the chat first, we\'ll remind you at the set time to send it yourself.</string>
+    <string name="chat_help_4">When a new message comes, you can reply here again.</string>
     <string name="auto_reply_how_title">How it works</string>
     <string name="auto_reply_how_1">Turn it on and choose who gets it.</string>
     <string name="auto_reply_how_2">They message you on WhatsApp.</string>
@@ -862,7 +864,6 @@ Find “Notification History” → Turn ON access.
 
     <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
     <string name="schedule_message">Schedule message</string>
-    <string name="schedule_hint">Write a message to schedule</string>
     <string name="schedule_info">Your message is sent by itself at the set time. If you read the chat before that, we\'ll remind you to send it.</string>
     <string name="schedule_row">Scheduled, %1$s: %2$s</string>
     <string name="schedule_cancel">Cancel scheduled message</string>

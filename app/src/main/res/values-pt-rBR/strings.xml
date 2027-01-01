@@ -838,9 +838,6 @@
         <item>Não posso falar agora</item>
         <item>Valeu!</item>
     </string-array>
-    <string name="photo_send">Enviar foto</string>
-    <string name="photo_choose_chat">Escolha a conversa e envie</string>
-    <string name="photo_send_failed">Não foi possível enviar a foto</string>
     <string name="auto_reply_title">Resposta automática do WhatsApp</string>
     <string name="auto_reply_switch">Responder automaticamente</string>
     <string name="auto_reply_default">Não posso falar agora. Respondo em breve.</string>
@@ -848,6 +845,11 @@
     <string name="auto_reply_saved">Salvo</string>
     <string name="auto_reply_save_whatsapp">Salvar mensagens do WhatsApp</string>
     <string name="menu_send_suggestions">Enviar sugestões</string>
+    <string name="menu_help">Ajuda</string>
+    <string name="chat_help_1">Você pode responder ou agendar uma mensagem aqui enquanto a notificação da conversa estiver visível.</string>
+    <string name="chat_help_2">Uma mensagem agendada só é enviada sozinha se você não abriu a conversa nem limpou a notificação dela.</string>
+    <string name="chat_help_3">Se você abriu a conversa antes, vamos lembrar você no horário escolhido para enviá-la.</string>
+    <string name="chat_help_4">Quando chegar uma nova mensagem, você poderá responder aqui de novo.</string>
     <string name="auto_reply_how_title">Como funciona</string>
     <string name="auto_reply_how_1">Ative e escolha quem recebe.</string>
     <string name="auto_reply_how_2">A pessoa escreve para você no WhatsApp.</string>
@@ -868,7 +870,6 @@
 
     <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
     <string name="schedule_message">Agendar mensagem</string>
-    <string name="schedule_hint">Escreva uma mensagem para agendar</string>
     <string name="schedule_info">Sua mensagem é enviada sozinha no horário escolhido. Se você ler a conversa antes, vamos lembrar você de enviar.</string>
     <string name="schedule_row">Agendada, %1$s: %2$s</string>
     <string name="schedule_cancel">Cancelar mensagem agendada</string>

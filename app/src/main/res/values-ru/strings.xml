@@ -870,9 +870,6 @@
         <item>Сейчас не могу говорить</item>
         <item>Спасибо!</item>
     </string-array>
-    <string name="photo_send">Отправить фото</string>
-    <string name="photo_choose_chat">Выберите чат и отправьте</string>
-    <string name="photo_send_failed">Не удалось отправить фото</string>
     <string name="auto_reply_title">Автоответ WhatsApp</string>
     <string name="auto_reply_switch">Отвечать автоматически</string>
     <string name="auto_reply_default">Сейчас не могу говорить. Скоро отвечу.</string>
@@ -880,6 +877,11 @@
     <string name="auto_reply_saved">Сохранено</string>
     <string name="auto_reply_save_whatsapp">Сохранять сообщения WhatsApp</string>
     <string name="menu_send_suggestions">Отправить предложения</string>
+    <string name="menu_help">Справка</string>
+    <string name="chat_help_1">Отвечать и планировать сообщения здесь можно, пока видно уведомление чата.</string>
+    <string name="chat_help_2">Запланированное сообщение отправится само, только если вы не открыли чат и не убрали его уведомление.</string>
+    <string name="chat_help_3">Если вы открыли чат раньше, в выбранное время мы напомним отправить сообщение самостоятельно.</string>
+    <string name="chat_help_4">Когда придёт новое сообщение, здесь снова можно будет ответить.</string>
     <string name="auto_reply_how_title">Как это работает</string>
     <string name="auto_reply_how_1">Включите и выберите, кому отвечать.</string>
     <string name="auto_reply_how_2">Вам пишут в WhatsApp.</string>
@@ -900,7 +902,6 @@
 
     <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
     <string name="schedule_message">Запланировать сообщение</string>
-    <string name="schedule_hint">Напишите сообщение для отправки позже</string>
     <string name="schedule_info">Сообщение отправится само в выбранное время. Если вы прочитаете чат раньше, мы напомним его отправить.</string>
     <string name="schedule_row">Запланировано, %1$s: %2$s</string>
     <string name="schedule_cancel">Отменить запланированное сообщение</string>

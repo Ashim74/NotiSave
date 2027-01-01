@@ -747,9 +747,6 @@
         <item>अभी बात नहीं हो पाएगी</item>
         <item>धन्यवाद!</item>
     </string-array>
-    <string name="photo_send">फ़ोटो भेजें</string>
-    <string name="photo_choose_chat">चैट चुनें, फिर भेजें</string>
-    <string name="photo_send_failed">फ़ोटो नहीं भेजी जा सकी</string>
     <string name="auto_reply_title">WhatsApp ऑटो रिप्लाई</string>
     <string name="auto_reply_switch">अपने आप जवाब दें</string>
     <string name="auto_reply_default">अभी व्यस्त हूँ, थोड़ी देर में जवाब दूँगा/दूँगी।</string>
@@ -757,6 +754,11 @@
     <string name="auto_reply_saved">सेव हो गया</string>
     <string name="auto_reply_save_whatsapp">WhatsApp के मैसेज सेव करें</string>
     <string name="menu_send_suggestions">अपने सुझाव भेजें</string>
+    <string name="menu_help">मदद</string>
+    <string name="chat_help_1">जब तक चैट का नोटिफ़िकेशन दिख रहा है, आप यहां से जवाब दे सकते हैं या मैसेज शेड्यूल कर सकते हैं।</string>
+    <string name="chat_help_2">शेड्यूल किया मैसेज अपने आप तभी जाता है जब आपने चैट न खोली हो और उसका नोटिफ़िकेशन न हटाया हो।</string>
+    <string name="chat_help_3">अगर आपने चैट पहले खोल ली, तो तय समय पर हम याद दिलाएंगे और मैसेज आपको खुद भेजना होगा।</string>
+    <string name="chat_help_4">नया मैसेज आने पर आप यहां से फिर जवाब दे सकते हैं।</string>
     <string name="auto_reply_how_title">यह कैसे काम करता है</string>
     <string name="auto_reply_how_1">इसे चालू करें और चुनें कि किसे मिले।</string>
     <string name="auto_reply_how_2">वे आपको WhatsApp पर मैसेज करते हैं।</string>
@@ -777,7 +779,6 @@
 
     <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
     <string name="schedule_message">मैसेज शेड्यूल करें</string>
-    <string name="schedule_hint">शेड्यूल करने के लिए मैसेज लिखें</string>
     <string name="schedule_info">आपका मैसेज तय समय पर अपने आप चला जाएगा। अगर उससे पहले आपने चैट खोलकर पढ़ ली, तो हम आपको भेजने की याद दिलाएंगे।</string>
     <string name="schedule_row">शेड्यूल, %1$s: %2$s</string>
     <string name="schedule_cancel">शेड्यूल मैसेज रद्द करें</string>

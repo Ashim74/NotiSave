@@ -820,9 +820,6 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
         <item>Kann gerade nicht sprechen</item>
         <item>Danke!</item>
     </string-array>
-    <string name="photo_send">Foto senden</string>
-    <string name="photo_choose_chat">Chat auswählen und senden</string>
-    <string name="photo_send_failed">Foto konnte nicht gesendet werden</string>
     <string name="auto_reply_title">WhatsApp-Autoantwort</string>
     <string name="auto_reply_switch">Automatisch antworten</string>
     <string name="auto_reply_default">Ich bin gerade beschäftigt. Ich melde mich bald.</string>
@@ -830,6 +827,11 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
     <string name="auto_reply_saved">Gespeichert</string>
     <string name="auto_reply_save_whatsapp">WhatsApp-Nachrichten speichern</string>
     <string name="menu_send_suggestions">Vorschläge senden</string>
+    <string name="menu_help">Hilfe</string>
+    <string name="chat_help_1">Du kannst hier antworten oder eine Nachricht planen, solange die Benachrichtigung des Chats noch angezeigt wird.</string>
+    <string name="chat_help_2">Eine geplante Nachricht wird nur von selbst gesendet, wenn du den Chat nicht geöffnet und seine Benachrichtigung nicht entfernt hast.</string>
+    <string name="chat_help_3">Hast du den Chat vorher geöffnet, erinnern wir dich zur gewählten Zeit, sie selbst zu senden.</string>
+    <string name="chat_help_4">Kommt eine neue Nachricht, kannst du hier wieder antworten.</string>
     <string name="auto_reply_how_title">So funktioniert es</string>
     <string name="auto_reply_how_1">Schalte es ein und wähle, wer es bekommt.</string>
     <string name="auto_reply_how_2">Die Person schreibt dir auf WhatsApp.</string>
@@ -850,7 +852,6 @@ Suche „Notification History“ → Zugriff EINSCHALTEN.
 
     <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
     <string name="schedule_message">Nachricht planen</string>
-    <string name="schedule_hint">Nachricht zum Planen schreiben</string>
     <string name="schedule_info">Deine Nachricht wird zur gewählten Zeit von selbst gesendet. Liest du den Chat vorher, erinnern wir dich ans Senden.</string>
     <string name="schedule_row">Geplant, %1$s: %2$s</string>
     <string name="schedule_cancel">Geplante Nachricht abbrechen</string>

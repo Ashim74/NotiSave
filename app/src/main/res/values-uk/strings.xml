@@ -865,9 +865,6 @@
         <item>Зараз не можу говорити</item>
         <item>Дякую!</item>
     </string-array>
-    <string name="photo_send">Надіслати фото</string>
-    <string name="photo_choose_chat">Виберіть чат і надішліть</string>
-    <string name="photo_send_failed">Не вдалося надіслати фото</string>
     <string name="auto_reply_title">Автовідповідь WhatsApp</string>
     <string name="auto_reply_switch">Відповідати автоматично</string>
     <string name="auto_reply_default">Зараз не можу говорити. Скоро відповім.</string>
@@ -875,6 +872,11 @@
     <string name="auto_reply_saved">Збережено</string>
     <string name="auto_reply_save_whatsapp">Зберігати повідомлення WhatsApp</string>
     <string name="menu_send_suggestions">Надіслати пропозиції</string>
+    <string name="menu_help">Довідка</string>
+    <string name="chat_help_1">Відповідати й планувати повідомлення тут можна, поки видно сповіщення чату.</string>
+    <string name="chat_help_2">Заплановане повідомлення надішлеться саме, лише якщо ви не відкрили чат і не прибрали його сповіщення.</string>
+    <string name="chat_help_3">Якщо ви відкрили чат раніше, у вибраний час ми нагадаємо надіслати повідомлення самостійно.</string>
+    <string name="chat_help_4">Коли надійде нове повідомлення, тут знову можна буде відповісти.</string>
     <string name="auto_reply_how_title">Як це працює</string>
     <string name="auto_reply_how_1">Увімкніть і виберіть, кому відповідати.</string>
     <string name="auto_reply_how_2">Вам пишуть у WhatsApp.</string>
@@ -895,7 +897,6 @@
 
     <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
     <string name="schedule_message">Запланувати повідомлення</string>
-    <string name="schedule_hint">Напишіть повідомлення, щоб надіслати пізніше</string>
     <string name="schedule_info">Повідомлення надішлеться саме у вибраний час. Якщо ви прочитаєте чат раніше, ми нагадаємо його надіслати.</string>
     <string name="schedule_row">Заплановано, %1$s: %2$s</string>
     <string name="schedule_cancel">Скасувати заплановане повідомлення</string>

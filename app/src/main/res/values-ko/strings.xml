@@ -794,9 +794,6 @@
         <item>지금은 통화하기 어려워요</item>
         <item>고마워요!</item>
     </string-array>
-    <string name="photo_send">사진 보내기</string>
-    <string name="photo_choose_chat">채팅을 선택한 후 보내세요</string>
-    <string name="photo_send_failed">사진을 보낼 수 없습니다</string>
     <string name="auto_reply_title">WhatsApp 자동 답장</string>
     <string name="auto_reply_switch">자동으로 답장하기</string>
     <string name="auto_reply_default">지금은 바빠요. 곧 답장할게요.</string>
@@ -804,6 +801,11 @@
     <string name="auto_reply_saved">저장됨</string>
     <string name="auto_reply_save_whatsapp">WhatsApp 메시지 저장</string>
     <string name="menu_send_suggestions">의견 보내기</string>
+    <string name="menu_help">도움말</string>
+    <string name="chat_help_1">채팅 알림이 표시되어 있는 동안 여기서 답장하거나 메시지를 예약할 수 있어요.</string>
+    <string name="chat_help_2">예약한 메시지는 채팅을 열거나 알림을 지우지 않았을 때만 자동으로 전송돼요.</string>
+    <string name="chat_help_3">채팅을 먼저 열었다면 정한 시간에 직접 보내도록 알려 드려요.</string>
+    <string name="chat_help_4">새 메시지가 도착하면 여기서 다시 답장할 수 있어요.</string>
     <string name="auto_reply_how_title">작동 방식</string>
     <string name="auto_reply_how_1">켜고 받을 사람을 선택하세요.</string>
     <string name="auto_reply_how_2">상대방이 WhatsApp으로 메시지를 보냅니다.</string>
@@ -824,7 +826,6 @@
 
     <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
     <string name="schedule_message">메시지 예약</string>
-    <string name="schedule_hint">예약할 메시지 입력</string>
     <string name="schedule_info">정한 시간에 메시지가 자동으로 전송돼요. 그 전에 채팅을 읽으면 직접 보내도록 알려 드려요.</string>
     <string name="schedule_row">예약됨, %1$s: %2$s</string>
     <string name="schedule_cancel">예약 메시지 취소</string>

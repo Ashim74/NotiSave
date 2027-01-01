@@ -1,6 +1,7 @@
 package com.droidnova.notificationhistory.presentation.screens.auto_reply
 
 import com.droidnova.notificationhistory.presentation.components.CrownBadge
+import com.droidnova.notificationhistory.presentation.components.StepsSheet
 import android.app.TimePickerDialog
 import android.text.format.DateFormat
 import androidx.annotation.StringRes
@@ -398,44 +399,16 @@ private fun AutoReplyMenu() {
             )
         }
     }
-    if (showHow) HowItWorksSheet(onDismiss = { showHow = false })
+    if (showHow) StepsSheet(R.string.auto_reply_how_title, HOW_STEPS, onDismiss = { showHow = false })
 }
 
+/** When the message goes out. */
 private val HOW_STEPS = listOf(
     R.string.auto_reply_how_1,
     R.string.auto_reply_how_2,
     R.string.auto_reply_how_3,
     R.string.auto_reply_how_4
 )
-
-/** When the message goes out, in four numbered steps. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun HowItWorksSheet(onDismiss: () -> Unit) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ) {
-        Column(Modifier.verticalScroll(rememberScrollState())) {
-            SheetTitle(R.string.auto_reply_how_title)
-            HOW_STEPS.forEachIndexed { index, step ->
-                Row(
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    Text(
-                        "${index + 1}.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(stringResource(step), style = MaterialTheme.typography.bodyLarge)
-                }
-            }
-            Spacer(Modifier.height(24.dp))
-        }
-    }
-}
 
 @Composable
 private fun SheetTitle(@StringRes title: Int) {

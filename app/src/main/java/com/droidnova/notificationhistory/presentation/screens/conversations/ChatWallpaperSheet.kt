@@ -1,5 +1,6 @@
 package com.droidnova.notificationhistory.presentation.screens.conversations
 
+import androidx.compose.ui.graphics.Brush
 import com.droidnova.notificationhistory.presentation.ui.theme.AccentColors
 import com.droidnova.notificationhistory.presentation.components.CrownBadge
 import com.droidnova.notificationhistory.presentation.components.CrownIcon
@@ -94,6 +95,18 @@ internal fun ChatBackground(look: ChatLook, modifier: Modifier = Modifier) {
         }
         readyMade != null -> Box(modifier.fillMaxSize().chatWallpaper(readyMade, isDark()))
     }
+}
+
+/** Lies behind the chat's title and quiets the wallpaper there, so the name can be read over any drawing or photo. */
+@Composable
+internal fun ChatLook.titleFade(): Brush {
+    val wallpaper = readyMade
+    val color = when {
+        wallpaper == null -> MaterialTheme.colorScheme.background
+        isDark() -> Color(wallpaper.darkTop)
+        else -> Color(wallpaper.lightTop)
+    }
+    return Brush.verticalGradient(0f to color.copy(alpha = 0.85f), 0.7f to color.copy(alpha = 0.75f), 1f to color.copy(alpha = 0f))
 }
 
 /** Wallpaper and bubble color. Every tap shows right away in the chat above, which stays undimmed. */

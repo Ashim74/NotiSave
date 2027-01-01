@@ -847,9 +847,6 @@
         <item>لا أستطيع التحدث الآن</item>
         <item>شكرًا!</item>
     </string-array>
-    <string name="photo_send">إرسال صورة</string>
-    <string name="photo_choose_chat">اختر المحادثة ثم أرسل</string>
-    <string name="photo_send_failed">تعذّر إرسال الصورة</string>
     <string name="auto_reply_title">رد واتساب التلقائي</string>
     <string name="auto_reply_switch">الرد تلقائيًا</string>
     <string name="auto_reply_default">أنا مشغول الآن. سأرد عليك قريبًا.</string>
@@ -857,6 +854,11 @@
     <string name="auto_reply_saved">تم الحفظ</string>
     <string name="auto_reply_save_whatsapp">حفظ رسائل واتساب</string>
     <string name="menu_send_suggestions">أرسل اقتراحاتك</string>
+    <string name="menu_help">مساعدة</string>
+    <string name="chat_help_1">يمكنك الرد أو جدولة رسالة من هنا ما دام إشعار الدردشة ظاهرًا.</string>
+    <string name="chat_help_2">تُرسل الرسالة المجدولة تلقائيًا فقط إذا لم تفتح الدردشة ولم تمسح إشعارها.</string>
+    <string name="chat_help_3">إذا فتحت الدردشة قبل ذلك، فسنذكّرك في الوقت المحدد لترسلها بنفسك.</string>
+    <string name="chat_help_4">عند وصول رسالة جديدة يمكنك الرد من هنا مجددًا.</string>
     <string name="auto_reply_how_title">كيف يعمل</string>
     <string name="auto_reply_how_1">شغّله واختر من يصله الرد.</string>
     <string name="auto_reply_how_2">يراسلك الشخص على WhatsApp.</string>
@@ -877,7 +879,6 @@
 
     <!-- A message scheduled for one chat. schedule_row: %1$s time, %2$s message. -->
     <string name="schedule_message">جدولة رسالة</string>
-    <string name="schedule_hint">اكتب رسالة لجدولتها</string>
     <string name="schedule_info">تُرسل رسالتك تلقائيًا في الوقت المحدد. إذا قرأت الدردشة قبل ذلك، فسنذكّرك بإرسالها.</string>
     <string name="schedule_row">مجدولة، %1$s: %2$s</string>
     <string name="schedule_cancel">إلغاء الرسالة المجدولة</string>

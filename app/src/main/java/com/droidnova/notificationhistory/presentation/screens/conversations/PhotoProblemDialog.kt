@@ -10,9 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.droidnova.notificationhistory.R
 
-/** What a photo from the gallery was picked for. */
-internal enum class PhotoUse { SEND, WALLPAPER }
-
 /** The picked photo can't be read: deleted, damaged, or still in the cloud without internet. */
 @Composable
 internal fun PhotoProblemDialog(onChooseAnother: () -> Unit, onDismiss: () -> Unit) {
